@@ -11,6 +11,7 @@ import {OAuthModule, OAuthService, OAuthStorage} from 'angular-oauth2-oidc';
 import {SWIMRESULTS_API_CONFIG, SwimResultsApiConfig} from '@swimresults/angular';
 import {environment} from '../environments/environment';
 import {MAT_SNACK_BAR_DEFAULT_OPTIONS} from '@angular/material/snack-bar';
+import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
 
 const httpLoaderFactory: (http: HttpClient) => TranslateHttpLoader = (http: HttpClient) =>
     new TranslateHttpLoader(http, './i18n/', '.json');
@@ -54,6 +55,7 @@ export const appConfig: ApplicationConfig = {
         {provide: OAuthStorage, useFactory: storageFactory},
         {provide: SWIMRESULTS_API_CONFIG, useFactory: swimResultsApiConfigFactory},
         {provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: {duration: 2500}},
+        {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: {appearance: 'outline', subscriptSizing: 'dynamic'}},
         provideRouter(routes, withHashLocation()),
         provideHttpClient(
             withInterceptors([errorInterceptor]),

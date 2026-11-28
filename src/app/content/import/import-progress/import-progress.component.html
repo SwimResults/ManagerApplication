@@ -1,18 +1,17 @@
-<div class="progress-container" *ngIf="progress">
-    <div class="progress-header">
-        <h3>Import Fortschritt</h3>
-        <span class="progress-percentage">{{ getPercentage() }}%</span>
+@if (progress) {
+    <div class="progress">
+        <div class="progress-header">
+            <span class="title">{{ 'IMPORT_STREAM.PROGRESS' | translate }}</span>
+            <span class="percentage">{{ getPercentage() }} %</span>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="getPercentage()"></mat-progress-bar>
+        <div class="progress-details">
+            <span class="message">{{ getMessage() }}</span>
+            @if (progress.current && progress.total) {
+                <span class="count">{{ progress.current }} / {{ progress.total }}</span>
+            }
+        </div>
     </div>
-    <mat-progress-bar
-        mode="determinate"
-        [value]="getPercentage()">
-    </mat-progress-bar>
-    <div class="progress-details">
-        <span class="progress-message">{{ getMessage() }}</span>
-        <span class="progress-count" *ngIf="progress.current && progress.total">{{ progress.current }} / {{ progress.total }}</span>
-    </div>
-</div>
-
-<div class="progress-placeholder" *ngIf="!progress">
-    <p>Kein Import im Gange</p>
-</div>
+} @else {
+    <div class="idle">{{ 'IMPORT_STREAM.IDLE' | translate }}</div>
+}

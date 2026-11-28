@@ -8,11 +8,13 @@ import {CurrentMeetingService} from '../../core/service/current-meeting.service'
 import {OmegaService} from '../../core/service/omega.service';
 import {ElectronService} from '../../core/service/electron.service';
 import {MeetingImpl} from '@swimresults/angular';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
     selector: 'app-status-bar',
     imports: [
-        StatusBarElementComponent
+        StatusBarElementComponent,
+        TranslatePipe
     ],
     templateUrl: './status-bar.component.html',
     styleUrl: './status-bar.component.scss'

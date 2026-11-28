@@ -3,11 +3,13 @@ import {Subscription} from 'rxjs';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {MatIcon} from '@angular/material/icon';
 import {MeetingImpl} from '@swimresults/angular';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
   selector: 'app-main',
     imports: [
-        MatIcon
+        MatIcon,
+        TranslatePipe
     ],
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss'

@@ -377,7 +377,9 @@
         "RUNNING_EVENT": "Aktueller WK",
         "RUNNING_HEAT_STATE": "Aktueller Laufstatus",
         "LAP_INTERVAL_METERS": "Rundenlänge (m)",
-        "TITLE": "Live Timing Steuerung"
+        "TITLE": "Live Timing Steuerung",
+        "OPEN_DISPLAY": "Anzeige öffnen",
+        "CURRENT": "Aktueller Lauf"
     },
     "SETTINGS": {
         "LIVE_TIMING": {
@@ -387,7 +389,10 @@
             "SERVER": "Server",
             "PORT": "Port",
             "PARSER_MODE": "Parser Modus",
-            "SAVE_BUTTON": "Speichern"
+            "SAVE_BUTTON": "Speichern",
+            "REFRESHING": "Aktualisiere…",
+            "REFRESH_PORTS": "Ports aktualisieren",
+            "SELECT_PORT": "COM-Port wählen"
         },
         "LANGUAGE": {
             "TITLE": "Sprache",
@@ -395,7 +400,8 @@
             "GERMAN": "DE - Deutsch"
         },
         "LOG": {
-            "TOGGLE_BUTTON": "Log umschalten"
+            "TOGGLE_BUTTON": "Log umschalten",
+            "CLEAR": "Leeren"
         }
     },
     "LIVE_TIMING": {
@@ -415,7 +421,8 @@
         "ATHLETE": "Athlet",
         "TEAM": "Verein",
         "DISTANCE": "Distanz",
-        "TIME": "Zeit"
+        "TIME": "Zeit",
+        "EMPTY": "Kein Lauf geladen."
     },
     "STATE": {
         "RUNNING": "Läuft",
@@ -427,7 +434,8 @@
         "ERROR": "Fehler",
         "ACTIVE": "Aktiv",
         "INACTIVE": "Inaktiv",
-        "OK": "OK"
+        "OK": "OK",
+        "LISTENING": "Empfängt"
     },
     "MANUAL_TIMING": {
         "TITLE": "Manuelle Zeitnahme",
@@ -468,7 +476,7 @@
             "SPLITS": "Gesendete Zeiten",
             "TAKE_HINT": "Stoppuhrzeit übernehmen und senden",
             "SEND_HINT": "Eingegebene Zeit senden (Enter)",
-            "TIME_PLACEHOLDER": "z. B. 28,45"
+            "TIME_PLACEHOLDER": "28,45"
         },
         "LOG": {
             "TITLE": "Gesendete Daten",
@@ -484,5 +492,89 @@
             "INVALID_METER": "Meter fehlen.",
             "NO_HEAT": "Wettkampf und Lauf fehlen."
         }
+    },
+    "SHELL": {
+        "MEETING": "Veranstaltung",
+        "SELECT_MEETING": "Veranstaltung wählen…",
+        "LOGIN_TO_SELECT": "Anmelden, um eine Veranstaltung auszuwählen",
+        "LOGIN": "Anmelden",
+        "LOGOUT": "Abmelden",
+        "NOT_LOGGED_IN": "Nicht angemeldet",
+        "NO_MEETING": "Keine Veranstaltung ausgewählt",
+        "NAV": {
+            "ALGE": "Live Timing ALGE (UDP)",
+            "OMEGA": "Live Timing OMEGA (seriell)",
+            "MANUAL_SHORT": "Manuell",
+            "COM_TEST": "Serieller COM-Test",
+            "SCHEDULE": "Zeitplan",
+            "SCHEDULE_SHORT": "Zeitplan",
+            "AUTO_IMPORT": "Automatischer Import",
+            "IMPORT": "Manueller Import"
+        }
+    },
+    "IMPORT_STREAM": {
+        "CONNECTED": "Verbunden",
+        "DISCONNECTED": "Getrennt",
+        "CLEAR_LOG": "Log leeren",
+        "OPEN": "Stream öffnen",
+        "CLOSE": "Stream schließen",
+        "PROGRESS": "Import-Fortschritt",
+        "IDLE": "Kein Import im Gange.",
+        "LOG": "Import-Log",
+        "NO_LOGS": "Noch keine Einträge. Starte einen Import, um Logs zu sehen."
+    },
+    "COM_TEST": {
+        "CONNECTION": "Verbindung",
+        "MESSAGES": "Nachrichten",
+        "RECEIVED": "Empfangene Nachrichten",
+        "NO_MESSAGES": "Noch keine Nachrichten empfangen."
+    },
+    "IMPORT": {
+        "TITLE": "Daten importieren",
+        "FILE": {
+            "TITLE": "Datei-Import",
+            "OR": "oder",
+            "CHOOSE": "Datei wählen",
+            "FILE_TYPE": "Dateityp",
+            "OPTIONS": "Import-Optionen",
+            "LIST_TYPE": "Listentyp",
+            "CHOOSE_TYPE_FIRST": "Zuerst Dateityp wählen.",
+            "DEFINITION": "Definitionsliste",
+            "START_LIST": "Startliste",
+            "RESULT_LIST": "Ergebnis",
+            "EVENTS": "Wettkämpfe",
+            "INCLUDE": "Nur diese",
+            "EXCLUDE": "Ohne diese",
+            "STREAM_HINT": "Für eine korrekte Fortschrittsanzeige den Stream rechts schließen, bevor ein neuer Import startet.",
+            "START": "Importieren"
+        },
+        "PROTOCOL": {
+            "TITLE": "Protokolldienst",
+            "REFRESH": "Aktualisieren",
+            "PUBLISHED": "Veröffentlicht",
+            "EMPTY": "Keine Wettkämpfe geladen.",
+            "SELECTED": "Ausgewählt",
+            "NONE_SELECTED": "Wettkampf in der Liste auswählen.",
+            "USE_URL": "URL für Import setzen",
+            "OPEN": "Öffnen",
+            "TOGGLE_PUBLISHED": "Veröffentlichung umschalten"
+        }
+    },
+    "AUTO_IMPORT": {
+        "TITLE": "Automatischer Import",
+        "ADD": "Auto-Importer hinzufügen",
+        "IMPORTER": "Auto-Import",
+        "REMOVE": "Entfernen",
+        "EMPTY": "Kein Auto-Importer angelegt.",
+        "CHOOSE_FILE": "Datei auswählen",
+        "ACTIVE": "Automatischer Import",
+        "FILE": "Datei",
+        "MODIFIED": "Geändert",
+        "SIZE": "Größe",
+        "NO_FILE": "Keine Datei ausgewählt.",
+        "CHANGELOG": "Änderungsprotokoll"
+    },
+    "HOME": {
+        "HINT": "Wähle links eine Funktion aus."
     }
 }

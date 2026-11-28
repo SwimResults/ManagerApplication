@@ -373,7 +373,9 @@
         "RUNNING_EVENT": "Running Event",
         "RUNNING_HEAT_STATE": "Running Heat State",
         "LAP_INTERVAL_METERS": "Lap Interval (m)",
-        "TITLE": "Live Timing Controls"
+        "TITLE": "Live Timing Controls",
+        "OPEN_DISPLAY": "Open display",
+        "CURRENT": "Current heat"
     },
     "SETTINGS": {
         "LIVE_TIMING": {
@@ -383,7 +385,10 @@
             "SERVER": "Server",
             "PORT": "Port",
             "PARSER_MODE": "Parser Mode",
-            "SAVE_BUTTON": "Save"
+            "SAVE_BUTTON": "Save",
+            "REFRESHING": "Refreshing…",
+            "REFRESH_PORTS": "Refresh ports",
+            "SELECT_PORT": "Select a COM port"
         },
         "LANGUAGE": {
             "TITLE": "Language",
@@ -391,7 +396,8 @@
             "GERMAN": "DE - German"
         },
         "LOG": {
-            "TOGGLE_BUTTON": "Toggle Log"
+            "TOGGLE_BUTTON": "Toggle Log",
+            "CLEAR": "Clear"
         }
     },
     "LIVE_TIMING": {
@@ -411,7 +417,8 @@
         "ATHLETE": "Athlete",
         "TEAM": "Team",
         "DISTANCE": "Distance",
-        "TIME": "Time"
+        "TIME": "Time",
+        "EMPTY": "No heat loaded."
     },
     "STATE": {
         "RUNNING": "Running",
@@ -423,7 +430,8 @@
         "ERROR": "Error",
         "ACTIVE": "Active",
         "INACTIVE": "Inactive",
-        "OK": "OK"
+        "OK": "OK",
+        "LISTENING": "Listening"
     },
     "MANUAL_TIMING": {
         "TITLE": "Manual timing",
@@ -464,7 +472,7 @@
             "SPLITS": "Sent times",
             "TAKE_HINT": "Take stopwatch time and send",
             "SEND_HINT": "Send typed time (Enter)",
-            "TIME_PLACEHOLDER": "e.g. 28.45"
+            "TIME_PLACEHOLDER": "28.45"
         },
         "LOG": {
             "TITLE": "Sent data",
@@ -480,5 +488,89 @@
             "INVALID_METER": "Metres missing.",
             "NO_HEAT": "Event and heat missing."
         }
+    },
+    "SHELL": {
+        "MEETING": "Meeting",
+        "SELECT_MEETING": "Select meeting…",
+        "LOGIN_TO_SELECT": "Log in to select a meeting",
+        "LOGIN": "Log in",
+        "LOGOUT": "Log out",
+        "NOT_LOGGED_IN": "Not logged in",
+        "NO_MEETING": "No meeting selected",
+        "NAV": {
+            "ALGE": "Live timing ALGE (UDP)",
+            "OMEGA": "Live timing OMEGA (serial)",
+            "MANUAL_SHORT": "Manual",
+            "COM_TEST": "Serial COM test",
+            "SCHEDULE": "Schedule",
+            "SCHEDULE_SHORT": "Schedule",
+            "AUTO_IMPORT": "Automatic import",
+            "IMPORT": "Manual import"
+        }
+    },
+    "IMPORT_STREAM": {
+        "CONNECTED": "Connected",
+        "DISCONNECTED": "Disconnected",
+        "CLEAR_LOG": "Clear log",
+        "OPEN": "Open stream",
+        "CLOSE": "Close stream",
+        "PROGRESS": "Import progress",
+        "IDLE": "No import running.",
+        "LOG": "Import log",
+        "NO_LOGS": "No entries yet. Start an import to see logs."
+    },
+    "COM_TEST": {
+        "CONNECTION": "Connection",
+        "MESSAGES": "Messages",
+        "RECEIVED": "Received messages",
+        "NO_MESSAGES": "No messages received yet."
+    },
+    "IMPORT": {
+        "TITLE": "Import data",
+        "FILE": {
+            "TITLE": "File import",
+            "OR": "or",
+            "CHOOSE": "Choose file",
+            "FILE_TYPE": "File type",
+            "OPTIONS": "Import options",
+            "LIST_TYPE": "List type",
+            "CHOOSE_TYPE_FIRST": "Choose a file type first.",
+            "DEFINITION": "Definition list",
+            "START_LIST": "Start list",
+            "RESULT_LIST": "Results",
+            "EVENTS": "Events",
+            "INCLUDE": "Only these",
+            "EXCLUDE": "Except these",
+            "STREAM_HINT": "For correct progress, close the stream on the right before starting a new import.",
+            "START": "Import"
+        },
+        "PROTOCOL": {
+            "TITLE": "Result service",
+            "REFRESH": "Refresh",
+            "PUBLISHED": "Published",
+            "EMPTY": "No events loaded.",
+            "SELECTED": "Selected",
+            "NONE_SELECTED": "Select an event in the list.",
+            "USE_URL": "Use URL for import",
+            "OPEN": "Open",
+            "TOGGLE_PUBLISHED": "Toggle publication"
+        }
+    },
+    "AUTO_IMPORT": {
+        "TITLE": "Automatic import",
+        "ADD": "Add auto importer",
+        "IMPORTER": "Auto import",
+        "REMOVE": "Remove",
+        "EMPTY": "No auto importer yet.",
+        "CHOOSE_FILE": "Choose file",
+        "ACTIVE": "Automatic import",
+        "FILE": "File",
+        "MODIFIED": "Modified",
+        "SIZE": "Size",
+        "NO_FILE": "No file selected.",
+        "CHANGELOG": "Change log"
+    },
+    "HOME": {
+        "HINT": "Choose a function on the left."
     }
 }

@@ -1,3 +1,7 @@
-<button (click)="onClick($event)" routerLinkActive="active" [routerLink]="btnRouterLink" [matTooltip]="tooltip" matTooltipPosition="right">
-  <mat-icon>{{icon}}</mat-icon>
+<button type="button" (click)="onClick($event)" routerLinkActive="active" [routerLink]="btnRouterLink"
+        [matTooltip]="tooltip ?? ''" [matTooltipDisabled]="!tooltip" matTooltipPosition="right" [attr.aria-label]="tooltip || label">
+    <mat-icon>{{ icon }}</mat-icon>
+    @if (label) {
+        <span class="label">{{ label }}</span>
+    }
 </button>

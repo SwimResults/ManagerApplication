@@ -1,6 +1,7 @@
 import {Component, inject, OnInit} from '@angular/core';
-import {IconButtonComponent} from '../element/icon-button/icon-button.component';
-import {MatSelect, MatOption, MatSelectChange, MatFormField} from '@angular/material/select';
+import {MatIcon} from '@angular/material/icon';
+import {MatTooltip} from '@angular/material/tooltip';
+import {TranslatePipe} from '@ngx-translate/core';
 import {FormsModule} from '@angular/forms';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {AuthService} from '../../core/service/auth.service';
@@ -11,10 +12,9 @@ import {MeetingService, MeetingImpl} from '@swimresults/angular';
 @Component({
     selector: 'app-header',
     imports: [
-        IconButtonComponent,
-        MatSelect,
-        MatOption,
-        MatFormField,
+        MatIcon,
+        MatTooltip,
+        TranslatePipe,
         FormsModule,
         IsAuthedDirective,
     ],
@@ -59,10 +59,9 @@ export class HeaderComponent implements OnInit {
 
     }
 
-    meetingSelectionChange($event: MatSelectChange) {
-        console.log($event);
-
-        this.currentMeetingService.setCurrentMeeting($event.value, true);
+    meetingSelectionChange(meeting: MeetingImpl) {
+        this.selectedMeeting = meeting;
+        this.currentMeetingService.setCurrentMeeting(meeting, true);
     }
 
     startLogin() {

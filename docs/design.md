@@ -1,0 +1,80 @@
+# UI design
+
+Last reviewed: 2026-11-29
+
+The Manager is a desktop tool used during a meet, so the UI is dense and calm. It should read like a
+native app (IDE, mail client), not like a website: no gradients, no large rounded cards, no shadows on panels,
+no decorative colour. Colour is for state (running, error, selected) and the one accent action per area.
+
+## Where the styles are
+
+| File | Contents |
+| --- | --- |
+| [`src/styles/_tokens.scss`](../src/styles/_tokens.scss) | all colours, fonts, sizes, radii as CSS variables; light values plus a dark set that follows the OS (`prefers-color-scheme`) |
+| [`src/styles/_controls.scss`](../src/styles/_controls.scss) | plain elements: `button` (+ `.primary`, `.danger`, `.ghost`, `.icon-only`, `.large`), `input`, `select`, `textarea`, checkboxes, tables, `.status-badge`, `.notice`, `details`, scrollbars, text helpers (`.muted`, `.faint`, `.small`, `.mono`) |
+| [`src/styles/_page.scss`](../src/styles/_page.scss) | page layout: `.page`, `.page-header`/`.page-actions`, `.page-grid`/`.span-2`, `.form-grid`, `.button-row`, `.section-title`, `.service-list`/`.service-row`, `.kv`, `.log-box`, `.empty-state`, `.pane-header`, `table.data` |
+| [`src/styles.scss`](../src/styles.scss) | entry point; Angular Material theme (azure, system font, density) and token overrides, angular-split gutters |
+| [`src/material.scss`](../src/material.scss) | Material component tweaks (dialogs, menus, snackbar, progress bar) |
+| `src/colors.scss` | old SCSS colour variables; only the beamer display and unused WebApplication copies still use them |
+
+## Rules
+
+- **Colours, sizes and fonts come from tokens** (`var(--text-muted)`, `var(--border)`, `var(--space-3)`, …).
+  No hex values in component styles: they break dark mode. The only exception is the beamer display
+  (`live-timing-display`), which is always dark on purpose.
+- **Base font is the system UI font at 13px**; numbers use `font-variant-numeric: tabular-nums`, times use
+  `var(--font-mono)`. Page titles are 15px/600, panel titles 12px/600, section titles 11px uppercase.
+- **Use plain HTML controls** (`<button>`, `<input>`, `<select>`): they are styled globally. Add a class only for a
+  variant. Use Material only where plain HTML is missing something (dialogs, slide toggle, radio groups,
+  progress bar, tooltips).
+- **One primary button per area**, for the main action (Start, Import, Save). Everything else is a default button;
+  toolbar or panel-title actions are `.ghost`.
+- **Status is a `.status-badge`** with a variant: `success`, `warning`, `danger`/`error`, `info`, or none (neutral).
+  Messages under a heading are `.notice <variant>` with a `mat-icon`.
+- **Panels are `<sr-group-box boxTitle="…">`**. Put title-bar actions in it with the `box-actions` attribute,
+  and use `flush` for tables or lists that run edge to edge. A coloured left edge is `--box-accent` on the host.
+- **Strings go through ngx-translate**, also for new labels and tooltips (`public/i18n/{de,en}.json`).
+
+## Page skeleton
+
+```html
+<div class="page">
+    <header class="page-header">
+        <h1>{{ 'FEATURE.TITLE' | translate }}</h1>
+        <div class="page-actions">
+            <span class="status-badge success">Verbunden</span>
+            <button (click)="refresh()"><mat-icon>refresh</mat-icon> Aktualisieren</button>
+        </div>
+    </header>
+
+    <div class="page-grid">
+        <sr-group-box boxTitle="Einstellungen">
+            <div class="form-grid">
+                <label for="port">Port</label>
+                <input id="port" type="number" [(ngModel)]="port">
+            </div>
+            <div class="button-row end"><button class="primary">Speichern</button></div>
+        </sr-group-box>
+
+        <sr-group-box class="span-2" flush boxTitle="Läufe">
+            <button box-actions class="ghost">Alle laden</button>
+            <table class="data">…</table>
+        </sr-group-box>
+    </div>
+</div>
+```
+
+## Shell
+
+- **Header** (40px, `--chrome-bg`): app name, meeting `<select>` with the meeting's colour swatch, account.
+- **Activity bar** (64px): `app-icon-button` with `icon`, short `label` and `tooltip`; active route gets the accent
+  bar. Grouped by view mode with `<hr>`.
+- **Status bar** (24px): meeting on the left, ALGE / OMEGA / SwimResults connection dots and version on the right.
+- **Panes:** the router outlet, the import pane (advanced/expert) and the live timing pane are split with
+  angular-split (1px-look gutters, `[gutterSize]="5"`). Docked panes start with a `.pane-header`.
+
+## Checking a change
+
+`npm run serve` renders the UI in a browser (no Electron features). Check both themes: macOS/Windows dark mode
+switches the app to the dark tokens. The view mode can't be switched in the browser; to see advanced/expert pages
+there, temporarily change the default in `view-mode.service.ts`.

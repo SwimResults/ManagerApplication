@@ -1,74 +1,26 @@
-.event-list-container {
-    padding: 20px;
+// Page layout, panel and table base styles are global (src/styles/).
+table {
+    .num {
+        width: 40px;
+        text-align: right;
+    }
 
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
+    tr.part-header th {
+        background: var(--surface-sunken);
+        color: var(--text);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        padding: 6px 8px;
+    }
 
-        thead {
-            tr {
-                background: rgba(0, 0, 0, 0.04);
-                border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    ::ng-deep td:first-child {
+        text-align: right;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
 
-                th {
-                    padding: 12px;
-                    text-align: left;
-                    font-weight: 600;
-                    color: #555;
-                    font-size: 12px;
-                    text-transform: uppercase;
-                    letter-spacing: 0.3px;
-                }
-            }
-        }
-
-        tbody {
-            tr {
-                border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-                transition: background 0.15s;
-
-                &:hover {
-                    background: rgba(0, 0, 0, 0.02);
-                }
-
-                &.part-header {
-                    background: rgba(0, 0, 0, 0.06);
-                    font-weight: 600;
-
-                    th {
-                        padding: 10px 12px;
-                        color: #333;
-                        font-size: 13px;
-                    }
-                }
-
-                td {
-                    padding: 10px 12px;
-                    color: #333;
-
-                    &:nth-child(1) {
-                        text-align: center;
-                        font-weight: 600;
-                        color: #666;
-                    }
-
-                    &:nth-child(4) {
-                        text-align: center;
-                    }
-
-                    a {
-                        color: inherit;
-                        text-decoration: none;
-                        font-weight: 500;
-
-                        &:hover {
-                            color: #2196f3;
-                            text-decoration: underline;
-                        }
-                    }
-                }
-            }
-        }
+    ::ng-deep td:last-child {
+        white-space: nowrap;
+        width: 1%;
     }
 }

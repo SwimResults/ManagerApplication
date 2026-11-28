@@ -1,184 +1,66 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Global styles. Design tokens, base controls and page layout live in src/styles/;
+// see docs/design.md for the rules.
 @use '@angular/material' as mat;
+@use 'styles/tokens';
+@use 'styles/controls';
+@use 'styles/page';
+
+// thin, flat split gutters (angular-split). `[direction]` beats the library's own :host defaults.
+as-split[direction] {
+    --as-gutter-background-color: var(--border);
+    // registered as <url> by the library, so `none` is invalid: use a transparent pixel
+    --as-gutter-icon-horizontal: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+    --as-gutter-icon-vertical: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+    --as-gutter-icon-disabled: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+
+    > .as-split-gutter:hover {
+        --_as-gutter-background-color: var(--accent);
+    }
+}
 
 html {
+    @include mat.radio-density(-3);
+    @include mat.button-toggle-density(-3);
+    @include mat.form-field-density(-4);
+    @include mat.form-field-overrides((
+        container-text-size: 13px,
+        outlined-label-text-size: 13px,
+        container-height: 36px,
+        container-vertical-padding: 8px,
+        outlined-container-shape: 4px,
+    ));
+    @include mat.select-overrides((
+        trigger-text-size: 13px,
+    ));
+    @include mat.button-toggle-overrides((
+        shape: 5px,
+        label-text-size: 13px,
+        selected-state-background-color: var(--accent-subtle),
+        selected-state-text-color: var(--accent),
+        divider-color: var(--border-strong),
+    ));
+    @include mat.checkbox-density(-3);
+    @include mat.slide-toggle-overrides((
+        track-height: 18px,
+        track-width: 32px,
+        track-outline-width: 1px,
+        selected-handle-size: 12px,
+        unselected-handle-size: 10px,
+        pressed-handle-size: 12px,
+        with-icon-handle-size: 12px,
+        state-layer-size: 26px,
+    ));
     @include mat.theme((
         color: (
-            primary: mat.$cyan-palette,
+            primary: mat.$azure-palette,
             tertiary: mat.$orange-palette,
+            // follow the color-scheme set in styles/_tokens.scss (light, or dark from the OS)
+            theme-type: color-scheme,
         ),
-        typography: Roboto,
-        density: 0,
+        typography: (
+            plain-family: (-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif),
+            brand-family: (-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif),
+        ),
+        density: -2,
     ));
-}
-
-body {
-    // Default the application to a light color theme. This can be changed to
-    // `dark` to enable the dark color theme, or to `light dark` to defer to the
-    // user's system settings.
-    color-scheme: light;
-
-    // Set a default background, font and text colors for the application using
-    // Angular Material's system-level CSS variables. Learn more about these
-    // variables at https://material.angular.dev/guide/system-variables
-    background-color: var(--mat-sys-surface);
-    color: var(--mat-sys-on-surface);
-    font: var(--mat-sys-body-medium);
-
-    // Reset the user agent margin.
-    margin: 0;
-}
-
-/* You can add global styles to this file, and also import other style files */
-
-:root {
-
-
-    .light-mode {
-        // light mode
-        --color-bg: #f8f8f8;
-        --color-bg-second: #dadada;
-        --color-text-main: #333;
-        --color-text-prominent: #000;
-        --color-btn: var(--color-bg-second);
-        --color-border: #6a6a78;
-
-        --color-secondary: var(--bg-gradient-2);
-
-        --color-indicator-success: #008e00;
-        --color-indicator-info: cornflowerblue;
-        --color-indicator-error: #cd0000;
-        --color-indicator-warning: #bd8700;
-
-        --bg-gradient-1: #ffdafe;
-        --bg-gradient-2: #fba6a8;
-    }
-
-    .dark-mode {
-        // dark mode
-        --color-bg: #131319;
-        --color-bg-second: #1e1e27;
-        --color-text-main: #dadada;
-        --color-text-prominent: #ffffff;
-        --color-btn: var(--color-bg-second);
-        --color-border: #2e2e3c;
-
-        --color-secondary: var(--bg-gradient-2);
-
-        --as-gutter-background-color: var(--color-border);
-
-        --color-indicator-success: lime;
-        --color-indicator-info: cornflowerblue;
-        --color-indicator-error: red;
-        --color-indicator-warning: #ffd500;
-
-        --bg-gradient-1: #ffdafe;
-        --bg-gradient-2: #fba6a8;
-    }
-}
-
-body {
-    background-color: var(--color-bg);
-    font-size: 14px;
-    padding: 0;
-    margin: 0;
-    color: var(--color-text-main);
-}
-
-hr {
-    border: 0;
-    border-top: 1px solid gray;
-}
-
-button {
-    cursor: pointer;
-    background-color: var(--color-btn);
-    color: var(--color-text-main);
-    border: none;
-    border-radius: 8px;
-    padding: 4px 8px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-
-    .mat-icon {
-        vertical-align: middle;
-    }
-
-    &:disabled,
-    &[disabled] {
-        filter: contrast(0.3) brightness(1.4);
-        cursor: not-allowed;
-    }
-}
-
-input,
-select {
-    background-color: var(--color-bg);
-    color: var(--color-text-main);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 2px 8px;
-}
-
-hr {
-    border-color: var(--color-border);
-}
-
-table {
-    background-color: var(--color-bg);
-    border-collapse: collapse;
-}
-
-td, th {
-    border: 1px solid var(--color-border);
-    padding: 2px 4px;
-}
-
-a {
-    color: var(--color-text-main);
-    text-decoration: underline;
-}
-
-html, body {
-    height: 100%;
-}
-
-body {
-    margin: 0;
-    font-family: Roboto, "Helvetica Neue", sans-serif;
-}
-
-
-.status-badge {
-    display: inline-block;
-    background-color: var(--color-bg-second);
-    font-size: 14px;
-    font-weight: bolder;
-    padding: 4px 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-
-    border-radius: 4px;
-
-    &.success {
-        color: var(--color-indicator-success);
-    }
-
-    &.warn {
-        color: var(--color-indicator-warning);
-    }
-
-    &.info {
-        color: var(--color-indicator-info);
-    }
-
-    &.error {
-        color: var(--color-indicator-error);
-    }
 }

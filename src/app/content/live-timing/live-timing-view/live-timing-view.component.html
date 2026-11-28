@@ -1,60 +1,58 @@
-<div class="live-timing-container">
-    <!--sr-group-box boxTitle="Live Timing"-->
-        <div class="live-status">
-            <div class="status-info">
-                <div class="info-item">
-                    <span class="label">{{'LIVE_TIMING.STATUS.EVENT' | translate}}</span>
-                    <span class="value">{{currentHeat.event}} - {{currentHeat.style}}</span>
-                </div>
-                <div class="info-item">
-                    <span class="label">{{'LIVE_TIMING.STATUS.HEAT' | translate}}</span>
-                    <span class="value">{{currentHeat.heat}}</span>
-                </div>
-            </div>
+<div class="pane-header">
+    <span class="pane-title">Live Timing</span>
+    <span class="heat-info">
+        <span class="muted">{{ 'LIVE_TIMING.STATUS.EVENT' | translate }}</span>
+        <b>{{ currentHeat.event || '–' }}</b>
+        @if (currentHeat.style) {
+            <span>{{ currentHeat.style }}</span>
+        }
+        @if (currentHeat.distance) {
+            <span class="muted">{{ currentHeat.distance }} m</span>
+        }
+        <span class="sep"></span>
+        <span class="muted">{{ 'LIVE_TIMING.STATUS.HEAT' | translate }}</span>
+        <b>{{ currentHeat.heat || '–' }}</b>
+    </span>
+    <span class="spacer"></span>
+    <span class="status-badge {{ getClassForState(state) }}">{{ "STATE." + state | translate }}</span>
+    <span class="running-time" [class.running]="state === 'RUNNING'">{{ currentHeat.runningTime | algeTime }}</span>
+</div>
 
-            <div class="status-title">
-                <h2>Live Timing</h2>
-            </div>
-
-            <div class="status-indicators">
-                <span class="status-badge {{getClassForState(state)}}">{{"STATE." + state | translate}}</span>
-                <span class="time-display">{{currentHeat.runningTime | algeTime}}</span>
-            </div>
-        </div>
-
-        <div class="timing-table">
-            <table>
-                <thead>
-                    <tr>
-                        <th class="lane-col">&nbsp;</th>
-                        <th class="name-col">{{'LIVE_TIMING.TABLE_HEADER.NAME' | translate}}</th>
-                        <th class="team-col">{{'LIVE_TIMING.TABLE_HEADER.TEAM' | translate}}</th>
-                        <th class="meters-col">{{'LIVE_TIMING.TABLE_HEADER.METERS' | translate}}</th>
-                        <th class="lap-col">{{'LIVE_TIMING.TABLE_HEADER.LAP' | translate}}</th>
-                        @for (meter of getAvailableMeters(currentHeat); track meter) {
-                            <th class="time-col">{{'LIVE_TIMING.TABLE_HEADER.TIME' | translate}} {{meter}}m</th>
-                        }
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (competitor of getCompetitorsSorted(currentHeat); track competitor) {
-                        <tr>
-                            <td class="lane-col">{{competitor.lane}}</td>
-                            <td class="name-col">{{competitor.first_name + " " + competitor.last_name}}</td>
-                            <td class="team-col">{{competitor.team}}</td>
-                            <td class="meters-col">{{competitor.lapM}}</td>
-                            <td class="lap-col">{{competitor.lap}}</td>
-                            @for (meter of getAvailableMeters(currentHeat); track meter) {
-                                @if (competitor.splits.has(meter)) {
-                                    <td class="time-col">{{competitor.splits.get(meter)! | algeTime}}</td>
-                                } @else {
-                                    <td class="time-col"></td>
-                                }
+<div class="table-scroll">
+    <table class="data">
+        <thead>
+            <tr>
+                <th class="lane-col">{{ 'LIVE_TIMING.LANE' | translate }}</th>
+                <th>{{ 'LIVE_TIMING.TABLE_HEADER.NAME' | translate }}</th>
+                <th>{{ 'LIVE_TIMING.TABLE_HEADER.TEAM' | translate }}</th>
+                <th class="num">{{ 'LIVE_TIMING.TABLE_HEADER.METERS' | translate }}</th>
+                <th class="num">{{ 'LIVE_TIMING.TABLE_HEADER.LAP' | translate }}</th>
+                @for (meter of getAvailableMeters(currentHeat); track meter) {
+                    <th class="num">{{ meter }} m</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (competitor of getCompetitorsSorted(currentHeat); track competitor.lane) {
+                <tr>
+                    <td class="lane-col">{{ competitor.lane }}</td>
+                    <td class="name">{{ competitor.first_name + " " + competitor.last_name }}</td>
+                    <td class="muted">{{ competitor.team }}</td>
+                    <td class="num">{{ competitor.lapM || '' }}</td>
+                    <td class="num">{{ competitor.lap || '' }}</td>
+                    @for (meter of getAvailableMeters(currentHeat); track meter) {
+                        <td class="num time">
+                            @if (competitor.splits.has(meter)) {
+                                {{ competitor.splits.get(meter)! | algeTime }}
                             }
-                        </tr>
+                        </td>
                     }
-                </tbody>
-            </table>
-        </div>
-    <!--/sr-group-box-->
+                </tr>
+            } @empty {
+                <tr class="empty-row">
+                    <td colspan="5" class="empty-state">{{ 'LIVE_TIMING.EMPTY' | translate }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>

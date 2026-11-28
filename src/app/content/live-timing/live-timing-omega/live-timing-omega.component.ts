@@ -1,3 +1,4 @@
+import {MatIcon} from '@angular/material/icon';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Subscription} from 'rxjs';
@@ -19,7 +20,8 @@ import {OmegaParserMode} from '../../../core/model/omega-livetiming-settings.mod
   imports: [
     FormsModule,
     GroupBoxComponent,
-    TranslatePipe
+    TranslatePipe,
+    MatIcon
   ],
   templateUrl: './live-timing-omega.component.html',
   styleUrl: './live-timing-omega.component.scss'

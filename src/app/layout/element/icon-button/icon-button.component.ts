@@ -18,6 +18,7 @@ export class IconButtonComponent {
   @Input() icon: string = "dashboard";
   @Input() btnRouterLink?: string;
   @Input() tooltip?: string;
+  @Input() label?: string;
 
   @Output() btnClicked = new EventEmitter<PointerEvent>();
 

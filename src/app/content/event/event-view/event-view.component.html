@@ -1,7 +1,9 @@
-<div class="event-view-container">
+<div class="page">
+    <header class="page-header">
     <h1>{{ 'EVENT.PAGE.EVENT_TITLE_EVENT' | translate }} {{ eventNumber }}@if (event && event.style) {
         - {{ event.relay_distance ? event.relay_distance : event.distance }}m {{ 'COMMON.STYLE.' + event.style.name + '.NAME' | translate }} {{ event.name_extension }} {{ 'COMMON.GENDER.' + event.gender + '.NAME' | translate }}
     }</h1>
+    </header>
 
     @if (meeting && event) {
         <div class="event-files">

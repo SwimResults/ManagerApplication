@@ -1,22 +1,21 @@
 :host {
     td {
         &.live-on-time {
-            color: #4caf50;
-            font-weight: 500;
+            color: var(--success);
+            font-weight: 600;
         }
 
         &.live-late {
-            color: #f44336;
-            font-weight: 500;
+            color: var(--danger);
+            font-weight: 600;
         }
 
         button {
-            padding: 6px 12px;
-            margin-right: 6px;
-            font-size: 12px;
+            min-height: 22px;
+            font-size: var(--font-size-sm);
 
-            &:last-child {
-                margin-right: 0;
+            & + button {
+                margin-left: 4px;
             }
         }
     }

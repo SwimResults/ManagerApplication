@@ -1,12 +1,15 @@
-<div class="status">
-    @if (meeting) {
-
-        <app-status-bar-element [status]="StatusBarStatus.INFO" [text]="meeting.getFullSeriesNameWithYear()"></app-status-bar-element>
+<div class="group">
+    @if (meeting?.meet_id) {
+        <app-status-bar-element [text]="meeting!.getFullSeriesNameWithYear()" icon="pool"></app-status-bar-element>
     } @else {
-        <app-status-bar-element [status]="StatusBarStatus.WARNING" text="Keine Veranstaltung ausgewählt"></app-status-bar-element>
+        <app-status-bar-element [status]="StatusBarStatus.WARNING" [text]="'SHELL.NO_MEETING' | translate"></app-status-bar-element>
     }
-    <app-status-bar-element [status]="getOmegaState()" text="OMEGA"></app-status-bar-element>
+</div>
+<div class="group end">
     <app-status-bar-element [status]="getAlgeState()" text="ALGE"></app-status-bar-element>
+    <app-status-bar-element [status]="getOmegaState()" text="OMEGA"></app-status-bar-element>
     <app-status-bar-element [status]="getSrState()" text="SwimResults"></app-status-bar-element>
-    <app-status-bar-element [text]="'v' + appVersion"></app-status-bar-element>
+    @if (appVersion && appVersion !== 'unknown' && appVersion !== '...') {
+        <app-status-bar-element [text]="'v' + appVersion"></app-status-bar-element>
+    }
 </div>

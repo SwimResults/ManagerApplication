@@ -1,4 +1,4 @@
-const {app, BrowserWindow, ipcMain, dialog, Menu} = require('electron/main')
+const {app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme} = require('electron/main')
 const path = require('node:path')
 const fs = require('node:fs')
 const dgram = require('node:dgram')
@@ -658,8 +658,12 @@ function createWindow() {
     console.log('createWindow');
 
     const win = new BrowserWindow({
-        width: 900,
-        height: 650,
+        width: 1280,
+        height: 820,
+        minWidth: 960,
+        minHeight: 600,
+        // matches --page-bg in src/styles/_tokens.scss, so there is no white flash in dark mode
+        backgroundColor: nativeTheme.shouldUseDarkColors ? '#17181b' : '#f6f7f9',
         icon: `file://${__dirname}/dist/assets/logo.png`,
         webPreferences: {
             nodeIntegration: true,

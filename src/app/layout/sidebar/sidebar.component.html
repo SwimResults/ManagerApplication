@@ -1,20 +1,16 @@
-<ul>
-    <li><app-icon-button icon="access_alarm" btnRouterLink="/old" tooltip="Live Timing ALGE"></app-icon-button></li>
-    <li><app-icon-button icon="access_alarm" btnRouterLink="/omega" tooltip="Live Timing OMEGA"></app-icon-button></li>
+<nav>
+    <app-icon-button icon="lan" btnRouterLink="/old" label="ALGE" [tooltip]="'SHELL.NAV.ALGE' | translate"></app-icon-button>
+    <app-icon-button icon="cable" btnRouterLink="/omega" label="OMEGA" [tooltip]="'SHELL.NAV.OMEGA' | translate"></app-icon-button>
     <ng-container *srActiveViewMode="['advanced', 'expert']">
-        <li><app-icon-button icon="timer" btnRouterLink="/manual" [tooltip]="'MANUAL_TIMING.TITLE' | translate"></app-icon-button></li>
-        <li><app-icon-button icon="usb" btnRouterLink="/com-test" tooltip="COM Test"></app-icon-button></li>
+        <app-icon-button icon="timer" btnRouterLink="/manual" [label]="'SHELL.NAV.MANUAL_SHORT' | translate" [tooltip]="'MANUAL_TIMING.TITLE' | translate"></app-icon-button>
+        <app-icon-button icon="terminal" btnRouterLink="/com-test" label="COM" [tooltip]="'SHELL.NAV.COM_TEST' | translate"></app-icon-button>
         <hr>
-        <li><app-icon-button icon="flag" btnRouterLink="/schedule" tooltip="Zeitplan"></app-icon-button></li>
+        <app-icon-button icon="event_note" btnRouterLink="/schedule" [label]="'SHELL.NAV.SCHEDULE_SHORT' | translate" [tooltip]="'SHELL.NAV.SCHEDULE' | translate"></app-icon-button>
     </ng-container>
 
     <ng-container *srActiveViewMode="['expert']">
         <hr>
-        <li><app-icon-button icon="cloud_sync" btnRouterLink="/auto-import" tooltip="Auto-Import"></app-icon-button></li>
-        <li><app-icon-button icon="cloud_upload" btnRouterLink="/import" tooltip="Manueller Import"></app-icon-button></li>
+        <app-icon-button icon="sync" btnRouterLink="/auto-import" label="Auto" [tooltip]="'SHELL.NAV.AUTO_IMPORT' | translate"></app-icon-button>
+        <app-icon-button icon="upload_file" btnRouterLink="/import" label="Import" [tooltip]="'SHELL.NAV.IMPORT' | translate"></app-icon-button>
     </ng-container>
-<!--  <li><app-icon-button icon="settings"></app-icon-button></li>-->
-  <!--li><app-icon-button icon="person"></app-icon-button></li-->
-  <!--li><app-icon-button icon="upload"></app-icon-button></li>
-  <li><app-icon-button icon="file_map"></app-icon-button></li-->
-</ul>
+</nav>

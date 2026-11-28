@@ -2,6 +2,7 @@ import {Component, inject, Input, OnInit} from '@angular/core';
 import {EventListEventRowComponent} from '../event-list-event-row/event-list-event-row.component';
 import {EventListIncidentRowComponent} from '../event-list-incident-row/event-list-incident-row.component';
 import {HeadingButton, HeadingRowComponent} from '../../../layout/element/heading-row/heading-row.component';
+import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
 import {DialogService} from '../../../core/service/dialog/dialog.service';
 import {MeetingImpl, EventService, HeatService, MeetingService, MeetingPart, IncidentImpl, EventListHeatImpl} from '@swimresults/angular';
 
@@ -10,7 +11,8 @@ import {MeetingImpl, EventService, HeatService, MeetingService, MeetingPart, Inc
     imports: [
         EventListEventRowComponent,
         EventListIncidentRowComponent,
-        HeadingRowComponent
+        HeadingRowComponent,
+        GroupBoxComponent
     ],
     templateUrl: './event-list.component.html',
     styleUrl: './event-list.component.scss'

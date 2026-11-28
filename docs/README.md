@@ -3,6 +3,7 @@
 | Doc | Read when |
 | --- | --- |
 | [architecture.md](architecture.md) | anything non-trivial: process model, key files, routes, IPC channel table, data flows, checklists, tech debt |
+| [design.md](design.md) | any UI change: design rules, tokens, global control/page classes, page skeleton, shell layout |
 | [feature-development.md](feature-development.md) | adding a page, dialog or backend call: recipe, layout, UI elements, auth/permissions, `@swimresults/angular` methods, planned features vs. backend routes |
 | [ipc-communication.md](ipc-communication.md) | touching multi-window sync / display window / `alge:*` channels |
 | [protocols/omega-osm6.md](protocols/omega-osm6.md) | OMEGA serial parsing (`omega.service.ts`), serial framing in `main.js` |

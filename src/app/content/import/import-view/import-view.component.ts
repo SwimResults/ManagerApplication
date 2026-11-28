@@ -3,11 +3,13 @@ import {ImportToolComponent} from './import-tool/import-tool.component';
 import {CurrentMeetingService} from '../../../core/service/current-meeting.service';
 import {Subscription} from 'rxjs';
 import {MeetingImpl} from '@swimresults/angular';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
     selector: 'app-import-view',
     imports: [
-        ImportToolComponent
+        ImportToolComponent,
+        TranslatePipe
     ],
     templateUrl: './import-view.component.html',
     styleUrl: './import-view.component.scss'
