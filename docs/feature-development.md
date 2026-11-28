@@ -37,7 +37,7 @@ Pages need to scroll inside their area, and dense layouts work better than large
 
 `simple` / `advanced` / `expert`, switched in the Electron menu **View → View Mode** and persisted in
 `settings.json`. In the template use `*srActiveViewMode="[...]"`, in code `ViewModeService.isAllowed([...])`.
-Today simple shows ALGE/OMEGA live timing only, advanced adds manual timing, COM test and the schedule, and expert adds both imports.
+Today simple shows live timing only (ALGE, OMEGA, manual), advanced adds COM test and the schedule, and expert adds both imports.
 
 ## UI building blocks (`src/app/layout/`)
 

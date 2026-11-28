@@ -71,7 +71,7 @@ public/i18n/      translations actually loaded at runtime (de, en)
 | `display` | WindowLiveTimingDisplayComponent | second-window live display (shell hidden) |
 | `old` | LiveTimingOldViewComponent | ALGE UDP live timing |
 | `omega` | LiveTimingOmegaComponent | OMEGA serial live timing |
-| `manual` | LiveTimingManualComponent | manual live timing: operator sends START / lane times / STOP by hand (advanced/expert) |
+| `manual` | LiveTimingManualComponent | manual live timing: operator sends START / lane times / STOP by hand |
 | `com-test` | LiveTimingComTestComponent | raw serial port tester |
 | `import` / `auto-import` | Import / AutoImport views | upload or watch result files |
 | `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents |
