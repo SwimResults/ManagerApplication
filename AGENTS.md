@@ -5,6 +5,7 @@ Electron + Angular 20 desktop app ("SwimResults Manager"). Pool-side timing hard
 ## Read on demand (don't preload)
 
 - Architecture, code map, routes, **IPC channel table**, checklists: [docs/architecture.md](docs/architecture.md)
+- New pages/dialogs/API calls: recipe, UI elements, permissions, library methods, planned features: [docs/feature-development.md](docs/feature-development.md)
 - Multi-window sync (`alge:*` channels, display window): [docs/ipc-communication.md](docs/ipc-communication.md)
 - OMEGA OSM6 serial protocol + real capture: [docs/protocols/omega-osm6.md](docs/protocols/omega-osm6.md)
 

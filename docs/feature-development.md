@@ -1,0 +1,129 @@
+# Building new features
+
+Last reviewed: 2026-11-28 (v0.3.3, `@swimresults/angular` 0.1.2)
+
+Read this before adding a page, a dialog or a new backend call. Process model, IPC and live timing are covered in
+[architecture.md](architecture.md).
+
+## Adding a page
+
+1. **Component** in `src/app/content/<feature>/` (standalone, `sr-` selector, list its imports in `imports: [...]`).
+2. **Route** in [`app.routes.ts`](../src/app/app.routes.ts), declared **before** the `""` route.
+3. **Sidebar entry** in [`sidebar.component.html`](../src/app/layout/sidebar/sidebar.component.html):
+   `<app-icon-button icon="<material symbol>" btnRouterLink="/<path>" tooltip="…">`, wrapped in
+   `*srActiveViewMode="['advanced', 'expert']"` (or `['expert']`) when it isn't for everyone.
+4. **Current meeting:** subscribe to `CurrentMeetingService.currentMeeting` (a `MeetingImpl`). It starts as `{}`,
+   so check `meeting.meet_id` before calling the API. Selecting another meeting navigates to `/`.
+   [`meetingSelectedGuard`](../src/app/core/guard/meeting-selected.guard.ts) exists but no route uses it yet.
+5. **Strings** through ngx-translate. Add keys to both `public/i18n/de.json` and `en.json`.
+6. **Check:** `npx ng build --configuration development` (passes on `develop`, with Sass `@import` deprecation
+   warnings only). Most specs are CLI scaffolds, so `npm test` proves little.
+
+### Where the page renders
+
+The router outlet doesn't get the whole window ([`app.component.html`](../src/app/app.component.html)):
+
+```
+┌ header (meeting select, login) ───────────────────────────────┐
+│ side │ router-outlet (70% × 70%)       │ import stream (30%)   │  ← stream pane only in advanced/expert
+│ bar  ├─────────────────────────────────┴───────────────────────┤
+│      │ live timing view (30% height, always visible)          │
+└ status bar (ALGE / OMEGA / SwimResults state, version) ───────┘
+```
+
+Pages need to scroll inside their area, and dense layouts work better than large cards.
+
+### View modes
+
+`simple` / `advanced` / `expert`, switched in the Electron menu **View → View Mode** and persisted in
+`settings.json`. In the template use `*srActiveViewMode="[...]"`, in code `ViewModeService.isAllowed([...])`.
+Today simple shows ALGE/OMEGA live timing only, advanced adds COM test and the schedule, and expert adds both imports.
+
+## UI building blocks (`src/app/layout/`)
+
+| Element | Use |
+| --- | --- |
+| `heading-row` | page heading with `HeadingButton[]` (icon + label + callback), e.g. schedule refresh / create incident |
+| `panel` | titled panel, optional `heatForTimes` shows heat times in the header |
+| `group-box` | bordered box with title, used on the live-timing and import pages |
+| `list/list-view`, `list-tile`, `filter/list-filter-row`, `search-form` | generic list with search/filter |
+| `buttons/btn`, `text-btn`, `flat-btn`, `icon-btn`, `icon-button` | buttons (`icon-button` takes `btnRouterLink` + `tooltip`) |
+| `badge`, `file-icon`, `heat-times`, `vr`, `page-title`, `no-content`, `spinner` | small display elements |
+| `utc-date-time-input` | date/time input that edits UTC values (heat times, incidents) |
+| `content/starts` (`sr-start-list`, `start-list-tile` + `StartListTileConfig`) | start/result lists, as on the event page |
+
+Most of these are copies of the WebApplication's `layout/element` (moving them into `@swimresults/angular` is on its
+roadmap), so a WebApplication component is often a good template for a new one.
+
+**Dialogs:** MatDialog components live in `src/app/content/dialog/`. Open them via
+[`DialogService`](../src/app/core/service/dialog/dialog.service.ts), which passes the current meeting in and hands
+the result to an optional `Subject`. **Snackbars:** `ui/snack-bar.service.ts` (default duration 2.5 s).
+
+## Auth and permissions
+
+- Login is Keycloak PKCE ([`auth.service.ts`](../src/app/core/service/auth.service.ts)). The header lists only meetings
+  whose `meet_id` is in the ID token's `events` claim.
+- Gate UI with `*srIsAuthed="true|false"`. **`*srHasScope` and `*srIsAdmin` don't work as role checks:** they look at
+  the granted OAuth scopes (`openid profile offline_access`), not at Keycloak roles, so `srIsAdmin` (scope `root`)
+  never shows anything. Role-based UI would need to read `realm_access.roles` from the token claims.
+- Backend permissions (from `swimresults-api/specs/*.yaml`, `x-permission`):
+  - `manager`: meeting, meeting series, event, file, incident and location writes, event certification
+  - `meeting` (manager with the meeting in `events`): heat times, heat start, start estimation dates, live data/message
+  - `admin`: nearly all other writes (starts, heats, results, athletes, teams, age groups, notifications, …)
+- Known bug: `POST heat/:id/time` (`meeting` permission) has no meeting id to check, so it fails for managers and only
+  admins can edit heat times. See the workspace `docs/architecture.md`, "Known contract drift".
+
+## Calling the backend
+
+All REST calls go through [`@swimresults/angular`](https://github.com/SwimResults/swimresults-angular)
+(`inject(EventService)` etc.). The JWT interceptor adds the token only for `api.swimresults.de`,
+`api-dev.swimresults.de` and `localhost:8090`. Dev `environment.ts` points meeting/athlete/start/import at direct
+localhost ports, which get **no token**. Use the gateway (`localhost:8090/<svc>/v1/`) or api-dev for authenticated calls.
+
+**What the library offers** (0.1.2, abbreviated):
+
+| Service | Methods |
+| --- | --- |
+| `MeetingService` | `getMeetings`, `getMeetingByMeetId`, `getIncidentsByMeeting` |
+| `EventService` | `getEventsByMeeting`, `getEventsAsPartsByMeeting`, `getEventByMeetingAndNumber`, `updateEventCertification` |
+| `IncidentService` | `addIncident`, `updateIncident`, `deleteIncident` |
+| `FileService` | `getFileListByMeeting`, `getFileByMeetingAndName`, `getUrlFromMask`, `checkExistence` |
+| `HeatService` | `getHeatsByMeeting`, `getEventHeatInfo`, `getCurrentAndNextHeat`, `getHeatsByMeetingForEventList`, `updateHeatTime` |
+| `StartService` | starts by meeting / event / heat / lane / athlete, `getCurrentStarts`, `…AsResults`, `getStartStatsByMeeting` |
+| `AthleteService`, `TeamService` | reads by meeting/team, paging, certificates |
+| `ImportFileService` | `importFile`, `readToPdfBeforeImport`, SSE progress stream |
+| `NotificationService`, `ReportService`, `UserService`, `DashboardService`, `EasyWkService` | user-service features, EasyWK live timing |
+
+**0.2.0** (not yet used here) adds `LiveService` (`getLiveStatus`, `setMessage`, `clearMessage`) and `LiveStatusImpl`
+for the server-side live status (workspace `docs/plans/live-status.md`). Bump the dependency to use it.
+
+**A route the library doesn't have yet** (most create/update/delete calls): add the method in `swimresults-angular`
+first, tag a release, then bump `@swimresults/angular` here. For local testing, build the library and
+`npm install ../../swimresults-angular/dist/angular` without committing that change (see the library README).
+If the route itself is new or re-permissioned, also update `swimresults-api/specs/<svc>.yaml`.
+
+## Planned features (README) and what the backend has
+
+| Planned feature | Backend routes | Library methods | Permission |
+| --- | --- | --- | --- |
+| Create/edit meetings and layout | `POST/PUT/DELETE meeting`, `meeting_series`, `location` | missing | manager |
+| Event management | `POST/PUT/DELETE event`, `POST event/import`; age groups `POST/PUT/DELETE age_group` | certification only | manager / admin (age groups) |
+| Heat and participant management | `heat`, `start`, `registration` CRUD, `DELETE heat\|start/meet/:m/event/:e` | `updateHeatTime` only | admin (`meeting` for times) |
+| Schedule editing | `POST heat/meet/:m/events/start_estimation_date`, `POST incident/meet/:m/change_date` | missing | meeting / manager |
+| DSV/LENEX import | `POST import/file` (extension `DSV`/`LEF`) | `importFile` (already in the manual import UI) | – |
+| File list editing | `POST/PUT/DELETE file`, `POST file/increment` | reads only | manager |
+| Certificate upload | `POST import/certificates`; `certificate` CRUD in athlete-service | missing | manager (import) / admin (CRUD) |
+| Live message to the apps | `PUT/DELETE live/meet/:m/message` | `LiveService` (0.2.0) | meeting |
+| Push notification to the meeting | `POST notification/meet/:m`, `notification/broadcast/meeting/:m` | `sendNotificationsForMeeting` | admin |
+
+## Gotchas
+
+- Many templates and some TS (e.g. `headingButtons` labels in `event-list.component.ts`, the import feature names)
+  still have hard-coded German strings. Don't copy that, and translate strings you touch.
+- Auto-import watchers live in memory only (`FileWatcherService` maps). They are lost on restart and not shared with
+  the display window.
+- Subscriptions are managed by hand (`Subscription` + `ngOnDestroy`). Follow the file's existing style, or use
+  `takeUntilDestroyed()` in new components.
+- Node/Electron APIs only through `ElectronService`, guarded by `isElectron`. Persisted app settings go through
+  `main.js` IPC (see the checklist in architecture.md). For UI-only preferences, `localStorage` is fine
+  (e.g. `currentMeeting`).
