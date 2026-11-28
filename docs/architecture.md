@@ -51,7 +51,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 ```
 src/app/
   content/        feature pages
-    live-timing/  old-view (ALGE), omega, com-test, display, view
+    live-timing/  old-view (ALGE), omega, manual, com-test, display, view
     import/       manual import (file/text), auto-import (file watchers), logs/progress
     event/        schedule (event list) and event detail
     starts/       start list components
@@ -71,6 +71,7 @@ public/i18n/      translations actually loaded at runtime (de, en)
 | `display` | WindowLiveTimingDisplayComponent | second-window live display (shell hidden) |
 | `old` | LiveTimingOldViewComponent | ALGE UDP live timing |
 | `omega` | LiveTimingOmegaComponent | OMEGA serial live timing |
+| `manual` | LiveTimingManualComponent | manual live timing: operator sends START / lane times / STOP by hand (advanced/expert) |
 | `com-test` | LiveTimingComTestComponent | raw serial port tester |
 | `import` / `auto-import` | Import / AutoImport views | upload or watch result files |
 | `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents |
@@ -84,6 +85,8 @@ Express rewrites `/auth` → `/#/auth?...` and `/auth/logout` → `/#/auth/logou
 **ALGE (UDP):** UDP socket in the renderer (`ElectronService.startUdpListener`) → `AlgeService.processUdpMessage` → `TimingStateService` → `ImportService` POSTs to `{apiUrl}import/v1/alge/meet/{meet_id}`.
 
 **OMEGA (serial):** main process opens `SerialPort` and frames bytes by EOT → `serial:message` → `SerialComService` → `OmegaService` parses OSM6 or UNT4 → `ImportService.startHeat/laneTime/stopHeat` (same endpoint). Protocol: [protocols/omega-osm6.md](protocols/omega-osm6.md).
+
+**Manual:** [`live-timing-manual`](../src/app/content/live-timing/live-timing-manual/) page → [`ManualTimingService`](../src/app/core/service/manual-timing.service.ts) (stopwatch, plays the hardware's role) → `TimingStateService` + `ImportService.startHeat/laneTime/stopHeat` (same endpoint). Heats and athlete names come from the API (`EventService`, `StartService`, `HeatService.getCurrentAndNextHeat`); without a meeting, event/heat/distance are typed in. Times are ALGE units (1/10000 s), helpers in [`manual-timing.functions.ts`](../src/app/core/function/manual-timing.functions.ts). `ImportService.activity` reports every sent request with its result.
 
 **Display window:** the renderer sends `alge:update-*` to main. Main stores the value and broadcasts `alge:state-changed:*`, and every window re-reads with `alge:get-*`. Details: [ipc-communication.md](ipc-communication.md).
 
@@ -109,4 +112,4 @@ When you add a channel, update both sides and this table.
 - Insecure `webPreferences` (`nodeIntegration`, no context isolation, `webSecurity: false`). Hardening means moving `window.require` usage behind a `contextBridge` preload.
 - Timing pushes authenticate with a password in the request body (`ImportConfig`), not a JWT.
 - `environment.ts` (dev) mixes localhost and api-dev URLs, so check it before debugging API errors.
-- Many `*.spec.ts` files are untouched CLI scaffolds.
+- Many `*.spec.ts` files are untouched CLI scaffolds, and `npm test` doesn't compile: `event-view.component.spec.ts` imports a wrong `app.routes` path and `report-dialog.service.ts` imports a report dialog that doesn't exist.

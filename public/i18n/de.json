@@ -428,5 +428,61 @@
         "ACTIVE": "Aktiv",
         "INACTIVE": "Inaktiv",
         "OK": "OK"
+    },
+    "MANUAL_TIMING": {
+        "TITLE": "Manuelle Zeitnahme",
+        "HARDWARE_ACTIVE": "ALGE oder OMEGA ist verbunden. Deren Daten und manuelle Eingaben schreiben in denselben Lauf.",
+        "SENDING_INACTIVE": "Senden an SwimResults ist aus. Zeiten werden nur lokal angezeigt.",
+        "HEAT": {
+            "TITLE": "Lauf",
+            "EVENT": "Wettkampf",
+            "SELECT_EVENT": "Wettkampf wählen",
+            "HEAT": "Lauf",
+            "LOADING": "Lade Startliste…",
+            "DISTANCE": "Strecke (m)",
+            "LAP_LENGTH": "Bahnlänge (m)",
+            "CURRENT": "Aktueller Lauf",
+            "CURRENT_HINT": "Laufenden oder nächsten Lauf aus SwimResults laden",
+            "NEXT": "Nächster Lauf",
+            "TIMES": "Laufzeiten bearbeiten",
+            "TIMES_HINT": "Geschätzte Startzeit des Laufs in SwimResults ändern"
+        },
+        "CONTROL": {
+            "TITLE": "Steuerung",
+            "START": "Start",
+            "FINISH": "Lauf beenden",
+            "RESET": "Zurücksetzen",
+            "RESET_HINT": "Stoppuhr und Zeiten lokal zurücksetzen (z. B. Fehlstart). Es wird nichts gesendet.",
+            "SENDING": "Senden an SwimResults",
+            "SENDING_ON": "Aktivieren",
+            "SENDING_OFF": "Deaktivieren",
+            "SERVER": "Server"
+        },
+        "LANES": {
+            "TITLE": "Bahnen",
+            "LANE": "Bahn",
+            "ATHLETE": "Schwimmer",
+            "METER": "Meter",
+            "TIME": "Zeit",
+            "FINISHED": "Ziel",
+            "SPLITS": "Gesendete Zeiten",
+            "TAKE_HINT": "Stoppuhrzeit übernehmen und senden",
+            "SEND_HINT": "Eingegebene Zeit senden (Enter)",
+            "TIME_PLACEHOLDER": "z. B. 28,45"
+        },
+        "LOG": {
+            "TITLE": "Gesendete Daten",
+            "EMPTY": "Noch nichts gesendet."
+        },
+        "ERROR": {
+            "LOAD_EVENTS": "Wettkämpfe konnten nicht geladen werden.",
+            "LOAD_STARTS": "Startliste konnte nicht geladen werden.",
+            "LOAD_CURRENT": "Aktueller Lauf konnte nicht geladen werden.",
+            "NOT_RUNNING": "Die Stoppuhr läuft nicht.",
+            "INVALID_TIME": "Ungültige Zeit (z. B. 28,45 oder 1:02,34)",
+            "TIME_TOO_SHORT": "Zeit muss mindestens 1 Sekunde sein.",
+            "INVALID_METER": "Meter fehlen.",
+            "NO_HEAT": "Wettkampf und Lauf fehlen."
+        }
     }
 }

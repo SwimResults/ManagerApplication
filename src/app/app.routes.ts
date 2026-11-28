@@ -10,6 +10,7 @@ import {WindowLiveTimingDisplayComponent} from './layout/window/window-live-timi
 import {LiveTimingComTestComponent} from './content/live-timing/live-timing-com-test/live-timing-com-test.component';
 import {LiveTimingOmegaComponent} from './content/live-timing/live-timing-omega/live-timing-omega.component';
 import {AutoImportViewComponent} from './content/import/auto-import-view/auto-import-view.component';
+import {LiveTimingManualComponent} from './content/live-timing/live-timing-manual/live-timing-manual.component';
 
 export let routes: Routes;
 routes = [
@@ -27,6 +28,7 @@ routes = [
         component: LiveTimingOldViewComponent
     },
     {path: 'omega', component: LiveTimingOmegaComponent},
+    {path: 'manual', component: LiveTimingManualComponent},
     {path: 'auth', component: AuthComponent},
     {path: 'auth/logout', component: LogoutComponent},
     {path: "import", component: ImportViewComponent},

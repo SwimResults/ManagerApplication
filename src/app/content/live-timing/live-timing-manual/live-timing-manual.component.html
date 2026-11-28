@@ -1,0 +1,169 @@
+<div class="manual-container">
+    <h1>{{ 'MANUAL_TIMING.TITLE' | translate }}</h1>
+
+    @if (hardwareActive) {
+        <div class="notice warn">
+            <mat-icon>warning</mat-icon>
+            <span>{{ 'MANUAL_TIMING.HARDWARE_ACTIVE' | translate }}</span>
+        </div>
+    }
+    @if (!liveTimingActive) {
+        <div class="notice info">
+            <mat-icon>info</mat-icon>
+            <span>{{ 'MANUAL_TIMING.SENDING_INACTIVE' | translate }}</span>
+        </div>
+    }
+    @if (loadError) {
+        <div class="notice error">
+            <mat-icon>error</mat-icon>
+            <span>{{ loadError | translate }}</span>
+        </div>
+    }
+
+    <div class="manual-grid">
+        <sr-group-box boxTitle="{{ 'MANUAL_TIMING.HEAT.TITLE' | translate }}">
+            <div class="form-grid">
+                <label for="manual_event">{{ 'MANUAL_TIMING.HEAT.EVENT' | translate }}</label>
+                @if (events.length > 0) {
+                    <select id="manual_event" [disabled]="running" [ngModel]="eventNumber" (ngModelChange)="onEventSelected($event)">
+                        <option [ngValue]="0" disabled>{{ 'MANUAL_TIMING.HEAT.SELECT_EVENT' | translate }}</option>
+                        @for (event of events; track event._id) {
+                            <option [ngValue]="event.number">{{ eventLabel(event) }}</option>
+                        }
+                    </select>
+                } @else {
+                    <input id="manual_event" type="number" min="1" [disabled]="running" [(ngModel)]="eventNumber" (change)="onHeatFieldChanged()">
+                }
+
+                <label for="manual_heat">{{ 'MANUAL_TIMING.HEAT.HEAT' | translate }}</label>
+                <div class="inline">
+                    @if (heatNumbers.length > 0) {
+                        <select id="manual_heat" [disabled]="running" [ngModel]="heatNumber" (ngModelChange)="onHeatSelected($event)">
+                            @for (heat of heatNumbers; track heat) {
+                                <option [ngValue]="heat">{{ heat }} / {{ heatNumbers.length }}</option>
+                            }
+                        </select>
+                    } @else {
+                        <input id="manual_heat" type="number" min="1" [disabled]="running" [(ngModel)]="heatNumber" (change)="onHeatFieldChanged()">
+                    }
+                    @if (loadingStarts) {
+                        <span class="muted">{{ 'MANUAL_TIMING.HEAT.LOADING' | translate }}</span>
+                    }
+                </div>
+
+                <label for="manual_distance">{{ 'MANUAL_TIMING.HEAT.DISTANCE' | translate }}</label>
+                <input id="manual_distance" type="number" min="0" step="25" [disabled]="running" [(ngModel)]="distance" (change)="onHeatFieldChanged()">
+
+                <label for="manual_lap">{{ 'MANUAL_TIMING.HEAT.LAP_LENGTH' | translate }}</label>
+                <input id="manual_lap" type="number" min="1" step="25" [disabled]="running" [(ngModel)]="lapLength" (change)="onHeatFieldChanged()">
+            </div>
+
+            <div class="button-row">
+                <button [disabled]="running || !meeting?.meet_id" (click)="loadCurrentHeatFromApi()"
+                        matTooltip="{{ 'MANUAL_TIMING.HEAT.CURRENT_HINT' | translate }}">
+                    {{ 'MANUAL_TIMING.HEAT.CURRENT' | translate }}
+                </button>
+                <button [disabled]="running" (click)="nextHeat()">{{ 'MANUAL_TIMING.HEAT.NEXT' | translate }}</button>
+                <button [disabled]="!selectedHeat" (click)="openHeatTimes()"
+                        matTooltip="{{ 'MANUAL_TIMING.HEAT.TIMES_HINT' | translate }}">
+                    {{ 'MANUAL_TIMING.HEAT.TIMES' | translate }}
+                </button>
+            </div>
+        </sr-group-box>
+
+        <sr-group-box boxTitle="{{ 'MANUAL_TIMING.CONTROL.TITLE' | translate }}">
+            <div class="stopwatch-row">
+                <span class="stopwatch" [class.running]="running">{{ stopwatch }}</span>
+                <span class="status-badge {{ getClassForState(state) }}">{{ 'STATE.' + state | translate }}</span>
+            </div>
+
+            <div class="button-row big">
+                <button class="primary" [disabled]="!canStart" (click)="start()">
+                    <mat-icon>play_arrow</mat-icon> {{ 'MANUAL_TIMING.CONTROL.START' | translate }}
+                </button>
+                <button class="primary" [disabled]="!running" (click)="finish()">
+                    <mat-icon>sports_score</mat-icon> {{ 'MANUAL_TIMING.CONTROL.FINISH' | translate }}
+                </button>
+                <button (click)="reset()" matTooltip="{{ 'MANUAL_TIMING.CONTROL.RESET_HINT' | translate }}">
+                    <mat-icon>restart_alt</mat-icon> {{ 'MANUAL_TIMING.CONTROL.RESET' | translate }}
+                </button>
+            </div>
+
+            <div class="sending-row">
+                <span class="label">{{ 'MANUAL_TIMING.CONTROL.SENDING' | translate }}</span>
+                <button (click)="toggleLiveTiming()">
+                    {{ (liveTimingActive ? 'MANUAL_TIMING.CONTROL.SENDING_OFF' : 'MANUAL_TIMING.CONTROL.SENDING_ON') | translate }}
+                </button>
+                <span class="status-badge {{ liveTimingActive ? 'success' : 'error' }}">
+                    {{ 'STATE.' + (liveTimingActive ? 'ACTIVE' : 'INACTIVE') | translate }}
+                </span>
+                <span class="status-badge {{ getClassForConnectionState(srState) }}">SwimResults: {{ 'STATE.' + srState | translate }}</span>
+            </div>
+            <div class="muted small">{{ 'MANUAL_TIMING.CONTROL.SERVER' | translate }}: {{ apiUrl }}</div>
+        </sr-group-box>
+
+        <sr-group-box class="wide" boxTitle="{{ 'MANUAL_TIMING.LANES.TITLE' | translate }}">
+            <table class="lanes">
+                <thead>
+                <tr>
+                    <th class="lane">{{ 'MANUAL_TIMING.LANES.LANE' | translate }}</th>
+                    <th>{{ 'MANUAL_TIMING.LANES.ATHLETE' | translate }}</th>
+                    <th class="meter">{{ 'MANUAL_TIMING.LANES.METER' | translate }}</th>
+                    <th class="time">{{ 'MANUAL_TIMING.LANES.TIME' | translate }}</th>
+                    <th class="finished">{{ 'MANUAL_TIMING.LANES.FINISHED' | translate }}</th>
+                    <th class="actions"></th>
+                    <th>{{ 'MANUAL_TIMING.LANES.SPLITS' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                    @for (row of rows; track row.lane) {
+                        <tr [class.empty]="!row.name">
+                            <td class="lane">{{ row.lane }}</td>
+                            <td class="athlete">
+                                <div>{{ row.name || '–' }}@if (row.year) { <span class="muted"> ({{ row.year }})</span> }</div>
+                                @if (row.team) { <div class="muted small">{{ row.team }}</div> }
+                            </td>
+                            <td class="meter">
+                                <input type="number" min="1" [step]="lapLength" [(ngModel)]="row.meter" (ngModelChange)="onMeterChanged(row)">
+                            </td>
+                            <td class="time">
+                                <input type="text" [placeholder]="'MANUAL_TIMING.LANES.TIME_PLACEHOLDER' | translate" [(ngModel)]="row.timeInput" (keydown.enter)="sendTyped(row)">
+                                @if (row.error) { <div class="row-error">{{ row.error | translate }}</div> }
+                            </td>
+                            <td class="finished"><input type="checkbox" [(ngModel)]="row.finished"></td>
+                            <td class="actions">
+                                <button [disabled]="!running" (click)="takeTime(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.TAKE_HINT' | translate }}">
+                                    <mat-icon>timer</mat-icon>
+                                </button>
+                                <button [disabled]="!row.timeInput" (click)="sendTyped(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.SEND_HINT' | translate }}">
+                                    <mat-icon>send</mat-icon>
+                                </button>
+                            </td>
+                            <td class="splits">
+                                @for (split of splitsFor(row.lane); track split.meter) {
+                                    <span class="split">{{ split.meter }}m {{ split.time }}</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </sr-group-box>
+
+        <sr-group-box class="wide" boxTitle="{{ 'MANUAL_TIMING.LOG.TITLE' | translate }}">
+            @if (activity.length === 0) {
+                <div class="muted">{{ 'MANUAL_TIMING.LOG.EMPTY' | translate }}</div>
+            }
+            <ul class="log">
+                @for (entry of activity; track $index) {
+                    <li [class.failed]="!entry.ok">
+                        <span class="muted">{{ entry.time | date:'HH:mm:ss' }}</span>
+                        <b>{{ entry.action }}</b>
+                        <span>{{ entry.description }}</span>
+                        <span class="response">{{ entry.response }}</span>
+                    </li>
+                }
+            </ul>
+        </sr-group-box>
+    </div>
+</div>
