@@ -8,7 +8,8 @@ export class AlgeTimePipe implements PipeTransform {
 
   transform(value: number, ...args: unknown[]): unknown {
     if (value < 0) return "--:--:--,--"
-    const tStr = value.toString();
+    // Pad so values below one second (e.g. a running time of 0) still have the four fraction digits.
+    const tStr = Math.floor(value).toString().padStart(5, '0');
     const tL = tStr.length;
 
     const h = parseInt(tStr.substring(tL - 4, tL - 1)); // milliseconds

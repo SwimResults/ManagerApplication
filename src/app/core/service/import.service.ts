@@ -1,10 +1,19 @@
 import {inject, Injectable, OnDestroy} from '@angular/core';
-import {BehaviorSubject, Observable, PartialObserver, Subscription, throwError} from 'rxjs';
+import {BehaviorSubject, Observable, PartialObserver, Subject, Subscription, throwError} from 'rxjs';
 import {ImportConfig} from '../model/import-config.model';
 import {ConnectionState} from '../model/state.model';
 import {HttpClient} from '@angular/common/http';
 import {CurrentMeetingService} from './current-meeting.service';
 import {MeetingImpl} from '@swimresults/angular';
+
+/** One request sent to the live-timing endpoint, for activity logs in the UI. */
+export interface LiveTimingActivity {
+    time: Date;
+    action: 'START' | 'time' | 'STOP' | 'PING';
+    description: string;
+    ok: boolean;
+    response: string;
+}
 
 @Injectable({
     providedIn: 'root',
@@ -24,6 +33,9 @@ export class ImportService implements OnDestroy {
 
     private srStateSubject = new BehaviorSubject<ConnectionState | string>(ConnectionState.DISCONNECTED);
     public srState = this.srStateSubject.asObservable();
+
+    private activitySubject = new Subject<LiveTimingActivity>();
+    public activity = this.activitySubject.asObservable();
 
     currentMeeting?: MeetingImpl;
 
@@ -129,16 +141,19 @@ export class ImportService implements OnDestroy {
             'heat': heat
         }
 
+        const description = `E${event} H${heat}`;
         this.sendData(json).subscribe({
             next: value => {
                 console.log("response: " + value);
                 this.srStateSubject.next(value);
+                this.emitActivity('START', description, true, value);
             },
             error: error => {
-                const errorMessage = error instanceof Error ? error.message : String(error);
+                const errorMessage = this.errorMessage(error);
                 console.error(`[ImportService] START failed for event=${event}, heat=${heat}. Parsed frames were present but import start request failed.`, error);
                 this.log(`START failed: E=${event} H=${heat} reason=${errorMessage}`);
                 this.srStateSubject.next(ConnectionState.DISCONNECTED);
+                this.emitActivity('START', description, false, errorMessage);
             }
         })
     }
@@ -157,7 +172,7 @@ export class ImportService implements OnDestroy {
             'finished': doneString
         }
 
-        this.sendData(json).subscribe(this.handleResponse)
+        this.sendData(json).subscribe(this.responseHandler('time', `L${lane} ${meter}m ${time}${done ? ' (finished)' : ''}`))
     }
 
     stopHeat(event: number, heat: number) {
@@ -169,7 +184,7 @@ export class ImportService implements OnDestroy {
             'action': 'STOP'
         }
 
-        this.sendData(json).subscribe(this.handleResponse)
+        this.sendData(json).subscribe(this.responseHandler('STOP', `E${event} H${heat}`))
     }
 
     sendPing() {
@@ -177,16 +192,33 @@ export class ImportService implements OnDestroy {
             'action': 'PING',
         }
 
-        this.sendData(json).subscribe(this.handleResponse)
+        this.sendData(json).subscribe(this.responseHandler('PING', ''))
     }
 
-    handleResponse: PartialObserver<string> = {
-        next: value => {
-            console.log("response: " + value);
-            this.srStateSubject.next(value);
-        },
-        error: _ => {
-            this.srStateSubject.next(ConnectionState.DISCONNECTED);
+    private responseHandler(action: LiveTimingActivity['action'], description: string): PartialObserver<string> {
+        return {
+            next: value => {
+                console.log("response: " + value);
+                this.srStateSubject.next(value);
+                this.emitActivity(action, description, true, value);
+            },
+            error: error => {
+                this.srStateSubject.next(ConnectionState.DISCONNECTED);
+                this.emitActivity(action, description, false, this.errorMessage(error));
+            }
+        };
+    }
+
+    private emitActivity(action: LiveTimingActivity['action'], description: string, ok: boolean, response: string) {
+        this.activitySubject.next({time: new Date(), action, description, ok, response});
+    }
+
+    private errorMessage(error: unknown): string {
+        if (error && typeof error === 'object' && 'status' in error) {
+            const httpError = error as {status: number, error?: unknown, message?: string};
+            const body = typeof httpError.error === 'string' && httpError.error ? `: ${httpError.error}` : '';
+            return `HTTP ${httpError.status}${body}`;
         }
+        return error instanceof Error ? error.message : String(error);
     }
 }

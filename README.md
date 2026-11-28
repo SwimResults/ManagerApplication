@@ -10,6 +10,7 @@ Desktop app for **swimming meet organisers and result services** to run their me
 
 - **Live timing, ALGE**: receives UDP packets and pushes heat start, split and finish times to SwimResults
 - **Live timing, OMEGA**: reads the RS-485 serial port (Swiss Timing OSM6 or UNT4 protocol); COM settings persist across restarts
+- **Manual live timing**: operator starts and finishes heats and sends split/finish times by hand (stopwatch or typed), with heats and athlete names loaded from SwimResults
 - **Live display window**: a second window (e.g. a beamer) showing the running heat, synced with the main window
 - **Import**: upload result or start-list files and text (e.g. EasyWK, PDF to text)
 - **Auto import**: several file watchers re-upload result files whenever they change

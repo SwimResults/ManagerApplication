@@ -424,5 +424,61 @@
         "ACTIVE": "Active",
         "INACTIVE": "Inactive",
         "OK": "OK"
+    },
+    "MANUAL_TIMING": {
+        "TITLE": "Manual timing",
+        "HARDWARE_ACTIVE": "ALGE or OMEGA is connected. Its data and manual input write to the same heat.",
+        "SENDING_INACTIVE": "Sending to SwimResults is off. Times are only shown locally.",
+        "HEAT": {
+            "TITLE": "Heat",
+            "EVENT": "Event",
+            "SELECT_EVENT": "Select event",
+            "HEAT": "Heat",
+            "LOADING": "Loading start list…",
+            "DISTANCE": "Distance (m)",
+            "LAP_LENGTH": "Pool length (m)",
+            "CURRENT": "Current heat",
+            "CURRENT_HINT": "Load the running or next heat from SwimResults",
+            "NEXT": "Next heat",
+            "TIMES": "Edit heat times",
+            "TIMES_HINT": "Change the heat's estimated start time in SwimResults"
+        },
+        "CONTROL": {
+            "TITLE": "Control",
+            "START": "Start",
+            "FINISH": "Finish heat",
+            "RESET": "Reset",
+            "RESET_HINT": "Reset stopwatch and times locally (e.g. false start). Nothing is sent.",
+            "SENDING": "Send to SwimResults",
+            "SENDING_ON": "Enable",
+            "SENDING_OFF": "Disable",
+            "SERVER": "Server"
+        },
+        "LANES": {
+            "TITLE": "Lanes",
+            "LANE": "Lane",
+            "ATHLETE": "Swimmer",
+            "METER": "Metres",
+            "TIME": "Time",
+            "FINISHED": "Finish",
+            "SPLITS": "Sent times",
+            "TAKE_HINT": "Take stopwatch time and send",
+            "SEND_HINT": "Send typed time (Enter)",
+            "TIME_PLACEHOLDER": "e.g. 28.45"
+        },
+        "LOG": {
+            "TITLE": "Sent data",
+            "EMPTY": "Nothing sent yet."
+        },
+        "ERROR": {
+            "LOAD_EVENTS": "Could not load events.",
+            "LOAD_STARTS": "Could not load the start list.",
+            "LOAD_CURRENT": "Could not load the current heat.",
+            "NOT_RUNNING": "The stopwatch isn't running.",
+            "INVALID_TIME": "Invalid time (e.g. 28.45 or 1:02.34)",
+            "TIME_TOO_SHORT": "Time must be at least 1 second.",
+            "INVALID_METER": "Metres missing.",
+            "NO_HEAT": "Event and heat missing."
+        }
     }
 }

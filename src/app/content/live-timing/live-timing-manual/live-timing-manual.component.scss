@@ -1,0 +1,232 @@
+:host {
+    display: block;
+    height: 100%;
+    overflow: auto;
+}
+
+.manual-container {
+    padding: 20px;
+
+    h1 {
+        margin: 0 0 16px 0;
+        font-size: 24px;
+        font-weight: 500;
+        color: #333;
+    }
+}
+
+.notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    background: rgba(0, 0, 0, 0.03);
+
+    &.warn {
+        color: var(--color-indicator-warning);
+    }
+
+    &.info {
+        color: var(--color-indicator-info);
+    }
+
+    &.error {
+        color: var(--color-indicator-error);
+    }
+}
+
+.manual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+    margin-top: 12px;
+
+    .wide {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 900px) {
+    .manual-grid {
+        grid-template-columns: 1fr;
+
+        .wide {
+            grid-column: span 1;
+        }
+    }
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 12px;
+    align-items: center;
+    margin-bottom: 12px;
+
+    label {
+        font-size: 13px;
+        color: #555;
+    }
+
+    select, input {
+        min-width: 0;
+    }
+}
+
+.inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    &.big button {
+        padding: 8px 14px;
+        font-size: 15px;
+    }
+
+    button.primary {
+        font-weight: 600;
+    }
+}
+
+.stopwatch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.stopwatch {
+    font-family: "Roboto Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 36px;
+    font-weight: 500;
+    color: #555;
+
+    &.running {
+        color: var(--color-indicator-success);
+    }
+}
+
+.sending-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+
+    .label {
+        font-weight: 600;
+        font-size: 13px;
+        color: #555;
+    }
+}
+
+.muted {
+    color: #888;
+}
+
+.small {
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+table.lanes {
+    width: 100%;
+    font-size: 14px;
+
+    th {
+        text-align: left;
+        font-size: 12px;
+        color: #555;
+    }
+
+    td {
+        vertical-align: middle;
+    }
+
+    tr.empty td.athlete {
+        color: #aaa;
+    }
+
+    .lane {
+        width: 40px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .meter input {
+        width: 70px;
+    }
+
+    .time input {
+        width: 100px;
+        font-variant-numeric: tabular-nums;
+
+        &::placeholder {
+            color: #c4c4c4;
+        }
+    }
+
+    .finished {
+        width: 50px;
+        text-align: center;
+    }
+
+    .actions {
+        white-space: nowrap;
+
+        button {
+            padding: 2px 6px;
+        }
+    }
+
+    .splits {
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+
+        .split {
+            display: inline-block;
+            margin-right: 10px;
+        }
+    }
+
+    .row-error {
+        color: var(--color-indicator-error);
+        font-size: 11px;
+    }
+}
+
+ul.log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 200px;
+    overflow: auto;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+
+    li {
+        display: flex;
+        gap: 8px;
+        padding: 2px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+
+        &.failed {
+            color: var(--color-indicator-error);
+        }
+
+        .response {
+            margin-left: auto;
+        }
+    }
+}

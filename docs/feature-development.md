@@ -17,7 +17,7 @@ Read this before adding a page, a dialog or a new backend call. Process model, I
    [`meetingSelectedGuard`](../src/app/core/guard/meeting-selected.guard.ts) exists but no route uses it yet.
 5. **Strings** through ngx-translate. Add keys to both `public/i18n/de.json` and `en.json`.
 6. **Check:** `npx ng build --configuration development` (passes on `develop`, with Sass `@import` deprecation
-   warnings only). Most specs are CLI scaffolds, so `npm test` proves little.
+   warnings only). `npm test` doesn't compile at the moment (see architecture.md, "Known technical debt").
 
 ### Where the page renders
 
@@ -37,7 +37,7 @@ Pages need to scroll inside their area, and dense layouts work better than large
 
 `simple` / `advanced` / `expert`, switched in the Electron menu **View → View Mode** and persisted in
 `settings.json`. In the template use `*srActiveViewMode="[...]"`, in code `ViewModeService.isAllowed([...])`.
-Today simple shows ALGE/OMEGA live timing only, advanced adds COM test and the schedule, and expert adds both imports.
+Today simple shows ALGE/OMEGA live timing only, advanced adds manual timing, COM test and the schedule, and expert adds both imports.
 
 ## UI building blocks (`src/app/layout/`)
 
