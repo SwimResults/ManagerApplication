@@ -1,8 +1,8 @@
 <ul>
     <li><app-icon-button icon="access_alarm" btnRouterLink="/old" tooltip="Live Timing ALGE"></app-icon-button></li>
     <li><app-icon-button icon="access_alarm" btnRouterLink="/omega" tooltip="Live Timing OMEGA"></app-icon-button></li>
-    <li><app-icon-button icon="timer" btnRouterLink="/manual" [tooltip]="'MANUAL_TIMING.TITLE' | translate"></app-icon-button></li>
     <ng-container *srActiveViewMode="['advanced', 'expert']">
+        <li><app-icon-button icon="timer" btnRouterLink="/manual" [tooltip]="'MANUAL_TIMING.TITLE' | translate"></app-icon-button></li>
         <li><app-icon-button icon="usb" btnRouterLink="/com-test" tooltip="COM Test"></app-icon-button></li>
         <hr>
         <li><app-icon-button icon="flag" btnRouterLink="/schedule" tooltip="Zeitplan"></app-icon-button></li>
