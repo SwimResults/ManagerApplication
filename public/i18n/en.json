@@ -764,6 +764,8 @@
             "AUTO": "automatic",
             "HEADER_ROW": "Column headings",
             "FINISH_FLASH": "Flash on finish",
+            "LIVE_DIFF": "Count entry time difference live",
+            "LIVE_DIFF_HINT": "While a heat runs, the \"Diff. entry\" column shows running time minus entry time (negative until the entry time is reached), then the final difference.",
             "REORDER": "Animate reordering",
             "TIMES": "Times",
             "TIME_FORMAT": "Format",
@@ -829,7 +831,8 @@
             "SORT_KEY": "Sort by",
             "SORT": {
                 "finalTime": "Final time",
-                "diffToRegistration": "Difference to entry time",
+                "diffToRegistration": "Difference to entry time (biggest improvement)",
+                "closestToRegistration": "Closest to entry time",
                 "points": "Points",
                 "lane": "Lane"
             },

@@ -2,7 +2,11 @@
 // Plain JSON (no Maps, no class instances) so it can travel over IPC unchanged.
 // All times are ALGE units (1/10000 s); conversion to text happens only in formatting helpers.
 
-export type SortKey = 'finalTime' | 'diffToRegistration' | 'points' | 'lane';
+/**
+ * diffToRegistration: signed, biggest improvement first. closestToRegistration: absolute difference, the lane
+ * closest to its registration time wins (target-time races).
+ */
+export type SortKey = 'finalTime' | 'diffToRegistration' | 'closestToRegistration' | 'points' | 'lane';
 
 /** Which source wins for name, team and year of a lane. */
 export type NameSource = 'timingFirst' | 'apiFirst' | 'apiOnly' | 'timingOnly';
@@ -70,6 +74,11 @@ export interface DisplayLane {
   finished: boolean;
   rank?: number;
   diffToRegistration?: number;
+  /**
+   * Running time − registration time while the lane swims (negative until the registration time is reached).
+   * Not part of the shared model: sceneTable() sets it for the live scene from model.runningTime.
+   */
+  liveDiffToRegistration?: number;
   diffToLeader?: number;
   points?: number;
   status?: LaneStatus;

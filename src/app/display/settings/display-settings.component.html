@@ -254,6 +254,7 @@
                                 <label class="check"><input type="checkbox" [ngModel]="p.table.showHeaderRow" (ngModelChange)="patch(['table', 'showHeaderRow'], $event)"> {{ 'DISPLAY.SETTINGS.HEADER_ROW' | translate }}</label>
                                 <label class="check"><input type="checkbox" [ngModel]="p.table.finishFlash" (ngModelChange)="patch(['table', 'finishFlash'], $event)"> {{ 'DISPLAY.SETTINGS.FINISH_FLASH' | translate }}</label>
                                 <label class="check"><input type="checkbox" [ngModel]="p.table.reorderAnimation" (ngModelChange)="patch(['table', 'reorderAnimation'], $event)"> {{ 'DISPLAY.SETTINGS.REORDER' | translate }}</label>
+                                <label class="check" [attr.title]="'DISPLAY.SETTINGS.LIVE_DIFF_HINT' | translate"><input type="checkbox" [ngModel]="p.table.liveDiff" (ngModelChange)="patch(['table', 'liveDiff'], $event)"> {{ 'DISPLAY.SETTINGS.LIVE_DIFF' | translate }}</label>
                             </span>
                         </div>
 

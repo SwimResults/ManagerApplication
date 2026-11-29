@@ -32,7 +32,7 @@ export type ColumnId = typeof COLUMN_IDS[number];
 
 export const NAME_FORMATS = ['first last', 'last, first', 'LAST first', 'f. last', 'last', 'first'] as const;
 export const ASPECTS = ['fill', '16:9', '4:3', '21:9', '3:1', '1:1', 'custom'] as const;
-export const SORT_KEYS: readonly SortKey[] = ['finalTime', 'diffToRegistration', 'points', 'lane'];
+export const SORT_KEYS: readonly SortKey[] = ['finalTime', 'diffToRegistration', 'closestToRegistration', 'points', 'lane'];
 export const NAME_SOURCES: readonly NameSource[] = ['timingFirst', 'apiFirst', 'apiOnly', 'timingOnly'];
 
 /** Colour, CSS gradient, or image (URL, absolute path or data URL). */
@@ -152,6 +152,8 @@ export interface DisplayProfile {
     textOverflow: 'shrink' | 'ellipsis';
     /** Two table columns on very wide screens. */
     splitColumns: 'auto' | 1 | 2;
+    /** Live scene: the diffToRegistration column counts running time − registration time until the lane finishes. */
+    liveDiff: boolean;
   };
   time: {
     format: 'auto' | 'm:ss,hh' | 'ss,hh';

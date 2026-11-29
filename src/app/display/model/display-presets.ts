@@ -73,6 +73,7 @@ export const DEFAULT_PROFILE: DisplayProfile = {
     reorderAnimation: true,
     textOverflow: 'shrink',
     splitColumns: 'auto',
+    liveDiff: true,
   },
   time: {format: 'auto', decimal: ',', runningPrecision: 'tenths', diffSign: true},
   results: {sortKey: 'finalTime', ranking: 'onFinish', podium: true},
@@ -188,6 +189,24 @@ export const PRESETS: StoredProfile[] = [
       teamFormat: 'hidden',
     },
     scenes: [{id: 'break', type: 'break', enabled: true, title: 'Pause', subtitle: 'Gleich geht\'s weiter!', showClock: true, showLogo: true}],
+  },
+  {
+    // Target-time race: whoever swims closest to their registration time wins. The difference counts live.
+    id: 'preset-target-time',
+    name: 'Meldezeit-Wettbewerb',
+    table: {
+      columns: [
+        col('lane', 0.6, 'center'),
+        col('rank', 0.6, 'center', {showIn: ['live', 'results']}),
+        col('name', 4, 'left'),
+        col('team', 2.6, 'left', {showIn: ['nextHeat', 'startList']}),
+        col('registrationTime', 1.8, 'right'),
+        col('time', 2, 'right', {showIn: ['live', 'results']}),
+        col('diffToRegistration', 1.8, 'right', {showIn: ['live', 'results']}),
+      ],
+      liveDiff: true,
+    },
+    results: {sortKey: 'closestToRegistration', ranking: 'live', podium: true},
   },
   {
     id: 'preset-led-pixel-384',

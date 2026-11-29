@@ -13,7 +13,7 @@ describe('display config functions', () => {
     it('have unique ids and names and resolve to complete, valid profiles', () => {
       expect(new Set(PRESETS.map(p => p.id)).size).toBe(PRESETS.length);
       expect(new Set(PRESETS.map(p => p.name)).size).toBe(PRESETS.length);
-      expect(PRESETS.length).toBe(7);
+      expect(PRESETS.length).toBe(8);
       for (const preset of PRESETS) {
         const warnings: string[] = [];
         const resolved = resolveProfile(preset);

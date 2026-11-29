@@ -768,6 +768,8 @@
             "AUTO": "automatisch",
             "HEADER_ROW": "Spaltenüberschriften",
             "FINISH_FLASH": "Anschlag aufblinken",
+            "LIVE_DIFF": "Differenz zur Meldezeit live zählen",
+            "LIVE_DIFF_HINT": "Während ein Lauf läuft, zeigt die Spalte „Diff. Meldezeit“ Laufzeit minus Meldezeit (negativ bis zum Erreichen der Meldezeit), danach die Differenz der Endzeit.",
             "REORDER": "Umsortieren animieren",
             "TIMES": "Zeiten",
             "TIME_FORMAT": "Format",
@@ -833,7 +835,8 @@
             "SORT_KEY": "Sortieren nach",
             "SORT": {
                 "finalTime": "Endzeit",
-                "diffToRegistration": "Differenz zur Meldezeit",
+                "diffToRegistration": "Differenz zur Meldezeit (größte Verbesserung)",
+                "closestToRegistration": "Nächste an der Meldezeit",
                 "points": "Punkte",
                 "lane": "Bahn"
             },

@@ -220,6 +220,7 @@ export const PROFILE_SCHEMA: Schema = S({
     emptyLanes: E(['show', 'hide', 'dim']), nameFormat: E(NAME_FORMATS), teamFormat: E(['full', 'short', 'hidden']),
     showHeaderRow: 'boolean', splitDisplay: E(['latest', 'latestWithMeter', 'all']), finishFlash: 'boolean',
     reorderAnimation: 'boolean', textOverflow: E(['shrink', 'ellipsis']), splitColumns: E(['auto', 1, 2]),
+    liveDiff: 'boolean',
   }),
   time: S({format: E(['auto', 'm:ss,hh', 'ss,hh']), decimal: E([',', '.']), runningPrecision: E(['tenths', 'hundredths']), diffSign: 'boolean'}),
   results: S({sortKey: E(SORT_KEYS), ranking: E(['onFinish', 'live']), podium: 'boolean'}),
