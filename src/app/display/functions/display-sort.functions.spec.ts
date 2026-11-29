@@ -37,6 +37,23 @@ describe('sortAndRank', () => {
     expect(ranks(result)).toEqual([1, 2, undefined, undefined, undefined, undefined]);
   });
 
+  it('ranks by the absolute difference to the registration time (closest wins)', () => {
+    const lanes = [
+      fin(1, 300000, {diffToRegistration: -15000}),
+      fin(2, 300000, {diffToRegistration: 4000}),
+      fin(3, 300000, {diffToRegistration: -4000}),
+      fin(4, 300000, {diffToRegistration: 9000}),
+      fin(5, 300000),
+      lane(6, {lastSplit: 150000}),
+    ];
+    const closest = sortAndRank(lanes, 'closestToRegistration');
+    expect(order(closest)).toEqual([2, 3, 4, 1, 5, 6]);
+    expect(ranks(closest)).toEqual([1, 1, 3, 4, undefined, undefined]);
+
+    // the signed key still ranks the biggest improvement first
+    expect(order(sortAndRank(lanes, 'diffToRegistration'))).toEqual([1, 3, 2, 4, 5, 6]);
+  });
+
   it('can hide empty lanes', () => {
     const result = sortAndRank([lane(1, {empty: true}), fin(2, 300000)], 'finalTime', {emptyLanes: 'hide'});
     expect(order(result)).toEqual([2]);

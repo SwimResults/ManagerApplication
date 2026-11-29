@@ -12,6 +12,8 @@ export function sortValue(lane: DisplayLane, key: SortKey): number | undefined {
       return lane.finished ? lane.finalTime : undefined;
     case 'diffToRegistration':
       return lane.finished ? lane.diffToRegistration : undefined;
+    case 'closestToRegistration':
+      return lane.finished && lane.diffToRegistration !== undefined ? Math.abs(lane.diffToRegistration) : undefined;
     case 'points':
       return lane.points !== undefined && lane.points > 0 ? lane.points : undefined;
     case 'lane':

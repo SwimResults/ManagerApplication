@@ -112,6 +112,35 @@ describe('display render functions', () => {
       expect(hidden.rows.length).toBe(9);
     });
 
+    it('counts the difference to the registration time live while running', () => {
+      const lanes = [
+        lane({lane: 1, registrationTime: 300000}),
+        lane({lane: 2, registrationTime: 200000}),
+        lane({lane: 3, registrationTime: 250000, finished: true, finalTime: 245000, diffToRegistration: -5000}),
+        lane({lane: 4}),
+        lane({lane: 5, empty: true, name: ''}),
+      ];
+      const model = {...createDemoModel({phase: 'running'}), lanes, runningTime: 212300};
+      const profile = preset('preset-target-time');
+      const live = sceneTable(model, profile, 'live');
+      expect(live.rows.map(r => r.liveDiffToRegistration)).toEqual([-87700, 12300, undefined, undefined, undefined]);
+      expect(live.rows.map(r => cellText(r, 'diffToRegistration', profile))).toEqual(['-8,7', '+1,2', '-0,50', '', '']);
+      // live ranking uses the profile's sort key: only the finished lane has a rank so far
+      expect(live.rows.map(r => r.rank)).toEqual([undefined, undefined, 1, undefined, undefined]);
+      expect(visibleColumns(profile, 'live', live.rows).map(c => c.id)).toContain('diffToRegistration');
+
+      const off = {...profile, table: {...profile.table, liveDiff: false}};
+      expect(sceneTable(model, off, 'live').rows[0].liveDiffToRegistration).toBeUndefined();
+      expect(sceneTable({...model, phase: 'finished'}, profile, 'live').rows[0].liveDiffToRegistration).toBeUndefined();
+    });
+
+    it('sorts the target-time results by closeness to the registration time', () => {
+      const table = sceneTable(createDemoModel({phase: 'finished'}), preset('preset-target-time'), 'results');
+      const diffs = table.rows.filter(r => r.rank).map(r => Math.abs(r.diffToRegistration!));
+      expect(diffs.length).toBeGreaterThan(1);
+      expect(diffs).toEqual([...diffs].sort((a, b) => a - b));
+    });
+
     it('collapses empty columns and respects showIn', () => {
       const model = createDemoModel({phase: 'running'});
       const live = visibleColumns(DEFAULT_PROFILE, 'live', model.lanes).map(c => c.id);

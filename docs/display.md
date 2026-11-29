@@ -82,6 +82,10 @@ DisplayConfigService ─────────── display:set-config ─►
   the finish snapshot also the furthest split, since OMEGA sends no distance). `model.result` is built from the
   snapshot, sorted with `sortAndRank` (valid values, then no time/DNS/DNF, then DQ, then empty lanes; ties share a
   rank) and kept until the next start. DQ/DNS/DNF lanes get no differences.
+- **Live difference to the registration time** is not in the shared model: `sceneTable()` computes
+  `liveDiffToRegistration = model.runningTime − registrationTime` for the live scene while `phase` is `running`
+  (`table.liveDiff`), for lanes that are not finished and have a registration time. It updates with the running time
+  (every 200 ms from OMEGA/manual).
 - **Next heat:** same event `heat + 1` while heats are left, else heat 1 of the next event (by number) that has heats.
   Its start list is loaded as soon as the current heat is known.
 - **Times** are ALGE units (1/10000 s) everywhere; API result times are nanoseconds (`nanosecondsToAlge`).
@@ -185,10 +189,11 @@ A stored profile has `id`, `name`, optional `basedOn` (preset id) and only the f
 | `table.showHeaderRow`, `finishFlash`, `reorderAnimation` | booleans | false, true, true |
 | `table.textOverflow` | `shrink` `ellipsis` | `shrink` |
 | `table.splitColumns` | `auto` 1 2 | `auto` |
+| `table.liveDiff` | live scene: `diffToRegistration` counts running time − registration time while a lane swims (negative until the registration time, running precision), then the final difference | true |
 | `time.format` | `auto` (ss,hh / m:ss,hh) `m:ss,hh` `ss,hh` | `auto` |
 | `time.decimal`, `runningPrecision`, `diffSign` | `,` `.` / `tenths` `hundredths` / boolean | `,`, `tenths`, true |
-| `results.sortKey` | `finalTime` `diffToRegistration` `points` `lane` | `finalTime` |
-| `results.ranking` | `onFinish` `live` (rank lanes as they finish) | `onFinish` |
+| `results.sortKey` | `finalTime`, `diffToRegistration` (signed: biggest improvement first), `closestToRegistration` (absolute difference: closest to the registration time wins), `points`, `lane` | `finalTime` |
+| `results.ranking` | `onFinish` `live` (rank lanes as they finish, by the sort key) | `onFinish` |
 | `results.podium` | highlight places 1–3 | true |
 | `automation.*` | `autoResults`, `resultsSeconds`, `autoNextHeat`, `nextHeatUntil` (`start` or seconds), `autoBreak`, `breakAfterMinutes`, `finalOverrides` | true, 15, true, `start`, false, 10, true |
 | `finalOverrides` | `{theme?, header?, title?}` applied to finals | gold accent, `FINALE` |
@@ -218,6 +223,7 @@ presets are dropped with a warning.
 | `preset-broadcast` | Broadcast | blue panels, logo, clock, rank and gap to the leader, ticker footer, live ranking |
 | `preset-final` | Finale | gold accent, FINALE badge, podium; also a template for final overrides |
 | `preset-kids` | Kinderschwimmen | lane colours, first names, final times only, friendly break screen |
+| `preset-target-time` | Meldezeit-Wettbewerb | target-time races: registration time, time and live difference; ranked by closeness to the registration time (`closestToRegistration`, live ranking) |
 | `preset-led-pixel-384` | LED-Wand Pixel 384×192 | pixel mode, Silkscreen pixel font, lane + last name + time |
 
 ## IPC

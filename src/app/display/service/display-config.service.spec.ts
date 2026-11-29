@@ -18,7 +18,7 @@ describe('DisplayConfigService (browser storage)', () => {
     expect(service.configValue.profiles).toEqual([]);
     expect(service.configValue.defaultProfileId).toBe(DEFAULT_PRESET_ID);
     expect(service.resolve(undefined).id).toBe(DEFAULT_PRESET_ID);
-    expect(service.profiles().length).toBe(7);
+    expect(service.profiles().length).toBe(8);
   });
 
   it('duplicates, renames, sets default and deletes, persisting each change', async () => {

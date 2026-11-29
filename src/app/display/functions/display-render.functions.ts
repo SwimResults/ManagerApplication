@@ -209,8 +209,13 @@ export function sceneTable(model: DisplayModel, profile: DisplayProfile, type: S
       break;
     default: {
       let rows = model.lanes;
+      if (profile.table.liveDiff && model.phase === 'running' && model.runningTime >= 0) {
+        rows = rows.map(l => withLiveDiff(l, model.runningTime));
+      }
       if (profile.results.ranking === 'live') {
-        const ranks = new Map(sortAndRank(rows, 'finalTime').map(l => [l.lane, l.rank]));
+        // finished lanes, ranked like the result list; the rest keeps lane order
+        const key = profile.results.sortKey === 'lane' ? 'finalTime' : profile.results.sortKey;
+        const ranks = new Map(sortAndRank(rows, key).map(l => [l.lane, l.rank]));
         rows = rows.map(l => ({...l, rank: ranks.get(l.lane)}));
       }
       table = {rows, event: model.event, heat: model.heat, live: true};
@@ -218,6 +223,12 @@ export function sceneTable(model: DisplayModel, profile: DisplayProfile, type: S
   }
   if (profile.table.emptyLanes === 'hide') table.rows = table.rows.filter(l => !l.empty);
   return table;
+}
+
+/** Live difference to the registration time for a lane that is still swimming. */
+function withLiveDiff(lane: DisplayLane, runningTime: number): DisplayLane {
+  if (lane.empty || lane.finished || lane.status || !lane.registrationTime || lane.registrationTime <= 0) return lane;
+  return {...lane, liveDiffToRegistration: runningTime - lane.registrationTime};
 }
 
 /** Columns that are dropped when no row has a value. */
@@ -280,14 +291,16 @@ export function shortTeamName(team: string): string {
   return short.replace(/\s+/g, ' ').trim();
 }
 
-export function formatProfileTime(units: number | undefined, profile: DisplayProfile, kind: 'time' | 'diff' | 'running' = 'time'): string {
-  if (units === undefined || units === null || (kind !== 'diff' && units < 0)) return '';
+/** 'runningDiff' = a difference that counts with the running time: signed, with the running precision. */
+export function formatProfileTime(units: number | undefined, profile: DisplayProfile, kind: 'time' | 'diff' | 'running' | 'runningDiff' = 'time'): string {
+  const isDiff = kind === 'diff' || kind === 'runningDiff';
+  if (units === undefined || units === null || (!isDiff && units < 0)) return '';
   const t = profile.time;
   return formatDisplayTime(units, {
     decimal: t.decimal,
     mode: t.format === 'm:ss,hh' ? 'minutes' : t.format === 'ss,hh' ? 'seconds' : 'auto',
-    sign: kind === 'diff' && t.diffSign,
-    precision: kind === 'running' && t.runningPrecision === 'tenths' ? 'tenths' : 'hundredths',
+    sign: isDiff && t.diffSign,
+    precision: (kind === 'running' || kind === 'runningDiff') && t.runningPrecision === 'tenths' ? 'tenths' : 'hundredths',
   });
 }
 
@@ -321,7 +334,9 @@ export function cellText(lane: DisplayLane, column: ColumnId, profile: DisplayPr
       if (split === 'latestWithMeter') return `${lane.currentMeter}m  ${formatProfileTime(lane.lastSplit, profile)}`;
       return formatProfileTime(lane.lastSplit, profile);
     }
-    case 'diffToRegistration': return lane.finished ? formatProfileTime(lane.diffToRegistration, profile, 'diff') : '';
+    case 'diffToRegistration':
+      if (lane.finished) return formatProfileTime(lane.diffToRegistration, profile, 'diff');
+      return formatProfileTime(lane.liveDiffToRegistration, profile, 'runningDiff');
     case 'diffToLeader': return lane.diffToLeader ? formatProfileTime(lane.diffToLeader, profile, 'diff') : '';
     case 'points': return lane.points ? `${lane.points}` : '';
     case 'status': return lane.status ? STATUS_TEXT[lane.status] : '';
