@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **steps 0–5 done**, steps 6–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **steps 0–6 done**, steps 7–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -511,7 +511,30 @@ Original scope:
 - Display control bar (component) on the new page and as a compact panel on the ALGE/OMEGA/manual pages; keyboard
   shortcuts in main and display windows.
 
-### Step 6 — Settings page
+### Step 6 — Settings page ✅ (2026-11-29)
+
+Done: route `display-setup` (lazy-loaded, 70 kB chunk), sidebar entry "Anzeige" (icon `tv`, all view modes),
+`settings/display-settings.component` (profile select, Neu / Duplizieren / Löschen (inline confirmation) /
+Als Standard / Exportieren / Alle exportieren / Importieren (browser: file input), undo (20 steps), reset to preset,
+7 editor tabs as planned, display control preselected with the edited profile), `settings/display-preview.component`
+(frame ratio, lanes 4/6/8/10, scene or automatic, phase, final; "Rennen simulieren" = `simulateRace()` time lapse
+through start, splits, finish, results and next heat; pixel profiles 1:1 × integer zoom), field components
+`sr-color-field` (picker + text), `sr-fill-field` (colour/gradient/image), `sr-item-list` (header/footer items).
+Pure helpers: `diffProfile` / `baseProfileOf` (store only the differences to the preset; round-trip tested for all
+presets), `setIn`, `applyFinalOverrides`, `simulateRace`. All strings in `DISPLAY.SETTINGS.*` (de, en).
+Specs (215 total); checked in the browser (every tab, light/dark, pixel preview, simulation).
+
+Details/deviations:
+- Renaming is the "Name" field in the Allgemein tab (no separate button); delete asks inline ("Wirklich löschen?").
+- The global name source sits in "Ergebnisse & Ablauf" → "Daten" and stays editable while a preset is shown.
+- `isDisplayUrl()` replaces the `includes('/display')` checks (AppComponent shell, `isDisplayWindow`), which would
+  have matched `/display-setup`.
+- A column keeps at least one scene in "Zeigen in" (an empty list means "all scenes"); hiding uses its checkbox.
+- The pixel preview is zoomed with a CSS transform, so text stays smooth rather than blocky; the real window draws
+  1:1.
+- Undo history is per selected profile and lost when switching profiles or leaving the page.
+
+Original scope:
 - Route, sidebar entry, editor tabs, preview with aspect/lane/scene selectors, demo race simulator, profile management,
   export/import, reset, small undo history. Live apply (debounced).
 

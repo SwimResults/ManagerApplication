@@ -1,7 +1,7 @@
 import {TestBed} from '@angular/core/testing';
 import {Observable, of, Subject} from 'rxjs';
 import {EventHeatInfo, EventService, HeatService, LiveService, LiveStatus, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
-import {DisplayDataService, toMeetingStatus} from './display-data.service';
+import {DisplayDataService, isDisplayUrl, toMeetingStatus} from './display-data.service';
 import {DisplayModelService} from './display-model.service';
 import {DISPLAY_CONFIG_STORAGE_KEY, DisplayConfigService} from './display-config.service';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
@@ -80,6 +80,14 @@ describe('DisplayDataService', () => {
       meet_id: 'TEST26', series: {name_full: 'Testmeeting'}, iteration: 1, location: {lanes: 6, first_lane: 1}, layout: {}, data: {}
     } as any));
   }
+
+  it('recognises display window URLs', () => {
+    expect(isDisplayUrl('/display')).toBeTrue();
+    expect(isDisplayUrl('/display/p-1')).toBeTrue();
+    expect(isDisplayUrl('/display?demo=preset-final')).toBeTrue();
+    expect(isDisplayUrl('/display-setup')).toBeFalse();
+    expect(isDisplayUrl('/')).toBeFalse();
+  });
 
   it('publishes a timing-only model without a meeting', () => {
     service.start();

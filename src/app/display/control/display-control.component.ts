@@ -1,4 +1,4 @@
-import {booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, input, signal} from '@angular/core';
+import {booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, input, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {MatIcon} from '@angular/material/icon';
@@ -25,6 +25,8 @@ import {currentScene, sceneForKey, sceneLabel, selectableScenes, shortcutFor} fr
 })
 export class DisplayControlComponent {
   compact = input(false, {transform: booleanAttribute});
+  /** Preselects this profile (e.g. the one edited on the settings page); the user can still pick another. */
+  profileIdInput = input<string | undefined>(undefined, {alias: 'profileId'});
 
   private electron = inject(ElectronService);
   private configService = inject(DisplayConfigService);
@@ -62,6 +64,10 @@ export class DisplayControlComponent {
   constructor() {
     const timer = setInterval(() => this.now.set(new Date()), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    effect(() => {
+      const id = this.profileIdInput();
+      if (id) this.selectedId.set(id);
+    });
   }
 
   selectProfile(id: string) {

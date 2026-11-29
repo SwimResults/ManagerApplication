@@ -21,6 +21,8 @@ routes = [
     },
     {path: "display", component: DisplayWindowComponent},
     {path: "display/:profileId", component: DisplayWindowComponent},
+    // lazy: the settings page is not needed at startup
+    {path: "display-setup", loadComponent: () => import('./display/settings/display-settings.component').then(m => m.DisplaySettingsComponent)},
     {
         path: "old",
         component: LiveTimingOldViewComponent

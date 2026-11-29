@@ -1,5 +1,5 @@
 import {
-  allProfiles, createDefaultDisplayConfig, createExportEnvelope, deepMerge, duplicateProfile, findProfile, importProfiles,
+  allProfiles, applyFinalOverrides, createDefaultDisplayConfig, diffProfile, setIn, createExportEnvelope, deepMerge, duplicateProfile, findProfile, importProfiles,
   migrateDisplayConfig, resolveProfile, sanitizeProfile, uniqueName, validateDisplayConfig
 } from './display-config.functions';
 import {DEFAULT_PRESET_ID, DEFAULT_PROFILE, PRESETS, STANDARD_SCENES} from '../model/display-presets';
@@ -203,6 +203,49 @@ describe('display config functions', () => {
       expect(importProfiles(config, envelope([{nope: 1}])).error).toContain('no valid profiles');
       expect(importProfiles(config, {format: 'x'}).error).toBeDefined();
     });
+  });
+
+  describe('diffProfile', () => {
+    it('stores only id, name and basedOn for an unchanged copy', () => {
+      const profile = resolveProfile({id: 'p1', name: 'A', basedOn: 'preset-broadcast'});
+      expect(diffProfile(profile, 'preset-broadcast')).toEqual({id: 'p1', name: 'A', basedOn: 'preset-broadcast'});
+    });
+
+    it('round-trips edits for every preset', () => {
+      for (const preset of PRESETS) {
+        let edited = resolveProfile({id: 'p1', name: 'Edited', basedOn: preset.id});
+        edited = setIn(edited, ['theme', 'accent'], '#123456');
+        edited = setIn(edited, ['canvas', 'pixel'], {enabled: true, width: 512, height: 256, x: 10, y: 0, integerScale: false});
+        edited = setIn(edited, ['table', 'columns'], edited.table.columns.slice(0, 2));
+        edited = setIn(edited, ['scenes'], [
+          ...edited.scenes.map(s => s.id === 'break' ? {...s, title: 'Mittag'} : s),
+          {id: 'c1', type: 'message', enabled: true, title: 'Siegerehrung'},
+        ]);
+        const stored = diffProfile(edited, preset.id);
+        expect(resolveProfile(stored)).withContext(preset.id).toEqual(edited);
+        expect(stored.scenes).withContext(preset.id).toEqual([{id: 'break', title: 'Mittag'}, {id: 'c1', type: 'message', enabled: true, title: 'Siegerehrung'}]);
+        expect(stored.theme).withContext(preset.id).toEqual({accent: '#123456'});
+      }
+    });
+  });
+
+  it('setIn copies along the path only', () => {
+    const source = {a: {b: [1, 2], c: 1}, d: {e: 1}};
+    const result = setIn(source, ['a', 'b', 1], 9);
+    expect(result).toEqual({a: {b: [1, 9], c: 1}, d: {e: 1}});
+    expect(source.a.b).toEqual([1, 2]);
+    expect(result.d).toBe(source.d);
+    expect(setIn({} as any, ['x', 'y'], 1)).toEqual({x: {y: 1}});
+  });
+
+  it('applyFinalOverrides applies theme, header and title', () => {
+    const profile = resolveProfile({id: 'p', name: 'p', finalOverrides: {theme: {accent: '#d4af37'}, title: 'A-FINALE'}});
+    const final = applyFinalOverrides(profile);
+    expect(final.theme.accent).toBe('#d4af37');
+    expect(final.header.finalBadgeText).toBe('A-FINALE');
+    expect(profile.theme.accent).not.toBe('#d4af37');
+    expect(applyFinalOverrides({...profile, automation: {...profile.automation, finalOverrides: false}})).toEqual(
+      {...profile, automation: {...profile.automation, finalOverrides: false}});
   });
 
   it('finds presets and user profiles', () => {

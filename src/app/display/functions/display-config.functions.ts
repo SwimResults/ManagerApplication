@@ -83,13 +83,72 @@ export function resolveProfile(profile: StoredProfile, options: ResolveOptions =
   if (profile.basedOn !== undefined) resolved.basedOn = profile.basedOn;
   else delete resolved.basedOn;
 
-  if (options.final && resolved.automation.finalOverrides && resolved.finalOverrides) {
-    const overrides = resolved.finalOverrides;
-    if (overrides.theme) resolved.theme = deepMerge(resolved.theme, overrides.theme);
-    if (overrides.header) resolved.header = deepMerge(resolved.header, overrides.header);
-    if (overrides.title) resolved.header.finalBadgeText = overrides.title;
+  return options.final ? applyFinalOverrides(resolved) : resolved;
+}
+
+/** The profile as shown for a final (if final overrides are enabled): theme, header and badge text overridden. */
+export function applyFinalOverrides(profile: DisplayProfile): DisplayProfile {
+  const overrides = profile.finalOverrides;
+  if (!profile.automation.finalOverrides || !overrides) return profile;
+  const result = clone(profile);
+  if (overrides.theme) result.theme = deepMerge(result.theme, overrides.theme);
+  if (overrides.header) result.header = deepMerge(result.header, overrides.header);
+  if (overrides.title) result.header.finalBadgeText = overrides.title;
+  return result;
+}
+
+/** Complete profile of the preset a stored profile is based on (DEFAULT_PROFILE without one): the base for diffs. */
+export function baseProfileOf(profile: StoredProfile): DisplayProfile {
+  return resolveProfile({id: profile.basedOn ?? DEFAULT_PROFILE.id, name: ''});
+}
+
+/** Only what differs from `base` (undefined if equal). Arrays and primitives compare as a whole. */
+function diffValue(value: unknown, base: unknown): unknown {
+  if (isPlainObject(value) && isPlainObject(base)) {
+    const result: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      const d = diffValue(item, base[key]);
+      if (d !== undefined) result[key] = d;
+    }
+    return Object.keys(result).length ? result : undefined;
   }
-  return resolved;
+  if (value === undefined) return undefined;
+  return JSON.stringify(value) === JSON.stringify(base) ? undefined : clone(value);
+}
+
+/**
+ * Stored form of an edited profile: id, name, basedOn and only the fields that differ from its base preset.
+ * Scenes are compared by id (custom scenes are stored whole). resolveProfile(diffProfile(p)) gives p again.
+ */
+export function diffProfile(profile: DisplayProfile, basedOn?: string): StoredProfile {
+  const base = baseProfileOf({id: profile.id, name: profile.name, basedOn});
+  const {id, name, scenes, basedOn: _ignored, ...rest} = profile;
+  const {id: _baseId, name: _baseName, scenes: baseScenes, basedOn: _b, ...baseRest} = base;
+  const stored: StoredProfile = {id, name, ...(diffValue(rest, baseRest) as object ?? {})};
+  if (basedOn) stored.basedOn = basedOn;
+
+  const sceneDiffs: StoredScene[] = [];
+  for (const scene of scenes) {
+    const baseScene = baseScenes.find(s => s.id === scene.id);
+    if (!baseScene) {
+      sceneDiffs.push(clone(scene));
+      continue;
+    }
+    const d = diffValue(scene, baseScene) as Partial<SceneConfig> | undefined;
+    if (d) sceneDiffs.push({...d, id: scene.id});
+  }
+  if (sceneDiffs.length) stored.scenes = sceneDiffs;
+  return stored;
+}
+
+/** Immutable set of a nested value: returns a copy of `target` with `path` set to `value`. */
+export function setIn<T>(target: T, path: (string | number)[], value: unknown): T {
+  if (path.length === 0) return value as T;
+  const [key, ...rest] = path;
+  const source = (target ?? (typeof key === 'number' ? [] : {})) as Record<string | number, unknown>;
+  const copy = (Array.isArray(source) ? [...source] : {...source}) as Record<string | number, unknown>;
+  copy[key] = setIn(source[key], rest, value);
+  return copy as T;
 }
 
 // --- ids, profile management --------------------------------------------------------------------------------

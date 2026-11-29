@@ -11,7 +11,7 @@ import {ImportStreamViewComponent} from './content/import/import-stream-view/imp
 import {CommonModule} from '@angular/common';
 import {filter, Subscription} from 'rxjs';
 import {ActiveViewModeDirective} from './core/directive/active-view-mode.directive';
-import {DisplayDataService} from './display/service/display-data.service';
+import {DisplayDataService, isDisplayUrl} from './display/service/display-data.service';
 
 @Component({
   selector: 'app-root',
@@ -40,14 +40,14 @@ export class AppComponent implements OnInit, OnDestroy {
     console.log('[AppComponent] ngOnInit - Current router URL:', this.router.url);
 
     // Initial check
-    this.isDisplayMode = this.router.url.includes('/display');
+    this.isDisplayMode = isDisplayUrl(this.router.url);
     console.log('[AppComponent] ngOnInit - Initial display mode:', this.isDisplayMode);
 
     // Subscribe to route changes
     this.navigationSubscription = this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
-        this.isDisplayMode = event.url.includes('/display');
+        this.isDisplayMode = isDisplayUrl(event.urlAfterRedirects);
         console.log('[AppComponent] Route change - URL:', event.url, '-> Display mode:', this.isDisplayMode);
       });
   }

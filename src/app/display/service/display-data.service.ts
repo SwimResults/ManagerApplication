@@ -39,9 +39,14 @@ interface CachedStarts {
 
 const keyOf = (event: number, heat: number) => `${event}/${heat}`;
 
+/** Router URL of a display window: `/display`, `/display/<profile>`, with query; not `/display-setup`. */
+export function isDisplayUrl(url: string): boolean {
+  return /^\/display(\/|\?|$)/.test(url);
+}
+
 /** True in a display window (main.js loads it with `#/display` in the URL). */
 export function isDisplayWindow(): boolean {
-  return window.location.hash.startsWith('#/display');
+  return isDisplayUrl(window.location.hash.replace(/^#/, ''));
 }
 
 function timingNames(heat: CurrentHeatModel): Record<number, string> {
