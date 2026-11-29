@@ -269,6 +269,23 @@ type Fill = string | {gradient: string} | {image: string; fit: 'cover' | 'contai
   Inter, Roboto Condensed, Barlow Condensed, Oswald, Roboto Mono) plus "System". Add a note on the Material Symbols icon
   font, which is still loaded from Google (separate fix, optional in step 7).
 
+### Pixel mode for LED walls
+
+Some LED walls are driven as a small fixed-resolution screen (e.g. 384×192, 512×256, 768×384), often inside a larger
+desktop or via a video processor. Smooth scaling and anti-aliased thin fonts look blurry or unreadable there.
+
+- Profile option `canvas.pixel: {enabled: boolean; width: number; height: number; x: number; y: number;
+  integerScale: boolean}`: the renderer draws into an exact `width×height` px area at offset `x,y` in the window
+  (or the window is sized/positioned to it, see step 7), no container-based scaling, no sub-pixel layout.
+- Font sizes snap to whole pixels; row height = `floor(height / rows)`; leftover pixels go to the header/footer.
+- Pixel fonts: offer at least one bitmap-style font that stays sharp at small sizes (e.g. a bundled pixel/LED font
+  with an open licence) next to bold condensed fonts; `-webkit-font-smoothing: none` and `image-rendering: pixelated`
+  for images in pixel mode.
+- Simplified content: fewer columns by default (lane, short name, time), no animations, no gradients, no
+  thin separators (1 px lines only if they hit whole pixels).
+- Preset **LED-Wand Pixel 384×192** using it. The settings preview shows the pixel area 1:1 and zoomed (integer zoom).
+- Screenshot checks at 384×192, 512×256 and 768×384 with 4, 8 and 10 lanes.
+
 ### Presets (built in, read-only, "Duplizieren" to edit)
 
 1. **Klassisch dunkel** – today's look improved: dark background, cyan accent, lane, name, team, time. Default.
@@ -277,6 +294,7 @@ type Fill = string | {gradient: string} | {image: string; fit: 'cover' | 'contai
 4. **Broadcast** – lower-contrast panels, meeting logo, clock, rank + diff to leader, ticker footer.
 5. **Finale** – gold accent, "FINALE" header, podium highlight; good as `finalOverrides` template.
 6. **Kinderschwimmen** – big lane colours, first names, no times while running (only final), friendly break screen.
+7. **LED-Wand Pixel 384×192** – pixel mode (see above), lane + short name + time, bitmap-style font.
 
 Each preset includes the standard scenes (live, results, next heat, break "Pause", logo, blank).
 
@@ -358,6 +376,7 @@ behaviour changes.
 - Replace `LiveTimingDisplayComponent`; remove its old SCSS and the last uses of `src/colors.scss` there.
 - **Visual check** (headless Chrome screenshots, see Verification) at 1280×720, 1920×1080, 3840×2160, 1024×768
   (4:3), 2880×960 (3:1), 1080×1080, each with 4, 8 and 10 lanes, for every preset and the main scenes.
+- Pixel mode (`canvas.pixel`, see "Pixel mode for LED walls") with its preset; checks at 384×192, 512×256, 768×384.
 
 ### Step 5 — Scene engine, automation, control
 - `DisplaySceneService` (main window): state machine for auto flow (results N s → next heat → live on start/new heat),
@@ -371,7 +390,8 @@ behaviour changes.
 
 ### Step 7 — Multiple windows and screens
 - `window:create-display` options (screen, fullscreen/kiosk, profile), `display:list-screens`, window list/close,
-  remember the last assignment per screen. Optional: bundle the Material Symbols icon font for offline use.
+  remember the last assignment per screen. For pixel-mode profiles: frameless window at the exact pixel size and
+  position (`x`, `y` on the chosen screen), always on top, cursor hidden. Optional: bundle the Material Symbols icon font for offline use.
 
 ### Step 8 — Docs and cleanup
 - New `docs/display.md` (concepts, config format reference, presets, IPC, how to add a column or scene).
@@ -402,13 +422,14 @@ behaviour changes.
    hidden until data exists.
 7. Fonts are bundled (offline). The display keeps its own dark-first look; it does not use the control UI's tokens.
 8. Settings page "Anzeige" is visible in all view modes.
-9. No backend change for v1. Points, award ceremony (top 3 per age group via
+9. Results order is the heat only; no age-group ranks.
+10. No backend change for v1. Points, award ceremony (top 3 per age group via
    `getStartsByMeetingAndEventAsResults`) and remote displays (browser on another machine via `main.js` HTTP/WebSocket)
    are follow-ups.
 
-## Open questions for the owner
+## Answered questions (2026-11-29)
 
-- Should results also show **age-group ranks** (from the API result lists) or only the heat order?
-- Names: does ALGE send a better name format than the API (e.g. with nation)? Is `timingFirst` right for OMEGA
-  setups that send placeholder names?
-- Are there LED walls with fixed pixel sizes (e.g. 384×192) that need a "pixel-perfect" mode with bitmap-like fonts?
+- Results show **only the order within the heat** (no age-group ranks).
+- `timingFirst` stays the default, also for OMEGA setups.
+- **Yes, LED walls with fixed pixel sizes exist** (e.g. 384×192): the renderer needs a pixel mode, see
+  "Pixel mode for LED walls" and step 4.
