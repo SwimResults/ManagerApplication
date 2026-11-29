@@ -292,7 +292,7 @@ export class OmegaService {
 
         competitor.lap = lap;
         competitor.lapM = meters;
-        competitor.splits.set(lap, frame.time);
+        competitor.splits.set(meters, frame.time);
 
         this.importService.laneTime(frame.lane, frame.time, meters, false);
         this.timingStateService.setCurrentHeat(this.timingStateService.currentHeatValue);
@@ -391,8 +391,11 @@ export class OmegaService {
 
     const competitor = this.timingStateService.getOrCreateCompetitor(frame.lane);
 
+    // Splits are keyed by metres, like ALGE and manual timing.
+    const meters = frame.lap * this.settingsSubject.value.lapIntervalMeters;
+
     // OMEGA can repeat the same lane/lap line; keep only the first received value.
-    if (competitor.splits.has(frame.lap)) {
+    if (competitor.splits.has(meters)) {
       this.messageSubject.next(`OMEGA: duplicate ignored lane ${frame.lane}, lap ${frame.lap}, time ${frame.time}`);
       this.pendingPart1 = null;
 
@@ -404,11 +407,9 @@ export class OmegaService {
     }
 
     competitor.lap = frame.lap;
-    competitor.splits.set(frame.lap, frame.time);
+    competitor.splits.set(meters, frame.time);
 
     const done = part1.timeKind === 'A';
-    // Calculate meters: lap * lapIntervalMeters
-    const meters = frame.lap * this.settingsSubject.value.lapIntervalMeters;
     competitor.lapM = meters;
     this.messageSubject.next(`[DEBUG] calculated meters: lap=${frame.lap} * interval=${this.settingsSubject.value.lapIntervalMeters}m = ${meters}m`);
     this.importService.laneTime(frame.lane, frame.time, meters, done);

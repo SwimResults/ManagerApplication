@@ -572,5 +572,11 @@
     },
     "HOME": {
         "HINT": "Choose a function on the left."
+    },
+    "DISPLAY": {
+        "EVENT": {
+            "FINAL": "Final",
+            "PRELIM": "Heats"
+        }
     }
 }

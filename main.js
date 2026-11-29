@@ -26,6 +26,7 @@ const sharedState = {
     competitors: []
   },
   state: 'NOT_RUNNING', // RUNNING, READY, NOT_RUNNING
+  displayModel: null, // DisplayModel from the main window, see display:update-model
   algeState: 'DISCONNECTED', // CONNECTED, DISCONNECTED
     udpActive: false,
     viewMode: 'simple', // simple, advanced, expert
@@ -750,6 +751,24 @@ ipcMain.handle('app:get-version', async () => {
 // === NEW REQUEST-RESPONSE PATTERN FOR STATE ===
 // Renderers query the state instead of constantly receiving broadcasts
 
+// Display model (docs/plans/display.md): built and pushed by the main window, read by display windows.
+// Same notify-then-query pattern as alge:*; the sender is not notified (it already has the model).
+ipcMain.on('display:update-model', (event, model) => {
+    if (!model || (sharedState.displayModel && sharedState.displayModel.version === model.version)) {
+        return;
+    }
+    sharedState.displayModel = model;
+    BrowserWindow.getAllWindows().forEach(window => {
+        if (window.webContents.id !== event.sender.id) {
+            window.webContents.send('display:model-changed');
+        }
+    });
+});
+
+ipcMain.handle('display:get-model', async () => {
+    return sharedState.displayModel;
+});
+
 ipcMain.handle('alge:get-current-heat', async () => {
     console.log('[MainProcess] Returning current heat');
     return sharedState.currentHeat;
@@ -876,12 +895,13 @@ ipcMain.handle('window:create-display', async () => {
 
         console.log('Window created, window ID:', displayWindow.id);
 
-        // First load the root URL
-        const displayUrl = `http://127.0.0.1:${HTTP_PORT}`;
+        // Load the display route directly, so the app knows from the start that this is a display window
+        // (DisplayDataService must only run in the main window).
+        const displayUrl = `http://127.0.0.1:${HTTP_PORT}/#/display`;
         console.log('Loading base URL: ' + displayUrl);
         displayWindow.loadURL(displayUrl);
 
-        // Wait for the page to be ready, then navigate to display route
+        // Fallback: make sure the display route is active once loaded
         displayWindow.webContents.on('did-finish-load', () => {
             console.log('Page loaded, navigating to /display route');
             displayWindow.webContents.executeJavaScript(`

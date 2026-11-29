@@ -11,6 +11,7 @@ import {ImportStreamViewComponent} from './content/import/import-stream-view/imp
 import {CommonModule} from '@angular/common';
 import {filter, Subscription} from 'rxjs';
 import {ActiveViewModeDirective} from './core/directive/active-view-mode.directive';
+import {DisplayDataService} from './display/service/display-data.service';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +22,7 @@ import {ActiveViewModeDirective} from './core/directive/active-view-mode.directi
 })
 export class AppComponent implements OnInit, OnDestroy {
   private router = inject(Router);
+  private displayData = inject(DisplayDataService);
 
   isDisplayMode = false;
   private navigationSubscription?: Subscription;
@@ -32,6 +34,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // Builds the display model; skips itself in display windows.
+    this.displayData.start();
+
     console.log('[AppComponent] ngOnInit - Current router URL:', this.router.url);
 
     // Initial check

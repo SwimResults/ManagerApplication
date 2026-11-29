@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **steps 0–1 done**, steps 2–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **steps 0–2 done**, steps 3–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -373,7 +373,31 @@ Original scope:
   (`RunningTime` start, `Ready` – **before** clearing), OMEGA (`beginHeat`, `finishHeat` – before clearing), manual.
 - Unit tests with ALGE UDP sample lines and the OSM6 sample (`docs/protocols/samples/`).
 
-### Step 2 — Display model and data service
+### Step 2 — Display model and data service ✅ (2026-11-29)
+
+Done: `src/app/display/` with `model/display-model.ts` (types as designed; `DisplayResult` also carries `event`/`heat`,
+`DisplayEvent` a `source`), pure functions with specs: `functions/display-model.functions.ts` (`buildDisplayModel`,
+`buildDisplayLanes`, API conversion `toDisplayEvent`/`toDisplayStart`/`toDisplayMeeting`, `nextHeatInEvent`,
+`eventsAfter`, `raceDistanceOf`), `functions/display-sort.functions.ts` (`sortAndRank`),
+`functions/display-format.functions.ts` (`formatDisplayName` for all `NameFormat`s, `formatDisplayTime`, `timeDiff`,
+`nanosecondsToAlge` – API result times are **nanoseconds**). `DisplayDataService` (started in `AppComponent`, skipped
+in Electron display windows; `window:create-display` now loads `/#/display` directly so that check works from the
+start), `DisplayModelService` + IPC `display:update-model` / `get-model` / `model-changed`. The old display renders
+the model (full event name, heat x/y, API names, result order with rank after the finish).
+Checked against api-dev (IDFP26, event 1 heat 1): names/teams/years/registration times from the API, "50m Rücken
+weiblich", heat 1/5, next heat 2 prefetched, finish sorted and ranked.
+
+Details/deviations:
+- OMEGA splits are now keyed by **metres** (lap × `lapIntervalMeters`) like ALGE/manual, also in the live view.
+- Stale timing names: on an event/heat change, timing names unchanged from the previous heat are ignored until they
+  change (ALGE sends the heat number before the new names).
+- Lane is finished when it has a split at the race distance (timing distance, else API distance; for the finish
+  snapshot also the furthest split, since OMEGA sends no distance). `finalTime` is only set for finished lanes.
+- DQ/DNS/DNF from `start.disqualification.type` (`DNS`/`DNF`, anything else = DQ). Points from `start.points`.
+- `meetingStatus` (break) and the `getCurrentAndNextHeat` cross-check are left for step 5.
+- Build options (`nameSource`, `sortKey`, `ranking`) are `DisplayDataService.options` until profiles exist (step 3).
+
+Original scope:
 - `DisplayModel` types, `sortAndRank()`, name formatting, diff helpers, `buildDisplayModel(timing, api, options)` as pure
   functions with unit tests (merge precedence, empty lanes, missing API, timing overrides, sorting cases).
 - `DisplayDataService` (main window only, guarded by "not display mode"): reacts to timing state, meeting, finish

@@ -1,70 +1,40 @@
-import { Component, inject, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, OnInit } from '@angular/core';
-import { AlgeTimePipe } from "../../../core/pipe/alge-time.pipe";
-import { TranslatePipe } from "@ngx-translate/core";
-import { Competitor, CurrentHeatModel } from '../../../core/model/current-heat.model';
-import { getCompetitorsSorted } from '../../../core/function/live-timing.functions';
-import { State } from '../../../core/model/state.model';
-import { Subscription } from 'rxjs';
-import { AlgeService } from '../../../core/service/alge.service';
-import { CommonModule } from '@angular/common';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {CommonModule} from '@angular/common';
+import {TranslatePipe} from '@ngx-translate/core';
+import {AlgeTimePipe} from '../../../core/pipe/alge-time.pipe';
+import {DisplayModelService} from '../../../display/service/display-model.service';
+import {DisplayLane, DisplayModel} from '../../../display/model/display-model';
 
+/**
+ * Display window content. Temporary (display plan step 2): renders the shared DisplayModel with the old layout,
+ * to prove the data path (API names, full event name, result order after the finish). Replaced by the
+ * configurable renderer in step 4.
+ */
 @Component({
   selector: 'sr-live-timing-display',
-  imports: [
-    CommonModule,
-    AlgeTimePipe,
-    TranslatePipe
-  ],
+  imports: [CommonModule, AlgeTimePipe, TranslatePipe],
   templateUrl: './live-timing-display.component.html',
   styleUrl: './live-timing-display.component.scss',
-  changeDetection: ChangeDetectionStrategy.Default
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LiveTimingDisplayComponent implements OnInit, OnDestroy {
-  private algeService = inject(AlgeService);
-  private cdr = inject(ChangeDetectorRef);
+export class LiveTimingDisplayComponent {
+  private displayModel = inject(DisplayModelService);
 
-  currentHeat: CurrentHeatModel = {} as CurrentHeatModel;
-  state: State = State.NOT_RUNNING;
+  model = toSignal(this.displayModel.model, {initialValue: this.displayModel.modelValue});
 
-  currentHeatSubscription: Subscription | undefined;
-  stateSubscription: Subscription | undefined;
-
-  ngOnInit() {
-    console.log('[LiveTimingDisplayComponent] Component initialized');
-
-    this.currentHeatSubscription = this.algeService.currentHeat.subscribe(heat => {
-      console.log('[LiveTimingDisplayComponent] Current heat subscription received:', {
-        event: heat.event,
-        heat: heat.heat,
-        competitors: heat.competitors.size,
-        timestamp: new Date().toISOString()
-      });
-      this.currentHeat = heat;
-      console.log('[LiveTimingDisplayComponent] Updated currentHeat, triggering change detection');
-      this.cdr.markForCheck();
-    });
-
-    this.stateSubscription = this.algeService.state.subscribe(state => {
-      console.log('[LiveTimingDisplayComponent] State subscription received:', state, 'at', new Date().toISOString());
-      this.state = state;
-      console.log('[LiveTimingDisplayComponent] Updated state to:', this.state);
-      this.cdr.markForCheck();
-    });
+  /** Result order after the finish, else lane order; empty lanes left out. */
+  rows(model: DisplayModel): DisplayLane[] {
+    const lanes = model.phase === 'finished' && model.result ? model.result.lanes : model.lanes;
+    return lanes.filter(l => !l.empty);
   }
 
-  ngOnDestroy() {
-    console.log('[LiveTimingDisplayComponent] Component destroyed');
-    this.currentHeatSubscription?.unsubscribe();
-    this.stateSubscription?.unsubscribe();
-  }
-
-  protected readonly getCompetitorsSorted = getCompetitorsSorted;
-
-  getLatestTime(competitor: Competitor): number {
-    if (!competitor.splits || competitor.splits.size === 0) {
-      return -1;
+  stateClass(model: DisplayModel): string {
+    switch (model.phase) {
+      case 'running': return 'running';
+      case 'ready':
+      case 'finished': return 'ready';
+      default: return 'not-running';
     }
-    const sortedKeys = Array.from(competitor.splits.keys()).sort((a, b) => b - a);
-    return competitor.splits.get(sortedKeys[0]) || -1;
   }
 }

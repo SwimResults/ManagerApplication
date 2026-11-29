@@ -34,6 +34,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | Routes | [`app.routes.ts`](../src/app/app.routes.ts) |
 | Providers (hash router, i18n, OAuth, interceptors) | [`app.config.ts`](../src/app/app.config.ts) |
 | Shell vs display layout switch | [`app.component.ts`](../src/app/app.component.ts) |
+| Display model (built in the main window, shared with display windows) | [`src/app/display/`](../src/app/display/): `model/display-model.ts`, pure `functions/` (merge, sort/rank, formatting), `service/display-data.service.ts` (builder), `service/display-model.service.ts` (IPC sync) |
 | Shared timing state (heat, running state) | [`timing-state.service.ts`](../src/app/core/service/timing-state.service.ts) |
 | ALGE parsing + cross-window IPC sync | [`alge.service.ts`](../src/app/core/service/alge.service.ts) |
 | OMEGA parsing (OSM6 / UNT4) | [`omega.service.ts`](../src/app/core/service/omega.service.ts) |
@@ -58,6 +59,7 @@ src/app/
     starts/       start list components
     dialog/       heat time / incident edit dialogs
     auth/         OAuth callback + logout
+  display/        live display: model types, pure functions, data + sync services (docs/plans/display.md)
   core/           services, models, directives, guards, interceptors, pipes, functions
   layout/         shell (header, sidebar, status bar, main), reusable UI elements, windows
 public/i18n/      translations actually loaded at runtime (de, en)
@@ -91,15 +93,19 @@ Express rewrites `/auth` → `/#/auth?...` and `/auth/logout` → `/#/auth/logou
 
 **Start/finish signals:** every source calls `TimingStateService.emitHeatStarted(source)` on the start signal (after resetting splits) and `emitHeatFinished(source)` on the finish signal, **before** it clears anything (ALGE clears names and splits on `Ready`, OMEGA clears splits). Subscribers of `heatStarted` / `heatFinished` get a `HeatEvent` (`{heat, at, source}`) with a deep copy of the heat. A finish is only emitted if a heat actually ran (state `RUNNING` or splits present). These are local to the window that parses the source; they are not synced over IPC.
 
+Splits (`Competitor.splits`) are keyed by **metres** for all sources (OMEGA: lap × `lapIntervalMeters`).
+
+**Display model:** [`DisplayDataService`](../src/app/display/service/display-data.service.ts) runs in the main window only (started by `AppComponent`; it skips itself when the URL hash is `#/display` in Electron, which is why `window:create-display` loads `/#/display` directly). It merges the timing state, the last finish snapshot and API data (event, start list, heat count, next heat; cached per meeting, responses after a meeting change are dropped) into a JSON `DisplayModel` with the pure `buildDisplayModel()`. Timing names win over API names field by field (`timingFirst`); timing names left over from the previous heat are ignored until they change. `DisplayModelService.publish()` sends it with `display:update-model`; main stores it and sends `display:model-changed` to the other windows, which re-read it with `display:get-model`. Without Electron the model stays in memory. No meeting or API errors → timing data only.
+
 **Display window:** the renderer sends `alge:update-*` to main. Main stores the value and broadcasts `alge:state-changed:*`, and every window re-reads with `alge:get-*`. Details: [ipc-communication.md](ipc-communication.md).
 
 ## IPC channels (`main.js`)
 
 | Kind | Channels |
 | --- | --- |
-| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening` |
-| `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active` |
-| main → renderer | `alge:state-changed:<type>`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error` |
+| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening` |
+| `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `display:update-model` (deduped by `version`) |
+| main → renderer | `alge:state-changed:<type>`, `display:model-changed` (to all windows except the sender), `view-mode:changed`, `serial:message`, `serial:status`, `serial:error` |
 
 When you add a channel, update both sides and this table.
 

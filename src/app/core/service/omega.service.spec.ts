@@ -101,9 +101,9 @@ describe('OmegaService', () => {
     expect(heat.event).toBe(1);
     expect(heat.heat).toBe(3);
     expect(heat.competitors.size).toBe(4);
-    // OMEGA keys splits by lap; times in 1/10000 s.
-    expect(Array.from(heat.competitors.get(1)!.splits.entries())).toEqual([[1, 432700], [2, 964400]]);
-    expect(heat.competitors.get(2)!.splits.get(2)).toBe(997900);
+    // Splits keyed by metres (lap × lapIntervalMeters, default 100); times in 1/10000 s.
+    expect(Array.from(heat.competitors.get(1)!.splits.entries())).toEqual([[100, 432700], [200, 964400]]);
+    expect(heat.competitors.get(2)!.splits.get(200)).toBe(997900);
     expect(heat.competitors.get(4)!.lapM).toBe(200);
 
     expect(timingState.stateValue).toBe(State.READY);

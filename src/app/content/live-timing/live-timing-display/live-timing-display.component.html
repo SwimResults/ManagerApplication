@@ -1,33 +1,45 @@
+@let m = model();
 <div class="display-container">
   <div class="display-header">
     <div class="event-info">
-      <h1 class="event-title">{{currentHeat.event}} - {{currentHeat.style}}</h1>
-      <p class="heat-info">{{'LIVE_TIMING.STATUS.HEAT' | translate}}: {{currentHeat.heat}}</p>
+      <h1 class="event-title">
+        @if (m.event) {
+          {{m.event.number}} – {{m.event.fullName}}
+        }
+      </h1>
+      <p class="heat-info">
+        {{'LIVE_TIMING.STATUS.HEAT' | translate}}: {{m.heat.number}}@if (m.heat.count) {
+          <span>/{{m.heat.count}}</span>
+        }
+      </p>
     </div>
     <div class="header-right">
       <div class="running-time-display">
         <span class="running-time-label">{{'LIVE_TIMING.RUNNING_TIME' | translate}}</span>
-        <span class="running-time-value" [ngClass]="state === 'RUNNING' ? 'active' : ''">
-          {{currentHeat.runningTime | algeTime}}
+        <span class="running-time-value" [ngClass]="m.phase === 'running' ? 'active' : ''">
+          {{m.runningTime | algeTime}}
         </span>
       </div>
-      <div class="state-badge" [ngClass]="state === 'RUNNING' ? 'running' : state === 'READY' ? 'ready' : 'not-running'">
-      </div>
+      <div class="state-badge" [ngClass]="stateClass(m)"></div>
     </div>
   </div>
 
   <div class="athletes-table">
-
     <div class="table-body">
-      @for (competitor of getCompetitorsSorted(currentHeat); track competitor.lane) {
+      @for (lane of rows(m); track lane.lane) {
         <div class="table-row">
-          <div class="lane-col">{{competitor.lane}}</div>
-          <div class="name-col">{{competitor.first_name}} {{competitor.last_name}}</div>
-          <div class="team-col">{{competitor.team}}</div>
-          <div class="distance-col">{{competitor.lapM}}m</div>
+          <div class="lane-col">{{lane.lane}}</div>
+          <div class="name-col">
+            @if (lane.rank && m.phase === 'finished') {
+              <span>{{lane.rank}}.&nbsp;</span>
+            }
+            {{lane.name}}
+          </div>
+          <div class="team-col">{{lane.team}}</div>
+          <div class="distance-col">{{lane.currentMeter}}m</div>
           <div class="time-col">
-            @if (getLatestTime(competitor) >= 0) {
-              {{getLatestTime(competitor) | algeTime}}
+            @if ((lane.finalTime ?? lane.lastSplit) !== undefined) {
+              {{(lane.finalTime ?? lane.lastSplit)! | algeTime}}
             } @else {
               -
             }
@@ -37,4 +49,3 @@
     </div>
   </div>
 </div>
-

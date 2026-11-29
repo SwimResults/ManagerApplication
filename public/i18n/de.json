@@ -576,5 +576,11 @@
     },
     "HOME": {
         "HINT": "Wähle links eine Funktion aus."
+    },
+    "DISPLAY": {
+        "EVENT": {
+            "FINAL": "Finale",
+            "PRELIM": "Vorlauf"
+        }
     }
 }

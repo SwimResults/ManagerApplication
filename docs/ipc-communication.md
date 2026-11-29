@@ -47,6 +47,8 @@ ipcRenderer.on('alge:state-changed:heat', async () => {
 
 Components only subscribe to `algeService.currentHeat` / `state`. They never touch IPC directly.
 
+The display model uses the same idea with one writer: the main window's `DisplayModelService.publish()` sends `display:update-model`, main keeps it in `sharedState.displayModel` and sends `display:model-changed` to all other windows, which invoke `display:get-model`. The model is plain JSON (no `Map`s), so no (de)serialisation is needed.
+
 `view-mode` uses the same idea: `view-mode:set` persists the mode to `settings.json` and broadcasts `view-mode:changed`.
 
 ## Gotchas
