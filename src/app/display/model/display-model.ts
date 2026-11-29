@@ -21,6 +21,8 @@ export interface DisplayMeeting {
   logoUrl?: string;
   colors?: {primary?: string; secondary?: string};
   liveUrl?: string;
+  /** ISO start date; picks the points base time table. */
+  date?: string;
 }
 
 export interface DisplayEvent {
@@ -29,8 +31,12 @@ export interface DisplayEvent {
   relayDistance?: string;
   /** Translated style name, or the timing system's text. */
   style: string;
+  /** API style key (FREESTYLE, MEDLEY, …); needed for points. */
+  styleKey?: string;
   /** Translated gender name. */
   gender?: string;
+  /** API gender key (MALE, FEMALE, MIXED); needed for points. */
+  genderKey?: string;
   extension?: string;
   isFinal: boolean;
   isPrelim: boolean;
@@ -80,6 +86,7 @@ export interface DisplayLane {
    */
   liveDiffToRegistration?: number;
   diffToLeader?: number;
+  /** World Aquatics points of the final time (or from the API, if it sends them). */
   points?: number;
   status?: LaneStatus;
   source: {name: 'api' | 'timing' | 'none'};

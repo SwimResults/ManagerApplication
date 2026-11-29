@@ -1,6 +1,6 @@
 import {
   ASPECTS, COLUMN_IDS, DeepPartial, DISPLAY_CONFIG_FORMAT, DISPLAY_CONFIG_VERSION, DisplayConfig, DisplayExportEnvelope,
-  DisplayProfile, FONT_IDS, StoredScene, FOOTER_ITEMS, HEADER_ITEMS, NAME_FORMATS, NAME_SOURCES, SCENE_TYPES, SceneConfig, SORT_KEYS,
+  DisplayProfile, FONT_IDS, StoredScene, FOOTER_ITEMS, HEADER_ITEMS, NAME_FORMATS, NAME_SOURCES, POINTS_COURSES, SCENE_TYPES, SceneConfig, SORT_KEYS,
   StoredProfile
 } from '../model/display-profile';
 import {DEFAULT_PRESET_ID, DEFAULT_PROFILE, isPresetId, PRESETS, STANDARD_SCENES} from '../model/display-presets';
@@ -14,6 +14,7 @@ export function createDefaultDisplayConfig(): DisplayConfig {
     profiles: [],
     defaultProfileId: DEFAULT_PRESET_ID,
     nameSource: 'timingFirst',
+    pointsCourse: 'LCM',
     windows: [],
   };
 }
@@ -370,11 +371,14 @@ export function validateDisplayConfig(raw: unknown): DisplayConfigValidation {
   if (NAME_SOURCES.includes(input['nameSource'] as never)) config.nameSource = input['nameSource'] as DisplayConfig['nameSource'];
   else if (input['nameSource'] !== undefined) warnings.push(`nameSource: invalid value, using ${config.nameSource}`);
 
+  if (POINTS_COURSES.includes(input['pointsCourse'] as never)) config.pointsCourse = input['pointsCourse'] as DisplayConfig['pointsCourse'];
+  else if (input['pointsCourse'] !== undefined) warnings.push(`pointsCourse: invalid value, using ${config.pointsCourse}`);
+
   if (Array.isArray(input['windows'])) {
     config.windows = input['windows'].filter(w => isPlainObject(w) && typeof w['profileId'] === 'string') as DisplayConfig['windows'];
   }
 
-  const known = ['format', 'version', 'profiles', 'defaultProfileId', 'nameSource', 'windows'];
+  const known = ['format', 'version', 'profiles', 'defaultProfileId', 'nameSource', 'pointsCourse', 'windows'];
   Object.keys(input).filter(k => !known.includes(k)).forEach(k => warnings.push(`${k}: unknown key, ignored`));
   return {config, warnings};
 }

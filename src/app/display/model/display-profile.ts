@@ -3,6 +3,7 @@
 // (or DEFAULT_PROFILE). See docs/plans/display.md "Configuration format".
 
 import {NameSource, SortKey} from './display-model';
+import {PointsCourse} from './points-base-times';
 
 export const DISPLAY_CONFIG_FORMAT = 'swimresults-display';
 export const DISPLAY_CONFIG_VERSION = 1;
@@ -34,6 +35,7 @@ export const NAME_FORMATS = ['first last', 'last, first', 'LAST first', 'f. last
 export const ASPECTS = ['fill', '16:9', '4:3', '21:9', '3:1', '1:1', 'custom'] as const;
 export const SORT_KEYS: readonly SortKey[] = ['finalTime', 'diffToRegistration', 'closestToRegistration', 'points', 'lane'];
 export const NAME_SOURCES: readonly NameSource[] = ['timingFirst', 'apiFirst', 'apiOnly', 'timingOnly'];
+export const POINTS_COURSES: readonly PointsCourse[] = ['LCM', 'SCM'];
 
 /** Colour, CSS gradient, or image (URL, absolute path or data URL). */
 export type Fill = string | {gradient: string} | {image: string; fit: 'cover' | 'contain'; dim: number};
@@ -204,6 +206,8 @@ export interface DisplayConfig {
   defaultProfileId: string;
   /** Which source wins for athlete names (global: the model is built once for all displays). */
   nameSource: NameSource;
+  /** Pool length for World Aquatics points (global, like nameSource; the API has no pool length). */
+  pointsCourse: PointsCourse;
   windows: WindowAssignment[];
 }
 

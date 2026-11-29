@@ -29,7 +29,7 @@ const ALGE = (seconds: number) => Math.round(seconds * 10000);
 
 function demoEvent(final: boolean, number = 12): DisplayEvent {
   return {
-    number, distance: 100, style: 'Freistil', gender: 'weiblich', isFinal: final, isPrelim: false,
+    number, distance: 100, style: 'Freistil', styleKey: 'FREESTYLE', gender: 'weiblich', genderKey: 'FEMALE', isFinal: final, isPrelim: false,
     finalName: final ? 'Finale' : undefined,
     fullName: `100m Freistil weiblich${final ? ' Finale' : ''}`, source: 'api',
   };

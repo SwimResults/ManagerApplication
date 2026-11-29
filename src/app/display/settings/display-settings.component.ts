@@ -13,7 +13,7 @@ import {FillFieldComponent} from './fields/fill-field.component';
 import {ItemListComponent} from './fields/item-list.component';
 import {
   ASPECTS, COLUMN_IDS, ColumnConfig, CUSTOM_SCENE_TYPES, DisplayProfile, FONT_IDS, FOOTER_ITEMS, HEADER_ITEMS,
-  NAME_FORMATS, NAME_SOURCES, SceneConfig, SceneType, SORT_KEYS, StoredProfile
+  NAME_FORMATS, NAME_SOURCES, POINTS_COURSES, SceneConfig, SceneType, SORT_KEYS, StoredProfile
 } from '../model/display-profile';
 import {DEFAULT_PRESET_ID, isPresetId, STANDARD_SCENES} from '../model/display-presets';
 import {allProfiles, diffProfile, findProfile, newProfileId, resolveProfile, setIn, uniqueName} from '../functions/display-config.functions';
@@ -21,6 +21,7 @@ import {formatDisplayName} from '../functions/display-format.functions';
 import {sceneLabel} from '../functions/display-scene.functions';
 import {ImportResult} from '../functions/display-config.functions';
 import {NameSource} from '../model/display-model';
+import {PointsCourse} from '../model/points-base-times';
 
 export type SettingsTab = 'general' | 'headerFooter' | 'table' | 'look' | 'flow' | 'scenes' | 'shortcuts';
 
@@ -90,6 +91,7 @@ export class DisplaySettingsComponent implements OnDestroy {
   readonly columnIds = COLUMN_IDS;
   readonly nameFormats = NAME_FORMATS.map(f => ({value: f, example: formatDisplayName(SAMPLE_NAME, f)}));
   readonly nameSources = NAME_SOURCES;
+  readonly pointsCourses = POINTS_COURSES;
   readonly sortKeys = SORT_KEYS;
   readonly customSceneTypes = CUSTOM_SCENE_TYPES;
   readonly tableScenes = TABLE_SCENES;
@@ -209,6 +211,10 @@ export class DisplaySettingsComponent implements OnDestroy {
 
   setNameSource(value: NameSource) {
     void this.configService.save({...this.config(), nameSource: value});
+  }
+
+  setPointsCourse(value: PointsCourse) {
+    void this.configService.save({...this.config(), pointsCourse: value});
   }
 
   // --- export / import ----------------------------------------------------------------------------------------

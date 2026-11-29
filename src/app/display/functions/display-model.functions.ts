@@ -8,6 +8,8 @@ import {
 } from '../model/display-model';
 import {nanosecondsToAlge, splitFullName, timeDiff} from './display-format.functions';
 import {sortAndRank} from './display-sort.functions';
+import {baseTimeTableFor, PointsContext, pointsFor} from './display-points.functions';
+import {PointsCourse} from '../model/points-base-times';
 
 export const DEFAULT_FIRST_LANE = 1;
 export const DEFAULT_LANE_COUNT = 8;
@@ -40,9 +42,13 @@ export interface DisplayBuildOptions {
   sortKey: SortKey;
   /** 'live' also ranks lanes that finished while the heat is running. */
   ranking: 'onFinish' | 'live';
+  /** Pool length for World Aquatics points; the API doesn't know it. */
+  course: PointsCourse;
 }
 
-export const DEFAULT_BUILD_OPTIONS: DisplayBuildOptions = {nameSource: 'timingFirst', sortKey: 'finalTime', ranking: 'onFinish'};
+export const DEFAULT_BUILD_OPTIONS: DisplayBuildOptions = {
+  nameSource: 'timingFirst', sortKey: 'finalTime', ranking: 'onFinish', course: 'LCM',
+};
 
 export interface DisplayModelInput {
   version: number;
@@ -76,6 +82,7 @@ export function toDisplayMeeting(meeting: MeetingImpl | undefined): DisplayMeeti
     logoUrl: meeting.layout?.logo_url || undefined,
     colors: colors?.primary || colors?.secondary ? {primary: colors.primary, secondary: colors.secondary} : undefined,
     liveUrl: meeting.data?.livetiming_url || undefined,
+    date: meeting.date_start || undefined,
   };
 }
 
@@ -94,7 +101,9 @@ export function toDisplayEvent(event: MeetingEvent, t: Translator): DisplayEvent
     distance: event.distance ?? 0,
     relayDistance: event.relay_distance || undefined,
     style,
+    styleKey: styleName || undefined,
     gender,
+    genderKey: event.gender || undefined,
     extension: event.name_extension || undefined,
     isFinal,
     isPrelim,
@@ -191,6 +200,14 @@ export interface LaneBuildOptions {
   /** Race distance in metres; a lane with a split at or beyond it is finished. 0 = unknown. */
   raceDistance: number;
   staleTimingNames?: Record<number, string>;
+  /** Event and base time table for points; no points without. */
+  points?: PointsContext;
+}
+
+/** Points context of an event (API events only: timing events have no style/gender key). */
+export function pointsContextOf(event: DisplayEvent | undefined, course: PointsCourse, date?: string): PointsContext | undefined {
+  if (!event?.styleKey || !event.genderKey) return undefined;
+  return {event, table: baseTimeTableFor(course, date)};
 }
 
 /** Pool lanes merged from timing (wins by default) and API data, in lane order. */
@@ -242,7 +259,7 @@ export function buildDisplayLanes(timing: CurrentHeatModel | undefined, starts: 
       finalTime,
       finished: finalTime !== undefined,
       diffToRegistration: start?.status ? undefined : timeDiff(finalTime, start?.registrationTime),
-      points: start?.points,
+      points: start?.points || (start?.status ? undefined : pointsFor(finalTime, options.points)),
       status: start?.status,
       source: {name: name.from},
     };
@@ -284,6 +301,7 @@ export function buildDisplayModel(input: DisplayModelInput): DisplayModel {
     firstLane, laneCount, nameSource: options.nameSource,
     raceDistance: raceDistanceOf(heat, event, false),
     staleTimingNames: input.staleTimingNames,
+    points: pointsContextOf(event, options.course, input.meeting?.date),
   });
   if (options.ranking === 'live') {
     const ranks = new Map(sortAndRank(lanes, 'finalTime').map(l => [l.lane, l.rank]));
@@ -297,6 +315,7 @@ export function buildDisplayModel(input: DisplayModelInput): DisplayModel {
     const resultLanes = buildDisplayLanes(snapshot, input.finish.api?.starts ?? [], {
       firstLane, laneCount, nameSource: options.nameSource,
       raceDistance: raceDistanceOf(snapshot, snapshotEvent, true),
+      points: pointsContextOf(snapshotEvent, options.course, input.meeting?.date),
     });
     result = {
       event: snapshot.event,

@@ -146,7 +146,10 @@ describe('display render functions', () => {
       const live = visibleColumns(DEFAULT_PROFILE, 'live', model.lanes).map(c => c.id);
       expect(live).toEqual(['lane', 'name', 'team', 'meter', 'time']);
       const results = visibleColumns(DEFAULT_PROFILE, 'results', sceneTable(createDemoModel({phase: 'finished'}), DEFAULT_PROFILE, 'results').rows);
-      expect(results.map(c => c.id)).toEqual(['lane', 'rank', 'name', 'team', 'time']);
+      expect(results.map(c => c.id)).toEqual(['lane', 'rank', 'name', 'team', 'time', 'points']);
+      // without points (e.g. an event only known from the timing system) the column collapses
+      const noPoints = sceneTable(createDemoModel({phase: 'finished'}), DEFAULT_PROFILE, 'results').rows.map(r => ({...r, points: undefined}));
+      expect(visibleColumns(DEFAULT_PROFILE, 'results', noPoints).map(c => c.id)).toEqual(['lane', 'rank', 'name', 'team', 'time']);
       const next = visibleColumns(DEFAULT_PROFILE, 'nextHeat', model.next!.lanes).map(c => c.id);
       expect(next).toEqual(['lane', 'name', 'team', 'registrationTime']);
       expect(gridTemplate(DEFAULT_PROFILE.table.columns.slice(0, 3))).toBe('minmax(2em, 0.6fr) minmax(2.2em, 0.6fr) minmax(0, 4fr)');

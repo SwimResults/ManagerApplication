@@ -861,6 +861,12 @@
                 "timingOnly": "timing system only"
             },
             "NAME_SOURCE_HINT": "Where names, clubs and years come from when both sources have data. Applies to all profiles.",
+            "POINTS_COURSE": "Pool length (points)",
+            "POINTS_COURSE_HINT": "World Aquatics points (P = 1000 · (base time / time)³) are calculated from the base times of this pool length, for events from the API. Applies to all profiles.",
+            "COURSE": {
+                "LCM": "Long course (50 m)",
+                "SCM": "Short course (25 m)"
+            },
             "ENABLED": "Enabled",
             "SCENE_TYPE": {
                 "live": "Live",
