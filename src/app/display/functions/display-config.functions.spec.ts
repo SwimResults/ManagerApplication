@@ -133,7 +133,7 @@ describe('display config functions', () => {
       const result = validateDisplayConfig(envelope([
         {id: 'p1', name: 'A', foo: 1, theme: {accent: 5, font: {family: 'comic-sans'}},
           table: {columns: [{id: 'lane', width: 1, align: 'center', visible: true}, {id: 'nope', width: 1}]},
-          scenes: [{title: 'no id'}]},
+          scenes: [{title: 'no id'}, {id: 'custom-x', title: 'custom without type'}, {id: 'break', title: 'built-in diff'}]},
         {name: 'no id'},
         {id: 'p1', name: 'duplicate'},
         {id: 'preset-final', name: 'reserved'},
@@ -142,7 +142,7 @@ describe('display config functions', () => {
       const profile = result.config!.profiles[0];
       expect(profile.theme).toEqual({font: {}});
       expect(profile.table!.columns!.map(c => c.id)).toEqual(['lane']);
-      expect(profile.scenes).toEqual([]);
+      expect(profile.scenes).toEqual([{id: 'break', title: 'built-in diff'}]);
       expect(result.config!.defaultProfileId).toBe(DEFAULT_PRESET_ID);
       const text = result.warnings.join('\n');
       for (const expected of ['profiles[0].foo: unknown key', 'profiles[0].theme.accent: invalid', 'theme.font.family: invalid',
@@ -223,6 +223,11 @@ describe('display config functions', () => {
         ]);
         const stored = diffProfile(edited, preset.id);
         expect(resolveProfile(stored)).withContext(preset.id).toEqual(edited);
+        // what is saved goes through validation: it must keep everything
+        const warnings: string[] = [];
+        const validated = sanitizeProfile(JSON.parse(JSON.stringify(stored)), 'p', warnings)!;
+        expect(warnings).withContext(preset.id).toEqual([]);
+        expect(resolveProfile(validated)).withContext(preset.id).toEqual(edited);
         expect(stored.scenes).withContext(preset.id).toEqual([{id: 'break', title: 'Mittag'}, {id: 'c1', type: 'message', enabled: true, title: 'Siegerehrung'}]);
         expect(stored.theme).withContext(preset.id).toEqual({accent: '#123456'});
       }

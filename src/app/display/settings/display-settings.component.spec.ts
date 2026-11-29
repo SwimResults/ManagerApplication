@@ -56,6 +56,22 @@ describe('DisplaySettingsComponent', () => {
     expect(component.working().theme.accent).toBe('#00d9ff');
   });
 
+  it('keeps scene edits after saving', async () => {
+    await component.duplicate();
+    fixture.detectChanges();
+    const id = component.stored().id;
+    const index = component.working().scenes.findIndex(s => s.id === 'break');
+    component.patch(['scenes', index, 'title'], 'Mittagspause');
+    component.patch(['scenes', index, 'showClock'], false);
+    await wait(300);
+    fixture.detectChanges();
+
+    expect(config.configValue.profiles.find(p => p.id === id)!.scenes).toEqual([{id: 'break', title: 'Mittagspause', showClock: false}]);
+    const scene = component.working().scenes[index];
+    expect(scene.title).toBe('Mittagspause');
+    expect(scene.showClock).toBeFalse();
+  });
+
   it('edits columns, scenes and shortcuts', async () => {
     await component.duplicate();
     fixture.detectChanges();

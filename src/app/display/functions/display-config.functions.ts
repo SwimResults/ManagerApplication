@@ -3,7 +3,7 @@ import {
   DisplayProfile, FONT_IDS, StoredScene, FOOTER_ITEMS, HEADER_ITEMS, NAME_FORMATS, NAME_SOURCES, SCENE_TYPES, SceneConfig, SORT_KEYS,
   StoredProfile
 } from '../model/display-profile';
-import {DEFAULT_PRESET_ID, DEFAULT_PROFILE, isPresetId, PRESETS} from '../model/display-presets';
+import {DEFAULT_PRESET_ID, DEFAULT_PROFILE, isPresetId, PRESETS, STANDARD_SCENES} from '../model/display-presets';
 
 // --- defaults, lookup, resolve --------------------------------------------------------------------------------
 
@@ -290,8 +290,10 @@ export function sanitizeProfile(raw: unknown, path: string, warnings: string[]):
   const profile = sanitize(raw, PROFILE_SCHEMA, path, warnings) as StoredProfile;
   if (profile.table?.columns) profile.table.columns = profile.table.columns.filter(c => c && c.id);
   if (profile.scenes) {
+    // Changes to a built-in scene are stored as a diff without `type` (it comes from the base scene with that id);
+    // only custom scenes need their own type.
     profile.scenes = profile.scenes.filter((s, i) => {
-      const ok = !!s?.id && !!s.type;
+      const ok = !!s?.id && (!!s.type || STANDARD_SCENES.some(standard => standard.id === s.id));
       if (!ok) warnings.push(`${path}.scenes[${i}]: scene without id or type, ignored`);
       return ok;
     });
