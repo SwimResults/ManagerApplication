@@ -45,7 +45,8 @@ npm install
 npm run electron-build-local   # Angular dev build + start Electron
 npm start                      # Electron Forge start (uses the existing dist/)
 npm run serve                  # Angular in the browser only (no Electron/hardware features)
-npm test                       # unit tests
+npm test                       # unit tests (watch)
+npm run test:ci                # unit tests, single run, headless Chrome
 npm run make                   # installers for the current OS (make-win32 for Windows)
 ```
 

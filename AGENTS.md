@@ -24,7 +24,8 @@ Electron + Angular 20 desktop app ("SwimResults Manager"). Pool-side timing hard
 ```bash
 npm run electron-build-local   # dev build + run in Electron
 npm run build                  # production Angular build (required before npm start / make)
-npm test                       # Karma/Jasmine
+npm test                       # Karma/Jasmine (watch)
+npm run test:ci                # Karma, single run, headless Chrome
 ```
 
 ## Rules
