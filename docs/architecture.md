@@ -113,4 +113,4 @@ When you add a channel, update both sides and this table.
 - Insecure `webPreferences` (`nodeIntegration`, no context isolation, `webSecurity: false`). Hardening means moving `window.require` usage behind a `contextBridge` preload.
 - Timing pushes authenticate with a password in the request body (`ImportConfig`), not a JWT.
 - `environment.ts` (dev) mixes localhost and api-dev URLs, so check it before debugging API errors.
-- Many `*.spec.ts` files are untouched CLI scaffolds, and `npm test` doesn't compile: `event-view.component.spec.ts` imports a wrong `app.routes` path and `report-dialog.service.ts` imports a report dialog that doesn't exist.
+- Many `*.spec.ts` files are untouched CLI scaffolds ("should create"). Shared test providers live in `src/test.ts`.

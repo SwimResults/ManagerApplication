@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **planned** · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **step 0 done**, steps 1–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -339,7 +339,16 @@ Each step is one PR into `develop` (branch `feature/display-<n>-…`), builds (`
 development`) and keeps the existing display working until step 4 replaces it. Update docs in the same PR when
 behaviour changes.
 
-### Step 0 — Groundwork
+### Step 0 — Groundwork ✅ (2026-11-29)
+
+Done: `npm run test:ci` (Karma, headless Chrome) compiles and passes (77 specs). `src/test.ts` is the Karma entry
+point and provides HTTP (testing backend), router, ngx-translate, OAuth and the SwimResults API config for every spec,
+so new specs only add what is specific to them. The unused `ReportDialogService` was removed, scaffold specs fixed (the
+event page also no longer crashes before a meeting with `data` is loaded). `@swimresults/angular` is 0.2.0 and
+`@swimresults/api` 0.6.0 (`LiveService` available). `src/app/display/` is created with its first files in step 1/2
+(no empty placeholder folders).
+
+Original scope:
 - Fix the broken test build (`npm test` doesn't compile: wrong `app.routes` import in `event-view.component.spec.ts`,
   missing report dialog import in `report-dialog.service.ts`; see architecture.md "Known technical debt"), so the new
   pure functions can have real unit tests. Make `ng test --watch=false --browsers=ChromeHeadless` pass (delete or fix

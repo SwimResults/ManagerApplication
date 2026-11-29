@@ -1,6 +1,6 @@
 # Building new features
 
-Last reviewed: 2026-11-28 (v0.3.3, `@swimresults/angular` 0.1.2)
+Last reviewed: 2026-11-29 (v0.3.3, `@swimresults/angular` 0.2.0)
 
 Read this before adding a page, a dialog or a new backend call. Process model, IPC and live timing are covered in
 [architecture.md](architecture.md).
@@ -16,7 +16,7 @@ Read this before adding a page, a dialog or a new backend call. Process model, I
    so check `meeting.meet_id` before calling the API. Selecting another meeting navigates to `/`.
    [`meetingSelectedGuard`](../src/app/core/guard/meeting-selected.guard.ts) exists but no route uses it yet.
 5. **Strings** through ngx-translate. Add keys to both `public/i18n/de.json` and `en.json`.
-6. **Check:** `npx ng build --configuration development` (passes, with Sass `@import` deprecation warnings only). `npm test` doesn't compile at the moment (see architecture.md, "Known technical debt").
+6. **Check:** `npx ng build --configuration development` (passes, with Sass `@import` deprecation warnings only). `npm run test:ci` runs the unit tests headless; `src/test.ts` already provides HTTP, router, translations, OAuth and the API config.
 
 ### Where the page renders
 
@@ -81,7 +81,7 @@ All REST calls go through [`@swimresults/angular`](https://github.com/SwimResult
 `api-dev.swimresults.de` and `localhost:8090`. Dev `environment.ts` points meeting/athlete/start/import at direct
 localhost ports, which get **no token**. Use the gateway (`localhost:8090/<svc>/v1/`) or api-dev for authenticated calls.
 
-**What the library offers** (0.1.2, abbreviated):
+**What the library offers** (0.2.0, abbreviated):
 
 | Service | Methods |
 | --- | --- |
@@ -95,8 +95,8 @@ localhost ports, which get **no token**. Use the gateway (`localhost:8090/<svc>/
 | `ImportFileService` | `importFile`, `readToPdfBeforeImport`, SSE progress stream |
 | `NotificationService`, `ReportService`, `UserService`, `DashboardService`, `EasyWkService` | user-service features, EasyWK live timing |
 
-**0.2.0** (not yet used here) adds `LiveService` (`getLiveStatus`, `setMessage`, `clearMessage`) and `LiveStatusImpl`
-for the server-side live status (workspace `docs/plans/live-status.md`). Bump the dependency to use it.
+`LiveService` (`getLiveStatus`, `setMessage`, `clearMessage`) and `LiveStatusImpl` give the server-side live status
+(workspace `docs/plans/live-status.md`).
 
 **A route the library doesn't have yet** (most create/update/delete calls): add the method in `swimresults-angular`
 first, tag a release, then bump `@swimresults/angular` here. For local testing, build the library and
