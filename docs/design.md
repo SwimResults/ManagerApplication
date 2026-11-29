@@ -10,7 +10,7 @@ no decorative colour. Colour is for state (running, error, selected) and the one
 
 | File | Contents |
 | --- | --- |
-| [`src/styles/_tokens.scss`](../src/styles/_tokens.scss) | all colours, fonts, sizes, radii as CSS variables; light values plus a dark set that follows the OS (`prefers-color-scheme`) |
+| [`src/styles/_tokens.scss`](../src/styles/_tokens.scss) | all colours, fonts, sizes, radii as CSS variables; light values plus a dark set for `prefers-color-scheme: dark` |
 | [`src/styles/_controls.scss`](../src/styles/_controls.scss) | plain elements: `button` (+ `.primary`, `.danger`, `.ghost`, `.icon-only`, `.large`), `input`, `select`, `textarea`, checkboxes, tables, `.status-badge`, `.notice`, `details`, scrollbars, text helpers (`.muted`, `.faint`, `.small`, `.mono`) |
 | [`src/styles/_page.scss`](../src/styles/_page.scss) | page layout: `.page`, `.page-header`/`.page-actions`, `.page-grid`/`.span-2`, `.form-grid`, `.button-row`, `.section-title`, `.service-list`/`.service-row`, `.kv`, `.log-box`, `.empty-state`, `.pane-header`, `table.data` |
 | [`src/styles.scss`](../src/styles.scss) | entry point; Angular Material theme (azure, system font, density) and token overrides, angular-split gutters |
@@ -64,6 +64,13 @@ no decorative colour. Colour is for state (running, error, selected) and the one
 </div>
 ```
 
+## Theme
+
+**View → Theme** in the Electron menu: System (default), Light or Dark, saved as `theme` in `settings.json`.
+`main.js` sets `nativeTheme.themeSource`, which drives `prefers-color-scheme` in all windows, so the CSS only
+needs the media query in `_tokens.scss`. The window background (`themeBackgroundColor()` in `main.js`) must match
+`--page-bg` in both themes. In the browser (`npm run serve`) the OS setting decides.
+
 ## Shell
 
 - **Header** (40px, `--chrome-bg`): app name, meeting `<select>` with the meeting's colour swatch, account.
@@ -75,6 +82,6 @@ no decorative colour. Colour is for state (running, error, selected) and the one
 
 ## Checking a change
 
-`npm run serve` renders the UI in a browser (no Electron features). Check both themes: macOS/Windows dark mode
-switches the app to the dark tokens. The view mode can't be switched in the browser; to see advanced/expert pages
+`npm run serve` renders the UI in a browser (no Electron features). Check both themes (OS dark mode, or View → Theme
+in Electron). The view mode can't be switched in the browser; to see advanced/expert pages
 there, temporarily change the default in `view-mode.service.ts`.

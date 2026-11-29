@@ -7,8 +7,8 @@ Last reviewed: 2026-11-25 (v0.3.3)
 ```
 ┌──────────────────────── Electron main process (main.js) ────────────────────────┐
 │ Express on 127.0.0.1:3000 serves dist/swim-results-manager/browser              │
-│ sharedState: live-timing heat/state, viewMode, omegaSettings                     │
-│ settings.json in app.getPath('userData')  ← persisted viewMode + omega settings  │
+│ sharedState: live-timing heat/state, viewMode, theme, omegaSettings              │
+│ settings.json in app.getPath('userData')  ← viewMode, theme, omega settings      │
 │ SerialPort (optional native dep) → EOT framing → 'serial:message' to renderer    │
 │ ipcMain handlers (table below)                                                   │
 └───────────────▲───────────────────────────────────────────▲──────────────────────┘
