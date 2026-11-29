@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **steps 0–7 done**, step 8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **implemented** (steps 0–8, 2026-11-29). Current behaviour and reference: [../display.md](../display.md); this plan keeps the decisions and deviations per step · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -26,7 +26,7 @@ the display itself has its own look, see below), [../feature-development.md](../
    shortcut), and an automatic flow handles the usual live → results → next heat cycle.
 6. **Ready for later data:** "difference to registration time" now, "points" later (from the API, not available yet).
 
-## Current state (2026-11-29, develop after PR #4)
+## Starting point (before step 0; historical)
 
 ### Display window
 - `main.js` `ipcMain.handle('window:create-display')` opens a `BrowserWindow` (1400×800, dark background), loads the
@@ -567,7 +567,17 @@ Original scope:
   remember the last assignment per screen. For pixel-mode profiles: frameless window at the exact pixel size and
   position (`x`, `y` on the chosen screen), always on top, cursor hidden. Optional: bundle the Material Symbols icon font for offline use.
 
-### Step 8 — Docs and cleanup
+### Step 8 — Docs and cleanup ✅ (2026-11-29)
+
+Done: [docs/display.md](../display.md) (terms, code map, data flow, scenes, rendering, config format reference with all
+fields, presets, IPC, windows, how-tos for columns/header items/scenes/fields/presets, testing, limitations).
+architecture.md (display part condensed to a summary + link, routes, routing checklist with `isDisplayUrl`),
+ipc-communication.md (display channels table), feature-development.md (view modes, display recipes),
+docs/README.md, README (feature list), AGENTS.md (links, display folder, rules). Removed the unused
+`WindowDisplayLayoutComponent` scaffold. Workspace docs (meta repo `docs/architecture.md`, `docs/repos.md`) list the
+Manager's display and its `live/meet/:m` call.
+
+Original scope:
 - New `docs/display.md` (concepts, config format reference, presets, IPC, how to add a column or scene).
 - Update architecture.md (routes, IPC table, data flow), ipc-communication.md (display channels), feature-development.md
   (display page), README (feature list), AGENTS.md (read-on-demand link). Mark this plan as implemented.

@@ -11,7 +11,7 @@ Desktop app for **swimming meet organisers and result services** to run their me
 - **Live timing, ALGE**: receives UDP packets and pushes heat start, split and finish times to SwimResults
 - **Live timing, OMEGA**: reads the RS-485 serial port (Swiss Timing OSM6 or UNT4 protocol); COM settings persist across restarts
 - **Manual live timing**: operator starts and finishes heats and sends split/finish times by hand (stopwatch or typed), with heats and athlete names loaded from SwimResults
-- **Live display window**: a second window (e.g. a beamer) showing the running heat, synced with the main window
+- **Live display**: any number of display windows (projector, TV, LED wall, also pixel-exact for fixed-resolution LED walls) showing the running heat, sorted results, the next heat and break screens; names and events from SwimResults, an automatic flow with manual override and shortcut keys, and configurable profiles (7 presets, editor with live preview and race simulation, export/import)
 - **Import**: upload result or start-list files and text (e.g. EasyWK, PDF to text)
 - **Auto import**: several file watchers re-upload result files whenever they change
 - **Schedule and events**: browse events and heats, edit heat times, record incidents
@@ -56,6 +56,7 @@ Environment variants: `electron-build-test` (test config) and the default `build
 
 - [docs/README.md](docs/README.md): documentation index
 - [docs/architecture.md](docs/architecture.md): process model, code map, IPC channels, data flows
+- [docs/display.md](docs/display.md): live display (projector/LED wall)
 - [docs/ipc-communication.md](docs/ipc-communication.md): multi-window state sync
 - [docs/protocols/omega-osm6.md](docs/protocols/omega-osm6.md): OMEGA OSM6 serial protocol
 - [AGENTS.md](AGENTS.md): quick start for AI coding agents

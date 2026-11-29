@@ -30,13 +30,21 @@ The router outlet doesn't get the whole window ([`app.component.html`](../src/ap
 └ status bar (ALGE / OMEGA / SwimResults state, version) ───────┘
 ```
 
-Pages need to scroll inside their area, and dense layouts work better than large cards.
+Pages need to scroll inside their area, and dense layouts work better than large cards. Display windows
+(`#/display…`) render without the shell; see [display.md](display.md).
+
+### Live display
+
+To change what the projector/LED wall shows (columns, header items, scenes, profile fields, presets), follow the
+recipes in [display.md](display.md#how-to-). The display has its own look and does not use the design tokens; its
+settings page (`src/app/display/settings/`) follows the normal design rules. To show display controls on a page, add
+`<sr-display-control compact/>`.
 
 ### View modes
 
 `simple` / `advanced` / `expert`, switched in the Electron menu **View → View Mode** and persisted in
 `settings.json`. In the template use `*srActiveViewMode="[...]"`, in code `ViewModeService.isAllowed([...])`.
-Today simple shows ALGE/OMEGA live timing only, advanced adds manual timing, COM test and the schedule, and expert adds both imports.
+Today simple shows ALGE/OMEGA live timing and the display settings (Anzeige), advanced adds manual timing, COM test and the schedule, and expert adds both imports.
 
 ## UI building blocks
 

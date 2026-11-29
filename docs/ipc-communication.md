@@ -1,6 +1,6 @@
 # Multi-Window IPC Sync (live timing)
 
-How the main window and the display window(s) share live-timing state. For the full channel list, see [architecture.md](architecture.md#ipc-channels-mainjs).
+How the main window and the display window(s) share state. For the full channel list, see [architecture.md](architecture.md#ipc-channels-mainjs); the display channels are described in [display.md](display.md#ipc).
 
 ## Pattern: notify, then query
 
@@ -47,7 +47,21 @@ ipcRenderer.on('alge:state-changed:heat', async () => {
 
 Components only subscribe to `algeService.currentHeat` / `state`. They never touch IPC directly.
 
-The display model uses the same idea with one writer: the main window's `DisplayModelService.publish()` sends `display:update-model`, main keeps it in `sharedState.displayModel` and sends `display:model-changed` to all other windows, which invoke `display:get-model`. The model is plain JSON (no `Map`s), so no (de)serialisation is needed.
+## Display channels
+
+The live display uses the same pattern, but with **one writer** per piece of state and no echo back:
+
+| State | Writer | Stored in main | Notification → read |
+| --- | --- | --- | --- |
+| Display model | main window (`DisplayModelService.publish`) | `sharedState.displayModel` | `display:model-changed` → `display:get-model` |
+| Display config | any window (`DisplayConfigService.save`) | `display-config.json` | `display:config-changed` → `display:get-config` |
+| Scene pins | any window (`DisplaySceneService`) | `sharedState.displayScenes` | `display:scene-changed` → `display:get-scenes` |
+| Open display windows / screens | `main.js` itself | `displayWindows`, `screen` | `display:windows-changed` / `display:screens-changed` → `display:list-*` |
+
+Main notifies all windows **except the sender** (the sender already has the value), so there is no update loop. The
+model and config are plain JSON (no `Map`s), so no (de)serialisation is needed. Display windows never write the model;
+they also run their own `AlgeService`/`OmegaService` (serial frames reach every window), which is why
+`DisplayDataService` must only run in the main window.
 
 `view-mode` uses the same idea: `view-mode:set` persists the mode to `settings.json` and broadcasts `view-mode:changed`.
 
@@ -61,11 +75,11 @@ The display model uses the same idea with one writer: the main window's `Display
 
 | Symptom | Check |
 | --- | --- |
-| Display shows stale data | listeners registered in `setupIpcSync()`; DevTools console of the display window |
+| Display shows stale data | listeners registered in `setupIpcSync()` / `DisplayModelService`; DevTools console of the display window; the main window must be open (it builds the model) |
 | Main state not updating | primary window sends `alge:update-*`; add logging in `broadcastStateChange()` |
 | New window starts empty | initial `alge:get-*` fetch on service construction |
 
 ## Possible future work
 
-- WebSocket bridge so the display can run on another machine
+- WebSocket bridge so the display can run on another machine (the model is already plain JSON)
 - Delta/batched updates for very high-frequency feeds
