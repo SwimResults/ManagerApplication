@@ -466,6 +466,19 @@
             "SENDING_OFF": "Deaktivieren",
             "SERVER": "Server"
         },
+        "OMEGA": {
+            "TITLE": "OMEGA-Ausgabe (OSM6)",
+            "HINT": "Sendet Start, Zeiten und Zielankunft zusätzlich als OMEGA OSM6 über eine serielle Schnittstelle, z. B. per Nullmodemkabel an einen zweiten Computer. Auf dem Empfänger auf der OMEGA-Seite den Parser Modus OSM6 und als „Rundenlänge (m)“ die Bahnlänge ({{lap}} m) einstellen. Nur Bahnen 0–9 und Zeiten auf vollen Bahnen können gesendet werden.",
+            "PORT": "Port",
+            "BAUD_RATE": "Baudrate",
+            "DATA_BITS": "Datenbits",
+            "STOP_BITS": "Stoppbits",
+            "PARITY": "Parität",
+            "SENDING": "OMEGA senden",
+            "OPEN": "Port öffnen",
+            "CLOSE": "Port schließen",
+            "INPUT_PORT": "OMEGA-Eingang"
+        },
         "LANES": {
             "TITLE": "Bahnen",
             "LANE": "Bahn",

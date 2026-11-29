@@ -462,6 +462,19 @@
             "SENDING_OFF": "Disable",
             "SERVER": "Server"
         },
+        "OMEGA": {
+            "TITLE": "OMEGA output (OSM6)",
+            "HINT": "Also sends start, times and finish as OMEGA OSM6 on a serial port, e.g. to a second computer over a null-modem cable. On the receiving computer, set the OMEGA page to parser mode OSM6 and “Lap Interval (m)” to the pool length ({{lap}} m). Only lanes 0–9 and times on full laps can be sent.",
+            "PORT": "Port",
+            "BAUD_RATE": "Baud rate",
+            "DATA_BITS": "Data bits",
+            "STOP_BITS": "Stop bits",
+            "PARITY": "Parity",
+            "SENDING": "Send OMEGA",
+            "OPEN": "Open port",
+            "CLOSE": "Close port",
+            "INPUT_PORT": "OMEGA input"
+        },
         "LANES": {
             "TITLE": "Lanes",
             "LANE": "Lane",

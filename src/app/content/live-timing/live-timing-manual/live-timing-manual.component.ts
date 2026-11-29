@@ -8,7 +8,9 @@ import {MatTooltip} from '@angular/material/tooltip';
 import {EventService, Heat, HeatImpl, HeatService, MeetingEvent, MeetingImpl, StartImpl, StartService} from '@swimresults/angular';
 import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
 import {CurrentMeetingService} from '../../../core/service/current-meeting.service';
-import {ImportService, LiveTimingActivity} from '../../../core/service/import.service';
+import {ImportService} from '../../../core/service/import.service';
+import {OmegaOutputService, OmegaOutputSettings, OmegaOutputStatus} from '../../../core/service/omega-output.service';
+import {SerialComService, SerialParity, SerialPortInfo} from '../../../core/service/serial-com.service';
 import {ManualHeatSetup, ManualLane, ManualTimingService} from '../../../core/service/manual-timing.service';
 import {AlgeService} from '../../../core/service/alge.service';
 import {OmegaService} from '../../../core/service/omega.service';
@@ -29,6 +31,15 @@ interface LaneRow {
     timeInput: string;
     finished: boolean;
     error: string;
+}
+
+/** One line of the "sent data" log: SwimResults requests and OMEGA output frames. */
+interface ActivityEntry {
+    time: Date;
+    action: string;
+    description: string;
+    ok: boolean;
+    response: string;
 }
 
 const DEFAULT_LANES = 8;
@@ -53,6 +64,8 @@ export class LiveTimingManualComponent implements OnDestroy {
     private dialogService = inject(DialogService);
     private timingState = inject(TimingStateService);
     private translateService = inject(TranslateService);
+    private serialComService = inject(SerialComService);
+    protected omegaOutput = inject(OmegaOutputService);
 
     private subscriptions: Subscription[] = [];
 
@@ -87,7 +100,17 @@ export class LiveTimingManualComponent implements OnDestroy {
     private omegaConnected = false;
 
     stopwatch = formatAlgeTime(-1);
-    activity: LiveTimingActivity[] = [];
+    activity: ActivityEntry[] = [];
+
+    // OMEGA output (OSM6 over a serial port)
+    omegaPorts: SerialPortInfo[] = [];
+    omegaSettings: OmegaOutputSettings = this.omegaOutput.settingsValue;
+    omegaStatus: OmegaOutputStatus = {isOpen: false, portPath: null, error: null};
+    omegaBusy = false;
+    omegaInputPort: string | null = null;
+    readonly dataBitOptions: Array<5 | 6 | 7 | 8> = [5, 6, 7, 8];
+    readonly stopBitOptions: Array<1 | 2> = [1, 2];
+    readonly parityOptions: SerialParity[] = ['none', 'even', 'odd', 'mark', 'space'];
 
     constructor() {
         this.restoreFromService(this.manualTiming.setupValue);
@@ -99,9 +122,11 @@ export class LiveTimingManualComponent implements OnDestroy {
             this.importService.srState.subscribe(state => this.srState = state),
             this.importService.liveTimingActive.subscribe(active => this.liveTimingActive = active),
             this.importService.config.subscribe(config => this.apiUrl = config.apiUrl),
-            this.importService.activity.subscribe(entry => {
-                this.activity = [entry, ...this.activity].slice(0, ACTIVITY_LOG_SIZE);
-            }),
+            this.importService.activity.subscribe(entry => this.addActivity(entry)),
+            this.omegaOutput.activity.subscribe(entry => this.addActivity({...entry, action: 'OMEGA ' + entry.action})),
+            this.omegaOutput.settings.subscribe(settings => this.omegaSettings = {...settings}),
+            this.omegaOutput.status.subscribe(status => this.omegaStatus = status),
+            this.serialComService.status.subscribe(status => this.omegaInputPort = status.isListening ? status.portPath : null),
             this.algeService.algeState.subscribe(state => {
                 this.algeConnected = state === ConnectionState.CONNECTED;
                 this.hardwareActive = this.algeConnected || this.omegaConnected;
@@ -112,6 +137,7 @@ export class LiveTimingManualComponent implements OnDestroy {
             }),
             interval(50).subscribe(() => this.stopwatch = formatAlgeTime(this.manualTiming.elapsed())),
         );
+        if (this.omegaOutput.available) void this.refreshOmegaPorts();
     }
 
     ngOnDestroy() {
@@ -402,6 +428,35 @@ export class LiveTimingManualComponent implements OnDestroy {
         row.finished = this.distance > 0 && row.meter >= this.distance;
         row.timeInput = '';
         row.error = '';
+    }
+
+    // --- OMEGA output ---------------------------------------------------------------------------
+
+    async refreshOmegaPorts() {
+        this.omegaPorts = await this.serialComService.listPorts();
+    }
+
+    saveOmegaSettings() {
+        void this.omegaOutput.saveSettings({...this.omegaSettings, baudRate: Number(this.omegaSettings.baudRate)});
+    }
+
+    async toggleOmegaOutput() {
+        if (this.omegaBusy) return;
+        this.omegaBusy = true;
+        try {
+            if (this.omegaStatus.isOpen) {
+                await this.omegaOutput.close();
+            } else {
+                await this.omegaOutput.saveSettings({...this.omegaSettings, baudRate: Number(this.omegaSettings.baudRate)});
+                await this.omegaOutput.open();
+            }
+        } finally {
+            this.omegaBusy = false;
+        }
+    }
+
+    private addActivity(entry: ActivityEntry) {
+        this.activity = [entry, ...this.activity].slice(0, ACTIVITY_LOG_SIZE);
     }
 
     // --- display helpers ----------------------------------------------------------------------
