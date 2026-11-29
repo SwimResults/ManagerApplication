@@ -1,9 +1,10 @@
-import {TestBed} from '@angular/core/testing';
+import {discardPeriodicTasks, fakeAsync, TestBed, tick} from '@angular/core/testing';
 
 import {OmegaService} from './omega.service';
 import {ImportService} from './import.service';
 import {HeatEvent, TimingStateService} from './timing-state.service';
 import {State} from '../model/state.model';
+import {OmegaLivetimingSettingsImpl} from '../model/omega-livetiming-settings.model';
 
 // Transmissions from docs/protocols/samples/osm6-example-heat.txt (event 1, heat 3, 4 lanes, 2 laps),
 // heartbeats left out. Notation as in docs/protocols/omega-osm6.md.
@@ -126,5 +127,60 @@ describe('OmegaService', () => {
     expect(finished.length).toBe(1);
     expect(finished[0].heat.heat).toBe(3);
     expect(finished[0].heat.competitors.get(3)!.splits.size).toBe(2);
+  });
+
+  describe('running time (OSM6 has none, so it is counted locally)', () => {
+    let clock: number;
+    beforeEach(() => {
+      clock = 1000;
+      service.now = () => clock;
+    });
+
+    it('counts from the start frame and freezes at the finish', fakeAsync(() => {
+      feed(SAMPLE_HEAT.slice(0, 3));
+      expect(timingState.currentHeatValue.runningTime).toBe(0);
+
+      clock += 12_340;
+      tick(200);
+      expect(timingState.currentHeatValue.runningTime).toBe(123_400);
+
+      clock += 84_100;
+      feed(FINISH);
+      expect(timingState.currentHeatValue.runningTime).toBe(964_400);
+      expect(finished[0].heat.runningTime).toBe(964_400);
+
+      clock += 5_000;
+      tick(1000);
+      expect(timingState.currentHeatValue.runningTime).toBe(964_400);
+    }));
+
+    it('clears the frozen time when the next heat is ready', fakeAsync(() => {
+      feed(SAMPLE_HEAT.slice(0, 3));
+      clock += 50_000;
+      feed(FINISH);
+      expect(timingState.currentHeatValue.runningTime).toBe(500_000);
+
+      feed(READY_NEXT_HEAT);
+      expect(timingState.currentHeatValue.runningTime).toBe(-1);
+    }));
+
+    it('stops the clock when a ready frame ends the heat', fakeAsync(() => {
+      feed(SAMPLE_HEAT.slice(0, 3));
+      clock += 30_000;
+      feed(READY_NEXT_HEAT);
+      clock += 30_000;
+      tick(1000);
+      expect(timingState.currentHeatValue.runningTime).toBe(-1);
+      expect(finished[0].heat.runningTime).toBe(300_000);
+    }));
+
+    it('does not count in UNT4 mode', fakeAsync(() => {
+      (service as any).settingsSubject.next(new OmegaLivetimingSettingsImpl({parserMode: 'UNT4'}));
+      (service as any).beginHeat();
+      clock += 10_000;
+      tick(1000);
+      expect((service as any).clockStartedAt).toBeNull();
+      discardPeriodicTasks();
+    }));
   });
 });

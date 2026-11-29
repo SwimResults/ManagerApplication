@@ -102,6 +102,7 @@ The `[LF]` marker from the spec does **not** always appear in real data. The par
 - Finish frames are sent to SwimResults as `finished: "yes"`.
 - When the next heat becomes ready, the previous heat is finished automatically.
 - Per-lane time storage is reset on each heat start frame.
+- OSM6 has no running-time frame, so the running time (`runningTime`, shown by the live display) is counted locally from the receipt of the start frame, updated every 200 ms. It freezes on the finish (Official end or Ready) and is cleared when a Ready for a different heat arrives. It lags the real start by the transmission delay (well under a second). In UNT4 mode the rolling frames set it instead.
 
 ## 6. Sending OSM6 (OMEGA output)
 
