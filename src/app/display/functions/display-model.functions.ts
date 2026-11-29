@@ -238,7 +238,7 @@ export function buildDisplayLanes(timing: CurrentHeatModel | undefined, starts: 
       lastSplit: last?.time,
       finalTime,
       finished: finalTime !== undefined,
-      diffToRegistration: timeDiff(finalTime, start?.registrationTime),
+      diffToRegistration: start?.status ? undefined : timeDiff(finalTime, start?.registrationTime),
       points: start?.points,
       status: start?.status,
       source: {name: name.from},
@@ -246,9 +246,10 @@ export function buildDisplayLanes(timing: CurrentHeatModel | undefined, starts: 
     return lane;
   });
 
-  const leader = Math.min(...lanes.filter(l => l.finished && l.status !== 'dq').map(l => l.finalTime!));
+  // DQ/DNS/DNF lanes have no difference and are not the leader
+  const leader = Math.min(...lanes.filter(l => l.finished && !l.status).map(l => l.finalTime!));
   if (Number.isFinite(leader)) {
-    lanes.forEach(l => { if (l.finished) l.diffToLeader = l.finalTime! - leader; });
+    lanes.forEach(l => { if (l.finished && !l.status) l.diffToLeader = l.finalTime! - leader; });
   }
   return lanes;
 }
@@ -271,7 +272,8 @@ export function raceDistanceOf(heat: CurrentHeatModel, event: DisplayEvent | und
 export function buildDisplayModel(input: DisplayModelInput): DisplayModel {
   const options = {...DEFAULT_BUILD_OPTIONS, ...input.options};
   const heat = input.timing.heat;
-  const firstLane = input.firstLane || DEFAULT_FIRST_LANE;
+  // ?? not ||: pools with lanes 0–9 have firstLane 0
+  const firstLane = input.firstLane ?? DEFAULT_FIRST_LANE;
   const laneCount = input.laneCount || DEFAULT_LANE_COUNT;
   const event = input.current?.event ?? timingDisplayEvent(heat);
 
@@ -296,6 +298,8 @@ export function buildDisplayModel(input: DisplayModelInput): DisplayModel {
     result = {
       event: snapshot.event,
       heat: snapshot.heat,
+      eventInfo: snapshotEvent,
+      heatCount: input.finish.api?.heatCount,
       finishedAt: input.finish.at,
       sortKey: options.sortKey,
       lanes: sortAndRank(resultLanes, options.sortKey),

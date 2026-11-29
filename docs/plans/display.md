@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **steps 0–3 done**, steps 4–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **steps 0–4 done**, steps 5–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -436,7 +436,38 @@ Original scope:
 - `main.js`: `display-config.json`, `display:get-config` / `set-config` / `config-changed`, `display:export` /
   `display:import` (dialogs, `.srdisplay` filter). `DisplayConfigService` in the renderer (browser: `localStorage`).
 
-### Step 4 — New renderer and scenes
+### Step 4 — New renderer and scenes ✅ (2026-11-29)
+
+Done: `renderer/display-renderer.component` (`sr-display-renderer`: canvas, header slots, footer, scene switch),
+`renderer/display-table.component` (rows, 1 or 2 tables, FLIP reorder + finish flash via Web Animations, off with
+reduced motion / pixel mode / `prefers-reduced-motion`), `renderer/display-panel.component` (break with countdown,
+clock, logo, next event; message; logo), `renderer/fit-text.ts` (shrink to 50 % then ellipsis), pure
+`functions/display-render.functions.ts` (canvas box incl. rotation and pixel mode, layout, `sceneTable`,
+`visibleColumns`, `cellText`, fills, fonts, lane colours, clock/countdown), `functions/display-demo.functions.ts`,
+`window/display-window.component` (routes `display`, `display/:profileId`, demo query). Fonts bundled with
+`@fontsource-variable/{inter,roboto-condensed,oswald,roboto-mono}`, `@fontsource/barlow-condensed` and
+`@fontsource/silkscreen` (pixel font), all OFL. Old `LiveTimingDisplayComponent` / `WindowLiveTimingDisplayComponent`
+removed. Specs: render functions, demo, renderer component (184 total).
+
+Visual check: 255 headless-Chrome screenshots (all presets × 1280×720, 1920×1080, 3840×2160, 1024×768, 2880×960,
+1080×1080 × 4/8/10 lanes × live/results, plus next heat, break and final per preset; pixel preset at 384×192,
+512×256, 768×384) with an automatic check (no row outside the canvas, no cut text). Result: no overflow; the only
+ellipsis is a long club name ("Aquatics Prague No1") on 4:3/1:1 screens after shrinking to 50 %. Found and fixed on
+the way: numbers shrinking in narrow columns (now `em` minimums), DQ shown in the finished colour and with a gap to
+the leader, empty footers, header font not capped by width, `firstLane` 0 treated as unset in `buildDisplayModel`.
+
+Details/deviations:
+- Renderer sizes come from TS (ResizeObserver → CSS variables), panels use container units (`cqh`/`cqw`).
+- `integerScale` (pixel mode) is not used by the window (always 1:1 at x/y); it is meant for the settings preview zoom.
+- Footer `qrCode` shows the live URL as text (no QR library yet).
+- Default team format is now `short` ("Schwimmverein Zwickau e.V." → "SV Zwickau").
+- `DisplayResult` carries `eventInfo` / `heatCount`, so the results header shows the finished heat's event even after
+  the timing system switched to the next heat.
+- Until step 5 the scene is `?scene=` or `results` while the phase is `finished`.
+- Lane 0 pools: `buildDisplayModel` supports `firstLane: 0`, but `DisplayDataService` still treats the API's
+  `first_lane: 0` as unset (like the manual timing page), since the API cannot tell "0" from "not set".
+
+Original scope:
 - `sr-display-renderer` with container-based scaling, column grid, header/footer slots, text fitting, lane colours,
   highlights, animations (FLIP reorder, finish flash, reduced-motion option), bundled fonts.
 - Scene components: live, results, nextHeat/startList, break (countdown, clock), message, logo, blank, custom.

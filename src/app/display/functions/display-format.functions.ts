@@ -53,25 +53,30 @@ export interface TimeFormatOptions {
   decimal?: ',' | '.';
   /** Prefix positive values with "+" (differences). */
   sign?: boolean;
+  /** 'auto': "ss,hh" below one minute, else "m:ss,hh"; 'minutes': always "m:ss,hh"; 'seconds': "sss,hh". */
+  mode?: 'auto' | 'minutes' | 'seconds';
+  precision?: 'hundredths' | 'tenths';
 }
 
-/**
- * Formats ALGE units: "ss,hh" below one minute, else "m:ss,hh". Negative values keep a "-".
- * Undefined/NaN give "".
- */
+/** Formats ALGE units (truncated, never rounded up). Negative values keep a "-". Undefined/NaN give "". */
 export function formatDisplayTime(units: number | null | undefined, options: TimeFormatOptions = {}): string {
   if (units === null || units === undefined || isNaN(units)) return '';
   const decimal = options.decimal ?? ',';
+  const mode = options.mode ?? 'auto';
   const negative = units < 0;
   const abs = Math.abs(units);
 
   const hundredths = Math.floor(abs / 100) % 100;
+  const fraction = options.precision === 'tenths' ? `${Math.floor(hundredths / 10)}` : hundredths.toString().padStart(2, '0');
   const totalSeconds = Math.floor(abs / ALGE_UNITS_PER_SECOND);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  const pad = (n: number) => n.toString().padStart(2, '0');
 
-  const body = minutes > 0 ? `${minutes}:${pad(seconds)}${decimal}${pad(hundredths)}` : `${seconds}${decimal}${pad(hundredths)}`;
+  let body: string;
+  if (mode === 'seconds') body = `${totalSeconds}${decimal}${fraction}`;
+  else if (minutes > 0 || mode === 'minutes') body = `${minutes}:${seconds.toString().padStart(2, '0')}${decimal}${fraction}`;
+  else body = `${seconds}${decimal}${fraction}`;
+
   if (negative) return `-${body}`;
   return options.sign ? `+${body}` : body;
 }

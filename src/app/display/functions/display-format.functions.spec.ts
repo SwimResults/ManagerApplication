@@ -33,6 +33,9 @@ describe('display format functions', () => {
     expect(formatDisplayTime(12300, {sign: true})).toBe('+1,23');
     expect(formatDisplayTime(-12300, {sign: true})).toBe('-1,23');
     expect(formatDisplayTime(undefined)).toBe('');
+    expect(formatDisplayTime(283400, {mode: 'minutes'})).toBe('0:28,34');
+    expect(formatDisplayTime(883400, {mode: 'seconds'})).toBe('88,34');
+    expect(formatDisplayTime(623490, {precision: 'tenths'})).toBe('1:02,3');
   });
 
   it('computes differences only with both values', () => {

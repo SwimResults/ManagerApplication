@@ -581,6 +581,33 @@
         "EVENT": {
             "FINAL": "Finale",
             "PRELIM": "Vorlauf"
+        },
+        "EVENT_SHORT": "WK",
+        "HEAT": "Lauf",
+        "NO_NEXT_HEAT": "Kein nächster Lauf bekannt",
+        "CONTINUE_WITH": "Weiter mit",
+        "SCENE": {
+            "RESULTS": "Ergebnis",
+            "NEXT_HEAT": "Nächster Lauf",
+            "START_LIST": "Startliste",
+            "BREAK": "Pause"
+        },
+        "COLUMN": {
+            "lane": "Bahn",
+            "rank": "Platz",
+            "name": "Name",
+            "year": "Jg.",
+            "team": "Verein",
+            "registrationTime": "Meldezeit",
+            "meter": "Strecke",
+            "lap": "Runde",
+            "lastSplit": "Zwischenzeit",
+            "finalTime": "Endzeit",
+            "time": "Zeit",
+            "diffToRegistration": "Diff. Meldezeit",
+            "diffToLeader": "Rückstand",
+            "points": "Punkte",
+            "status": "Status"
         }
     }
 }

@@ -311,7 +311,8 @@ export class DisplayDataService implements OnDestroy {
       version: 0,
       timing: {heat, state: this.timingState.stateValue},
       meeting: toDisplayMeeting(this.meeting),
-      firstLane: this.meeting?.location?.first_lane,
+      // 0 means "not set" in the API (Go zero value), as on the manual timing page
+      firstLane: this.meeting?.location?.first_lane || undefined,
       laneCount: this.meeting?.location?.lanes,
       current: this.apiHeat(heat.event, heat.heat),
       finish: this.finish ? {...this.finish, api: this.apiHeat(this.finish.heat.event, this.finish.heat.heat)} : undefined,

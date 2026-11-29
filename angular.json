@@ -36,7 +36,8 @@
                         "styles": [
                             "src/styles.scss",
                             "src/colors.scss",
-                            "src/material.scss"
+                            "src/material.scss",
+                            "src/app/display/display.scss"
                         ],
                         "scripts": [],
                         "stylePreprocessorOptions": {
@@ -135,7 +136,8 @@
                         "styles": [
                             "src/styles.scss",
                             "src/colors.scss",
-                            "src/material.scss"
+                            "src/material.scss",
+                            "src/app/display/display.scss"
                         ],
                         "scripts": [],
                         "stylePreprocessorOptions": {

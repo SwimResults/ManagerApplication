@@ -66,7 +66,7 @@ export const DEFAULT_PROFILE: DisplayProfile = {
     ],
     emptyLanes: 'show',
     nameFormat: 'first last',
-    teamFormat: 'full',
+    teamFormat: 'short',
     showHeaderRow: false,
     splitDisplay: 'latest',
     finishFlash: true,

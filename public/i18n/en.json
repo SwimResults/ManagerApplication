@@ -577,6 +577,33 @@
         "EVENT": {
             "FINAL": "Final",
             "PRELIM": "Heats"
+        },
+        "EVENT_SHORT": "Ev.",
+        "HEAT": "Heat",
+        "NO_NEXT_HEAT": "No next heat known",
+        "CONTINUE_WITH": "Next",
+        "SCENE": {
+            "RESULTS": "Results",
+            "NEXT_HEAT": "Next heat",
+            "START_LIST": "Start list",
+            "BREAK": "Break"
+        },
+        "COLUMN": {
+            "lane": "Lane",
+            "rank": "Rank",
+            "name": "Name",
+            "year": "YoB",
+            "team": "Club",
+            "registrationTime": "Entry time",
+            "meter": "Distance",
+            "lap": "Lap",
+            "lastSplit": "Split",
+            "finalTime": "Final time",
+            "time": "Time",
+            "diffToRegistration": "Diff. entry",
+            "diffToLeader": "Behind",
+            "points": "Points",
+            "status": "Status"
         }
     }
 }

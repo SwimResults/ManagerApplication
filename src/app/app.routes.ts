@@ -6,7 +6,7 @@ import {EventListViewComponent} from './content/event/event-list-view/event-list
 import {AuthComponent} from './content/auth/auth.component';
 import {LogoutComponent} from './content/auth/logout/logout.component';
 import {EventViewComponent} from './content/event/event-view/event-view.component';
-import {WindowLiveTimingDisplayComponent} from './layout/window/window-live-timing-display/window-live-timing-display.component';
+import {DisplayWindowComponent} from './display/window/display-window.component';
 import {LiveTimingComTestComponent} from './content/live-timing/live-timing-com-test/live-timing-com-test.component';
 import {LiveTimingOmegaComponent} from './content/live-timing/live-timing-omega/live-timing-omega.component';
 import {AutoImportViewComponent} from './content/import/auto-import-view/auto-import-view.component';
@@ -19,10 +19,8 @@ routes = [
         path: "com-test",
         component: LiveTimingComTestComponent
     },
-    {
-        path: "display",
-        component: WindowLiveTimingDisplayComponent
-    },
+    {path: "display", component: DisplayWindowComponent},
+    {path: "display/:profileId", component: DisplayWindowComponent},
     {
         path: "old",
         component: LiveTimingOldViewComponent

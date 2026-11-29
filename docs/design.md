@@ -15,13 +15,14 @@ no decorative colour. Colour is for state (running, error, selected) and the one
 | [`src/styles/_page.scss`](../src/styles/_page.scss) | page layout: `.page`, `.page-header`/`.page-actions`, `.page-grid`/`.span-2`, `.form-grid`, `.button-row`, `.section-title`, `.service-list`/`.service-row`, `.kv`, `.log-box`, `.empty-state`, `.pane-header`, `table.data` |
 | [`src/styles.scss`](../src/styles.scss) | entry point; Angular Material theme (azure, system font, density) and token overrides, angular-split gutters |
 | [`src/material.scss`](../src/material.scss) | Material component tweaks (dialogs, menus, snackbar, progress bar) |
-| `src/colors.scss` | old SCSS colour variables; only the beamer display and unused WebApplication copies still use them |
+| `src/colors.scss` | old SCSS colour variables; only unused WebApplication copies still use them |
+| [`src/app/display/display.scss`](../src/app/display/display.scss) | live display styles (`srd-` classes, colours from the profile) and the bundled display fonts |
 
 ## Rules
 
 - **Colours, sizes and fonts come from tokens** (`var(--text-muted)`, `var(--border)`, `var(--space-3)`, …).
-  No hex values in component styles: they break dark mode. The only exception is the beamer display
-  (`live-timing-display`), which is always dark on purpose.
+  No hex values in component styles: they break dark mode. The only exception is the live display
+  (`src/app/display/`), which takes all colours from its display profile instead.
 - **Base font is the system UI font at 13px**; numbers use `font-variant-numeric: tabular-nums`, times use
   `var(--font-mono)`. Page titles are 15px/600, panel titles 12px/600, section titles 11px uppercase.
 - **Use plain HTML controls** (`<button>`, `<input>`, `<select>`): they are styled globally. Add a class only for a

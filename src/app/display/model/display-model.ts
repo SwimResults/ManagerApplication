@@ -79,6 +79,9 @@ export interface DisplayLane {
 export interface DisplayResult {
   event: number;
   heat: number;
+  /** Event of the finished heat (the live event may already be the next one). */
+  eventInfo?: DisplayEvent;
+  heatCount?: number;
   /** ISO timestamp of the finish signal. */
   finishedAt: string;
   sortKey: SortKey;

@@ -165,6 +165,14 @@ describe('display model functions', () => {
       expect(lanes[1]).toEqual(jasmine.objectContaining({finished: true, finalTime: 610000, diffToLeader: 0}));
       expect(lanes[1].diffToRegistration).toBeUndefined();
       expect(lanes[2]).toEqual(jasmine.objectContaining({finished: false, lastSplit: 310000, currentMeter: 50}));
+
+      const dq = buildDisplayLanes(heat(h => {
+        competitor(h, 1, '', '', [[100, 600000]]);
+        competitor(h, 2, '', '', [[100, 610000]]);
+      }), [{...START_1, status: 'dq'}, START_2], LANES);
+      expect(dq[0].diffToLeader).toBeUndefined();
+      expect(dq[0].diffToRegistration).toBeUndefined();
+      expect(dq[1].diffToLeader).toBe(0);
       expect(lanes[2].finalTime).toBeUndefined();
     });
   });
@@ -196,7 +204,7 @@ describe('display model functions', () => {
       const model = buildDisplayModel({
         version: 2,
         timing: {heat: heat(), state: State.RUNNING},
-        firstLane: 0, laneCount: 6,
+        firstLane: undefined, laneCount: 6,
         current: {event: API_EVENT, heatCount: 4, plannedStart: '2026-11-29T10:00:00Z', starts: [START_1]},
       });
       expect(model.event).toBe(API_EVENT);
@@ -204,6 +212,12 @@ describe('display model functions', () => {
       expect(model.phase).toBe('running');
       expect(model.firstLane).toBe(1);
       expect(model.lanes.map(l => l.lane)).toEqual([1, 2, 3, 4, 5, 6]);
+    });
+
+    it('supports pools whose lanes start at 0', () => {
+      const model = buildDisplayModel({version: 1, timing: {heat: heat(), state: State.READY}, firstLane: 0, laneCount: 10});
+      expect(model.firstLane).toBe(0);
+      expect(model.lanes.map(l => l.lane)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     });
 
     it('builds the sorted result from the finish snapshot and marks the heat finished', () => {
@@ -222,6 +236,7 @@ describe('display model functions', () => {
       expect(model.phase).toBe('finished');
       expect(model.lanes[0].name).toBe('Anna Müller');
       expect(model.result!.event).toBe(3);
+      expect(model.result!.eventInfo).toBe(API_EVENT);
       expect(model.result!.sortKey).toBe('finalTime');
       expect(model.result!.lanes.slice(0, 2).map(l => [l.lane, l.rank, l.name])).toEqual([[2, 1, 'Ben Schmidt'], [1, 2, 'Anna Müller']]);
       expect(model.result!.lanes.slice(2).every(l => l.empty)).toBeTrue();
