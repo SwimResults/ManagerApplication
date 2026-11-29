@@ -30,6 +30,8 @@ services and components are thin.
 | `model/display-presets.ts` | `DEFAULT_PROFILE` ("Klassisch dunkel"), `STANDARD_SCENES`, `PRESETS` |
 | `functions/display-model.functions.ts` | `buildDisplayModel`, `buildDisplayLanes` (merge API + timing), API conversion, next-heat helpers |
 | `functions/display-sort.functions.ts` | `sortAndRank` |
+| `functions/display-points.functions.ts` | World Aquatics points: table lookup (`baseTimeTableFor`, `baseTimeOf`), `worldAquaticsPoints` |
+| `model/points-base-times.ts` | World Aquatics base times per course, season and gender |
 | `functions/display-format.functions.ts` | names (`formatDisplayName`), times (`formatDisplayTime`), `nanosecondsToAlge` |
 | `functions/display-config.functions.ts` | `resolveProfile`, `applyFinalOverrides`, `diffProfile`, `setIn`, schema validation, `migrateDisplayConfig`, export/import |
 | `functions/display-scene.functions.ts` | `autoScene`, `currentScene`, shortcut keys |
@@ -86,6 +88,12 @@ DisplayConfigService ─────────── display:set-config ─►
   `liveDiffToRegistration = model.runningTime − registrationTime` for the live scene while `phase` is `running`
   (`table.liveDiff`), for lanes that are not finished and have a registration time. It updates with the running time
   (every 200 ms from OMEGA/manual).
+- **Points** (World Aquatics, formerly FINA): `buildDisplayLanes` sets `points` for finished lanes without a status:
+  `P = 1000 · (B / T)³`, truncated, with T the final time in hundredths and B the base time for course
+  (the meeting's `course`, LCM/SCM; no course → no points), gender, distance and style (relays: `relay_distance` "4x50" + style, mixed gender only for
+  relays). The table is the one valid on the meeting's start date (else the newest before it, else the oldest). Only
+  events from the API have points: the timing system sends no style/gender keys. Events without a base time (25 m,
+  100 IM on long course, other strokes) get none; the column collapses. Points from the API (`start.points`) win.
 - **Next heat:** same event `heat + 1` while heats are left, else heat 1 of the next event (by number) that has heats.
   Its start list is loaded as soon as the current heat is known.
 - **Times** are ALGE units (1/10000 s) everywhere; API result times are nanoseconds (`nanosecondsToAlge`).
@@ -181,7 +189,7 @@ A stored profile has `id`, `name`, optional `basedOn` (preset id) and only the f
 | `header.customText`, `header.finalBadgeText` | text | –, `FINALE` |
 | `footer.visible`, `footer.height`, `footer.items` | items: `nextHeat` `ticker` `sponsors` `liveUrl` `qrCode` (shows the URL as text) `clock`; drawn only if an item has content | false, 6, `nextHeat` |
 | `footer.tickerText`, `footer.sponsors` | text, image paths/URLs (rotate every 8 s) | – |
-| `table.columns[]` | `{id, width (fr), align, visible, label?, showIn?: scene ids}`; ids: `lane` `rank` `name` `year` `team` `registrationTime` `meter` `lap` `lastSplit` `finalTime` `time` `diffToRegistration` `diffToLeader` `points` `status` | lane, rank (results), name, team, meter (live), registration time (next heat/start list), time (live/results) |
+| `table.columns[]` | `{id, width (fr), align, visible, label?, showIn?: scene ids}`; ids: `lane` `rank` `name` `year` `team` `registrationTime` `meter` `lap` `lastSplit` `finalTime` `time` `diffToRegistration` `diffToLeader` `points` `status` | lane, rank (results), name, team, meter (live), registration time (next heat/start list), time (live/results), points (results) |
 | `table.nameFormat` | `first last` `last, first` `LAST first` `f. last` `last` `first` | `first last` |
 | `table.teamFormat` | `full` `short` (SV/SC/SSV/SG, no "e.V.") `hidden` | `short` |
 | `table.emptyLanes` | `show` `dim` `hide` | `show` |
@@ -217,10 +225,10 @@ presets are dropped with a warning.
 
 | Id | Name | For |
 | --- | --- | --- |
-| `preset-classic-dark` | Klassisch dunkel | the default: dark, cyan accent, lane, name, team, time |
+| `preset-classic-dark` | Klassisch dunkel | the default: dark, cyan accent, lane, name, team, time; points in the results |
 | `preset-projector-light` | Projektor hell | daylight halls, weak projectors: light background, strong colours |
 | `preset-led-compact` | LED-Wand kompakt | LED walls: black, condensed bold font, lane + last name + time, 3 % safe area, no animations |
-| `preset-broadcast` | Broadcast | blue panels, logo, clock, rank and gap to the leader, ticker footer, live ranking |
+| `preset-broadcast` | Broadcast | blue panels, logo, clock, rank, gap to the leader and points, ticker footer, live ranking |
 | `preset-final` | Finale | gold accent, FINALE badge, podium; also a template for final overrides |
 | `preset-kids` | Kinderschwimmen | lane colours, first names, final times only, friendly break screen |
 | `preset-target-time` | Meldezeit-Wettbewerb | target-time races: registration time, time and live difference; ranked by closeness to the registration time (`closestToRegistration`, live ranking) |
@@ -264,6 +272,11 @@ Display channels in `main.js` (all channels: [architecture.md](architecture.md#i
 4. Label `DISPLAY.COLUMN.<id>` in `public/i18n/de.json` and `en.json`; a style for `.srd-col-<id>` in `display.scss` if
    needed. Tests in `display-render.functions.spec.ts`.
 
+**Add a points base time table** (World Aquatics publishes new ones each year: LCM valid 1 Jan–31 Dec, SCM
+1 Sep–31 Aug, at worldaquatics.com/swimming/points): add an entry to `BASE_TIME_TABLES` in
+`model/points-base-times.ts` with `course`, `validFrom`/`validTo` and the seconds column of the PDF. Keep the old
+tables, so meetings of past seasons keep their points.
+
 **Add a header or footer item:** add it to `HEADER_ITEMS` / `FOOTER_ITEMS`, render it in the `@switch` of
 `display-renderer.component.html`, add its length to `HEADER_ITEM_CHARS` (header) or a case in `footerHasContent()`
 (footer), and the label `DISPLAY.SETTINGS.HEADER_ITEM.<id>` / `FOOTER_ITEM.<id>`.
@@ -304,5 +317,6 @@ that every preset resolves to a valid, complete profile with the standard scenes
   model itself supports lane 0).
 - The `qrCode` footer item shows the live URL as text (no QR library).
 - The settings preview zooms pixel profiles with a CSS transform (smooth, not blocky); the real window is 1:1.
-- Points: the column and sort key exist, but the API has no points yet.
+- Points: only the 2026 base times (SCM 2026/27, LCM 2026) are built in; other seasons use the nearest table.
+  Meetings need `course` (meeting-service); no app edits meetings yet, so set it via `PUT /meeting/v1/meeting`.
 - Pins and the editor's undo history are not persisted.
