@@ -865,12 +865,6 @@
                 "timingOnly": "nur Zeitmessung"
             },
             "NAME_SOURCE_HINT": "Woher Namen, Vereine und Jahrgänge kommen, wenn beide Quellen Daten haben. Gilt für alle Profile.",
-            "POINTS_COURSE": "Bahnlänge (Punkte)",
-            "POINTS_COURSE_HINT": "World-Aquatics-Punkte (P = 1000 · (Basiszeit / Zeit)³) werden aus den Basiszeiten der Bahnlänge berechnet, für Veranstaltungen aus der API. Gilt für alle Profile.",
-            "COURSE": {
-                "LCM": "Langbahn (50 m)",
-                "SCM": "Kurzbahn (25 m)"
-            },
             "ENABLED": "Aktiv",
             "SCENE_TYPE": {
                 "live": "Live",

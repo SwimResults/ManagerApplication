@@ -9,7 +9,6 @@ import {
 import {nanosecondsToAlge, splitFullName, timeDiff} from './display-format.functions';
 import {sortAndRank} from './display-sort.functions';
 import {baseTimeTableFor, PointsContext, pointsFor} from './display-points.functions';
-import {PointsCourse} from '../model/points-base-times';
 
 export const DEFAULT_FIRST_LANE = 1;
 export const DEFAULT_LANE_COUNT = 8;
@@ -42,13 +41,9 @@ export interface DisplayBuildOptions {
   sortKey: SortKey;
   /** 'live' also ranks lanes that finished while the heat is running. */
   ranking: 'onFinish' | 'live';
-  /** Pool length for World Aquatics points; the API doesn't know it. */
-  course: PointsCourse;
 }
 
-export const DEFAULT_BUILD_OPTIONS: DisplayBuildOptions = {
-  nameSource: 'timingFirst', sortKey: 'finalTime', ranking: 'onFinish', course: 'LCM',
-};
+export const DEFAULT_BUILD_OPTIONS: DisplayBuildOptions = {nameSource: 'timingFirst', sortKey: 'finalTime', ranking: 'onFinish'};
 
 export interface DisplayModelInput {
   version: number;
@@ -83,6 +78,7 @@ export function toDisplayMeeting(meeting: MeetingImpl | undefined): DisplayMeeti
     colors: colors?.primary || colors?.secondary ? {primary: colors.primary, secondary: colors.secondary} : undefined,
     liveUrl: meeting.data?.livetiming_url || undefined,
     date: meeting.date_start || undefined,
+    course: meeting.course || undefined,
   };
 }
 
@@ -204,10 +200,13 @@ export interface LaneBuildOptions {
   points?: PointsContext;
 }
 
-/** Points context of an event (API events only: timing events have no style/gender key). */
-export function pointsContextOf(event: DisplayEvent | undefined, course: PointsCourse, date?: string): PointsContext | undefined {
-  if (!event?.styleKey || !event.genderKey) return undefined;
-  return {event, table: baseTimeTableFor(course, date)};
+/**
+ * Points context of an event in a meeting: needs the meeting's course and an API event (timing events have no
+ * style/gender key).
+ */
+export function pointsContextOf(event: DisplayEvent | undefined, meeting: DisplayMeeting | undefined): PointsContext | undefined {
+  if (!event?.styleKey || !event.genderKey || !meeting?.course) return undefined;
+  return {event, table: baseTimeTableFor(meeting.course, meeting.date)};
 }
 
 /** Pool lanes merged from timing (wins by default) and API data, in lane order. */
@@ -301,7 +300,7 @@ export function buildDisplayModel(input: DisplayModelInput): DisplayModel {
     firstLane, laneCount, nameSource: options.nameSource,
     raceDistance: raceDistanceOf(heat, event, false),
     staleTimingNames: input.staleTimingNames,
-    points: pointsContextOf(event, options.course, input.meeting?.date),
+    points: pointsContextOf(event, input.meeting),
   });
   if (options.ranking === 'live') {
     const ranks = new Map(sortAndRank(lanes, 'finalTime').map(l => [l.lane, l.rank]));
@@ -315,7 +314,7 @@ export function buildDisplayModel(input: DisplayModelInput): DisplayModel {
     const resultLanes = buildDisplayLanes(snapshot, input.finish.api?.starts ?? [], {
       firstLane, laneCount, nameSource: options.nameSource,
       raceDistance: raceDistanceOf(snapshot, snapshotEvent, true),
-      points: pointsContextOf(snapshotEvent, options.course, input.meeting?.date),
+      points: pointsContextOf(snapshotEvent, input.meeting),
     });
     result = {
       event: snapshot.event,

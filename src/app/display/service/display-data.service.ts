@@ -79,7 +79,7 @@ export class DisplayDataService implements OnDestroy {
   private displayModel = inject(DisplayModelService);
   private displayConfig = inject(DisplayConfigService);
 
-  /** Build options. `nameSource` and `course` follow the display config; sort key/ranking are re-applied per profile by the renderer. */
+  /** Build options. `nameSource` follows the display config; sort key/ranking are re-applied per profile by the renderer. */
   options: DisplayBuildOptions = {...DEFAULT_BUILD_OPTIONS};
 
   private subscriptions = new Subscription();
@@ -130,7 +130,7 @@ export class DisplayDataService implements OnDestroy {
     }));
     this.subscriptions.add(this.translate.onLangChange.subscribe(() => this.rebuild()));
     this.subscriptions.add(this.displayConfig.config.subscribe(config => {
-      this.options = {...this.options, nameSource: config.nameSource, course: config.pointsCourse};
+      this.options = {...this.options, nameSource: config.nameSource};
       this.rebuild();
     }));
   }

@@ -1,3 +1,5 @@
+import {PointsCourse} from './points-base-times';
+
 // Display-ready data, built in the main window (DisplayDataService) and shared with all display windows.
 // Plain JSON (no Maps, no class instances) so it can travel over IPC unchanged.
 // All times are ALGE units (1/10000 s); conversion to text happens only in formatting helpers.
@@ -23,6 +25,8 @@ export interface DisplayMeeting {
   liveUrl?: string;
   /** ISO start date; picks the points base time table. */
   date?: string;
+  /** Pool length; no points without it. */
+  course?: PointsCourse;
 }
 
 export interface DisplayEvent {

@@ -100,7 +100,7 @@ function buildDemo(o: DemoBuild): DisplayModel {
   return buildDisplayModel({
     version: 1,
     timing: {heat, state: o.raceTime !== null && !o.finished ? State.RUNNING : State.READY},
-    meeting: {id: 'DEMO', name: 'Demo-Schwimmfest 2026'},
+    meeting: {id: 'DEMO', name: 'Demo-Schwimmfest 2026', course: 'LCM'},
     firstLane: o.firstLane, laneCount: o.lanes,
     current: {event, heatCount: 4, starts},
     finish: o.finished ? {heat, at: finishedAt, api: {event, heatCount: 4, starts}} : undefined,

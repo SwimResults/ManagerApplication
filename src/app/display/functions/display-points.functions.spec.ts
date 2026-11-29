@@ -4,6 +4,7 @@ import {buildDisplayLanes, pointsContextOf} from './display-model.functions';
 import {CurrentHeatModel} from '../../core/model/current-heat.model';
 
 const ALGE = (seconds: number) => Math.round(seconds * 10000);
+const LCM_MEETING = {id: 'M', name: 'M', course: 'LCM' as const, date: '2026-06-01T08:00:00Z'};
 const FREE_100_W = {distance: 100, styleKey: 'FREESTYLE', genderKey: 'FEMALE'};
 
 describe('display-points', () => {
@@ -59,7 +60,7 @@ describe('display-points', () => {
   });
 
   it('gives points only for finished lanes without a status', () => {
-    expect(pointsFor(undefined, pointsContextOf({...FREE_100_W, number: 1, style: '', isFinal: false, isPrelim: false, fullName: '', source: 'api'}, 'LCM'))).toBeUndefined();
+    expect(pointsFor(undefined, pointsContextOf({...FREE_100_W, number: 1, style: '', isFinal: false, isPrelim: false, fullName: '', source: 'api'}, LCM_MEETING))).toBeUndefined();
 
     const heat: CurrentHeatModel = {event: 1, heat: 1, distance: 100, laps: 2, style: '', runningTime: -1, competitors: new Map()};
     const competitor = (lane: number, time: number) => {
@@ -71,10 +72,13 @@ describe('display-points', () => {
     const event = {...FREE_100_W, number: 1, style: 'Freistil', isFinal: false, isPrelim: false, fullName: '', source: 'api' as const};
     const lanes = buildDisplayLanes(heat, [
       {lane: 1, name: 'A'}, {lane: 2, name: 'B'}, {lane: 3, name: 'C', status: 'dq'}, {lane: 4, name: 'D'},
-    ], {firstLane: 1, laneCount: 4, nameSource: 'apiOnly', raceDistance: 100, points: pointsContextOf(event, 'LCM', '2026-06-01')});
+    ], {firstLane: 1, laneCount: 4, nameSource: 'apiOnly', raceDistance: 100, points: pointsContextOf(event, LCM_MEETING)});
     expect(lanes.map(l => l.points)).toEqual([640, 1000, undefined, undefined]);
 
-    // timing events have no style/gender key → no points
-    expect(pointsContextOf({...event, styleKey: undefined}, 'LCM')).toBeUndefined();
+    // timing events have no style/gender key, meetings without a course get no points
+    expect(pointsContextOf({...event, styleKey: undefined}, LCM_MEETING)).toBeUndefined();
+    expect(pointsContextOf(event, {...LCM_MEETING, course: undefined})).toBeUndefined();
+    expect(pointsContextOf(event, undefined)).toBeUndefined();
+    expect(pointsContextOf(event, {...LCM_MEETING, course: 'SCM'})?.table?.name).toBe('SCM 2026');
   });
 });

@@ -499,13 +499,8 @@
                     <select id="d_ns" [ngModel]="config().nameSource" (ngModelChange)="setNameSource($event)">
                         @for (s of nameSources; track s) { <option [ngValue]="s">{{ 'DISPLAY.SETTINGS.SOURCE.' + s | translate }}</option> }
                     </select>
-                    <label for="d_pc">{{ 'DISPLAY.SETTINGS.POINTS_COURSE' | translate }}</label>
-                    <select id="d_pc" [ngModel]="config().pointsCourse" (ngModelChange)="setPointsCourse($event)">
-                        @for (c of pointsCourses; track c) { <option [ngValue]="c">{{ 'DISPLAY.SETTINGS.COURSE.' + c | translate }}</option> }
-                    </select>
                 </div>
                 <p class="hint small muted">{{ 'DISPLAY.SETTINGS.NAME_SOURCE_HINT' | translate }}</p>
-                <p class="hint small muted">{{ 'DISPLAY.SETTINGS.POINTS_COURSE_HINT' | translate }}</p>
             }
         </sr-group-box>
 

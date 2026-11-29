@@ -59,7 +59,7 @@ Main window                                                main.js              
 TimingStateService (heat, state, heatStarted/Finished) ─┐                         (#/display/<profile>)
 CurrentMeetingService ──────────────────────────────────┤
 API: events, starts per heat, heat counts, live status ─┼─► DisplayDataService
-DisplayConfigService (nameSource, pointsCourse) ────────┘    buildDisplayModel()
+DisplayConfigService (nameSource) ──────────────────────┘    buildDisplayModel()
                                                               │ display:update-model
                                                               ▼
                                                        sharedState.displayModel ─► display:model-changed
@@ -90,7 +90,7 @@ DisplayConfigService ─────────── display:set-config ─►
   (every 200 ms from OMEGA/manual).
 - **Points** (World Aquatics, formerly FINA): `buildDisplayLanes` sets `points` for finished lanes without a status:
   `P = 1000 · (B / T)³`, truncated, with T the final time in hundredths and B the base time for course
-  (`config.pointsCourse`), gender, distance and style (relays: `relay_distance` "4x50" + style, mixed gender only for
+  (the meeting's `course`, LCM/SCM; no course → no points), gender, distance and style (relays: `relay_distance` "4x50" + style, mixed gender only for
   relays). The table is the one valid on the meeting's start date (else the newest before it, else the oldest). Only
   events from the API have points: the timing system sends no style/gender keys. Events without a base time (25 m,
   100 IM on long course, other strokes) get none; the column collapses. Points from the API (`start.points`) win.
@@ -159,7 +159,6 @@ Stored by `main.js` in `display-config.json` in `app.getPath('userData')` (brows
   "profiles": [ /* StoredProfile[]: user profiles only, presets are built in */ ],
   "defaultProfileId": "preset-classic-dark",   // a user profile or a preset
   "nameSource": "timingFirst",                  // timingFirst | apiFirst | apiOnly | timingOnly (all displays)
-  "pointsCourse": "LCM",                        // LCM | SCM: base times for points (all displays; the API has no pool length)
   "windows": [ {"screenId": 2779098405, "profileId": "p-…", "fullscreen": true} ]  // last profile per screen
 }
 ```
@@ -318,6 +317,6 @@ that every preset resolves to a valid, complete profile with the standard scenes
   model itself supports lane 0).
 - The `qrCode` footer item shows the live URL as text (no QR library).
 - The settings preview zooms pixel profiles with a CSS transform (smooth, not blocky); the real window is 1:1.
-- Points: only the 2026 base times (SCM 2026/27, LCM 2026) are built in; other seasons use the nearest table. The
-  course is a setting, because the API has no pool length.
+- Points: only the 2026 base times (SCM 2026/27, LCM 2026) are built in; other seasons use the nearest table.
+  Meetings need `course` (meeting-service); no app edits meetings yet, so set it via `PUT /meeting/v1/meeting`.
 - Pins and the editor's undo history are not persisted.
