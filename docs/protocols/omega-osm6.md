@@ -102,3 +102,26 @@ The `[LF]` marker from the spec does **not** always appear in real data. The par
 - Finish frames are sent to SwimResults as `finished: "yes"`.
 - When the next heat becomes ready, the previous heat is finished automatically.
 - Per-lane time storage is reset on each heat start frame.
+- OSM6 has no running-time frame, so the running time (`runningTime`, shown by the live display) is counted locally from the receipt of the start frame, updated every 200 ms. It freezes on the finish (Official end or Ready) and is cleared when a Ready for a different heat arrives. It lags the real start by the transmission delay (well under a second). In UNT4 mode the rolling frames set it instead.
+
+## 6. Sending OSM6 (OMEGA output)
+
+The manual timing page can also **send** OSM6, so one computer (manual input) can feed another computer's OMEGA page over a null-modem cable (RS-232 crossed, or two USB-RS-485 adapters A↔A, B↔B).
+
+- Encoder: [`osm6-encoder.functions.ts`](../../src/app/core/function/osm6-encoder.functions.ts) (pure, tested against the sample capture). Sending: [`omega-output.service.ts`](../../src/app/core/service/omega-output.service.ts), called by `ManualTimingService`. Main writes the bytes on its own output port (`serial-out:*`), so input and output can run on the same machine on different ports.
+- Serial settings are saved separately (`omegaOutputSettings` in `settings.json`) and must match the receiver.
+
+| Manual page | Sent frames |
+| --- | --- |
+| port opened | Ready for the selected heat (if none is running), then a heartbeat every second |
+| heat selected / changed | `0` Ready header + blank Part 2 |
+| Start | `2S` header + Part 2 with the time of day |
+| lane time | `2I` (split) or `2A` (finish checkbox) header with the arrival rank per lap + Part 2 `lane, lap, time` |
+| Finish heat | `1` Official end header + blank Part 2 |
+| Reset (false start) | nothing; the next Start resets the receiver's splits |
+
+- The lap number is `metres ÷ pool length`. Set the receiver's lap interval to the sender's pool length. Times that aren't on a full lap (e.g. 25 m in a 50 m pool) are not sent and show as failed in the log.
+- Limits of the format: lanes 0–9 (one character), events 1–999, heats 1–99, laps up to 99, times truncated to hundredths.
+- `[LF]` after `[HOME]` is left out, as in the real capture. The used-lanes mask puts lane 1 in bit 4 (lanes 1–4 → `>`), which matches the capture; the spec doesn't spell out the bit order.
+- A receiving SwimResults Manager sends STOP for the very first Ready it gets after startup, because its state isn't `READY` yet (same as with real hardware).
+

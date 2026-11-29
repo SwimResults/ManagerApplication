@@ -40,7 +40,8 @@ const sharedState = {
         parity: 'none',
         lapIntervalMeters: 100,
         parserMode: 'OSM6'
-    }
+    },
+    omegaOutputSettings: null // set by loadPersistedOmegaOutputSettings, see the serial output section
 };
 
 const SETTINGS_FILE_NAME = 'settings.json';
@@ -665,6 +666,175 @@ async function startSerialListener(config) {
     })
 }
 
+// === SERIAL OUTPUT (OMEGA OSM6 sender) ===
+// A second, write-only port, independent of the input port above, so one machine can send
+// OSM6 to another (null-modem cable). The renderer encodes the frames (osm6-encoder.functions.ts);
+// this only writes bytes. Anything received on this port is ignored.
+
+const serialOutputState = {
+    port: null,
+    status: {
+        isOpen: false,
+        portPath: null,
+        error: null
+    }
+};
+
+const DEFAULT_OMEGA_OUTPUT_SETTINGS = {
+    portPath: '',
+    baudRate: 9600,
+    dataBits: 8,
+    stopBits: 1,
+    parity: 'none'
+};
+
+function normalizeOmegaOutputSettings(settings) {
+    const normalized = {...DEFAULT_OMEGA_OUTPUT_SETTINGS};
+    if (!settings || typeof settings !== 'object') {
+        return normalized;
+    }
+    if (typeof settings.portPath === 'string') {
+        normalized.portPath = settings.portPath;
+    }
+    const baudRate = Number(settings.baudRate);
+    if (Number.isFinite(baudRate) && baudRate > 0) {
+        normalized.baudRate = Math.floor(baudRate);
+    }
+    if ([5, 6, 7, 8].includes(Number(settings.dataBits))) {
+        normalized.dataBits = Number(settings.dataBits);
+    }
+    if ([1, 2].includes(Number(settings.stopBits))) {
+        normalized.stopBits = Number(settings.stopBits);
+    }
+    if (['none', 'even', 'odd', 'mark', 'space'].includes(settings.parity)) {
+        normalized.parity = settings.parity;
+    }
+    return normalized;
+}
+
+function loadPersistedOmegaOutputSettings() {
+    try {
+        sharedState.omegaOutputSettings = normalizeOmegaOutputSettings(readSettingsFile()?.omegaOutputSettings);
+    } catch (error) {
+        console.warn('[MainProcess] Failed to load persisted omega output settings:', error);
+    }
+}
+
+function setOmegaOutputSettings(settings) {
+    const normalized = normalizeOmegaOutputSettings({...sharedState.omegaOutputSettings, ...settings});
+    if (JSON.stringify(sharedState.omegaOutputSettings) === JSON.stringify(normalized)) {
+        return;
+    }
+    sharedState.omegaOutputSettings = normalized;
+    try {
+        writeSettingsFile(current => ({...current, omegaOutputSettings: normalized}));
+    } catch (error) {
+        console.warn('[MainProcess] Failed to persist omega output settings:', error);
+    }
+    broadcastToAll('omega-output:settings-changed', normalized);
+}
+
+function updateSerialOutputStatus(partialStatus) {
+    serialOutputState.status = {...serialOutputState.status, ...partialStatus};
+    broadcastToAll('serial-out:status', serialOutputState.status);
+}
+
+function closeSerialOutput() {
+    return new Promise(resolve => {
+        const port = serialOutputState.port;
+        serialOutputState.port = null;
+        if (!port || !port.isOpen) {
+            updateSerialOutputStatus({isOpen: false, portPath: null, error: null});
+            resolve({success: true});
+            return;
+        }
+        port.close(error => {
+            const message = error ? (error.message || 'Failed to close serial port.') : null;
+            updateSerialOutputStatus({isOpen: false, portPath: null, error: message});
+            resolve(message ? {success: false, error: message} : {success: true});
+        });
+    });
+}
+
+async function openSerialOutput(config) {
+    if (!SerialPort) {
+        return {success: false, error: 'serialport package is not available.'};
+    }
+
+    let normalizedConfig;
+    try {
+        normalizedConfig = normalizeSerialConfig(config);
+    } catch (error) {
+        const message = error.message || 'Invalid serial configuration.';
+        updateSerialOutputStatus({error: message});
+        return {success: false, error: message};
+    }
+
+    if (serialOutputState.port) {
+        const closeResult = await closeSerialOutput();
+        if (!closeResult.success) {
+            return closeResult;
+        }
+    }
+
+    return new Promise(resolve => {
+        try {
+            const port = new SerialPort({...normalizedConfig, autoOpen: false});
+            serialOutputState.port = port;
+
+            port.on('error', error => {
+                updateSerialOutputStatus({error: error.message || 'Serial port error.'});
+            });
+            port.on('close', () => {
+                if (serialOutputState.port === port) {
+                    serialOutputState.port = null;
+                    updateSerialOutputStatus({isOpen: false, portPath: null});
+                }
+            });
+
+            port.open(error => {
+                if (error) {
+                    const message = error.message || 'Failed to open serial port.';
+                    serialOutputState.port = null;
+                    updateSerialOutputStatus({isOpen: false, portPath: null, error: message});
+                    resolve({success: false, error: message});
+                    return;
+                }
+                updateSerialOutputStatus({isOpen: true, portPath: normalizedConfig.path, error: null});
+                resolve({success: true});
+            });
+        } catch (error) {
+            const message = error.message || 'Failed to open serial port.';
+            serialOutputState.port = null;
+            updateSerialOutputStatus({isOpen: false, portPath: null, error: message});
+            resolve({success: false, error: message});
+        }
+    });
+}
+
+function writeSerialOutput(bytes) {
+    return new Promise(resolve => {
+        const port = serialOutputState.port;
+        if (!port || !port.isOpen) {
+            resolve({success: false, error: 'Output port is not open.'});
+            return;
+        }
+        if (!Array.isArray(bytes) || bytes.length === 0 || !bytes.every(b => Number.isInteger(b) && b >= 0 && b <= 255)) {
+            resolve({success: false, error: 'Invalid byte payload.'});
+            return;
+        }
+        port.write(Buffer.from(bytes), error => {
+            if (error) {
+                const message = error.message || 'Failed to write to serial port.';
+                updateSerialOutputStatus({error: message});
+                resolve({success: false, error: message});
+                return;
+            }
+            resolve({success: true});
+        });
+    });
+}
+
 // Notify all windows that state changed
 function broadcastStateChange(changeType, data) {
   console.log(`[MainProcess] State changed: ${changeType}`, data);
@@ -1017,6 +1187,21 @@ ipcMain.handle('serial:stop-listening', async () => {
     return await closeSerialPort()
 })
 
+ipcMain.handle('omega-output:get-settings', async () => sharedState.omegaOutputSettings)
+
+ipcMain.handle('omega-output:set-settings', async (event, settings) => {
+    setOmegaOutputSettings(settings);
+    return sharedState.omegaOutputSettings;
+})
+
+ipcMain.handle('serial-out:get-status', async () => serialOutputState.status)
+
+ipcMain.handle('serial-out:open', async (event, config) => openSerialOutput(config))
+
+ipcMain.handle('serial-out:close', async () => closeSerialOutput())
+
+ipcMain.handle('serial-out:write', async (event, bytes) => writeSerialOutput(bytes))
+
 // === MAIN PROCESS UPDATES STATE ===
 // These are called by the main window when UDP data arrives
 // Only broadcast if the value actually changed
@@ -1094,8 +1279,8 @@ function listDisplayWindows() {
     }));
 }
 
-function broadcastToAll(channel) {
-    BrowserWindow.getAllWindows().forEach(window => window.webContents.send(channel));
+function broadcastToAll(channel, ...args) {
+    BrowserWindow.getAllWindows().forEach(window => window.webContents.send(channel, ...args));
 }
 
 function displayUrl(profileId, pixel) {
@@ -1267,6 +1452,7 @@ app.whenReady().then(() => {
     loadPersistedViewMode();
     loadPersistedTheme();
     loadPersistedOmegaSettings();
+    loadPersistedOmegaOutputSettings();
 
     // theme switched in the menu, or the OS changed while on "System"
     nativeTheme.on('updated', () => {
@@ -1298,6 +1484,7 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {
         closeSerialPort()
+        closeSerialOutput()
         app.quit()
     }
 })

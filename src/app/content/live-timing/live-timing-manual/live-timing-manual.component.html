@@ -109,6 +109,64 @@
             </div>
         </sr-group-box>
 
+        @if (omegaOutput.available) {
+            <sr-group-box class="span-2" boxTitle="{{ 'MANUAL_TIMING.OMEGA.TITLE' | translate }}">
+                <button box-actions class="ghost" (click)="refreshOmegaPorts()" [disabled]="omegaStatus.isOpen || omegaBusy">
+                    <mat-icon>refresh</mat-icon> {{ 'SETTINGS.LIVE_TIMING.REFRESH_PORTS' | translate }}
+                </button>
+
+                <p class="muted small omega-hint">{{ 'MANUAL_TIMING.OMEGA.HINT' | translate: {lap: lapLength} }}</p>
+
+                <div class="omega-grid">
+                    <label for="omega_out_port">{{ 'MANUAL_TIMING.OMEGA.PORT' | translate }}</label>
+                    <select id="omega_out_port" [(ngModel)]="omegaSettings.portPath" (ngModelChange)="saveOmegaSettings()" [disabled]="omegaStatus.isOpen || omegaBusy">
+                        <option value="" disabled>{{ 'SETTINGS.LIVE_TIMING.SELECT_PORT' | translate }}</option>
+                        @for (port of omegaPorts; track port.path) {
+                            <option [value]="port.path" [disabled]="port.path === omegaInputPort">
+                                {{ port.path }}{{ port.manufacturer ? ' (' + port.manufacturer + ')' : '' }}{{ port.path === omegaInputPort ? ' – ' + ('MANUAL_TIMING.OMEGA.INPUT_PORT' | translate) : '' }}
+                            </option>
+                        }
+                    </select>
+
+                    <label for="omega_out_baud">{{ 'MANUAL_TIMING.OMEGA.BAUD_RATE' | translate }}</label>
+                    <input id="omega_out_baud" type="number" min="1" [(ngModel)]="omegaSettings.baudRate" (change)="saveOmegaSettings()" [disabled]="omegaStatus.isOpen || omegaBusy">
+
+                    <label for="omega_out_data">{{ 'MANUAL_TIMING.OMEGA.DATA_BITS' | translate }}</label>
+                    <select id="omega_out_data" [(ngModel)]="omegaSettings.dataBits" (ngModelChange)="saveOmegaSettings()" [disabled]="omegaStatus.isOpen || omegaBusy">
+                        @for (option of dataBitOptions; track option) { <option [ngValue]="option">{{ option }}</option> }
+                    </select>
+
+                    <label for="omega_out_stop">{{ 'MANUAL_TIMING.OMEGA.STOP_BITS' | translate }}</label>
+                    <select id="omega_out_stop" [(ngModel)]="omegaSettings.stopBits" (ngModelChange)="saveOmegaSettings()" [disabled]="omegaStatus.isOpen || omegaBusy">
+                        @for (option of stopBitOptions; track option) { <option [ngValue]="option">{{ option }}</option> }
+                    </select>
+
+                    <label for="omega_out_parity">{{ 'MANUAL_TIMING.OMEGA.PARITY' | translate }}</label>
+                    <select id="omega_out_parity" [(ngModel)]="omegaSettings.parity" (ngModelChange)="saveOmegaSettings()" [disabled]="omegaStatus.isOpen || omegaBusy">
+                        @for (option of parityOptions; track option) { <option [ngValue]="option">{{ option }}</option> }
+                    </select>
+                </div>
+
+                <div class="service-list sending">
+                    <div class="service-row">
+                        <span class="service-label">{{ 'MANUAL_TIMING.OMEGA.SENDING' | translate }}</span>
+                        <button [disabled]="omegaBusy || (!omegaStatus.isOpen && !omegaSettings.portPath)" (click)="toggleOmegaOutput()">
+                            {{ (omegaStatus.isOpen ? 'MANUAL_TIMING.OMEGA.CLOSE' : 'MANUAL_TIMING.OMEGA.OPEN') | translate }}
+                        </button>
+                        <span class="status-badge {{ omegaStatus.error ? 'danger' : (omegaStatus.isOpen ? 'success' : '') }}">
+                            {{ 'STATE.' + (omegaStatus.error ? 'ERROR' : (omegaStatus.isOpen ? 'ACTIVE' : 'INACTIVE')) | translate }}
+                        </span>
+                    </div>
+                </div>
+                @if (omegaStatus.error) {
+                    <div class="notice danger omega-error">
+                        <mat-icon>error</mat-icon>
+                        <span>{{ omegaStatus.error }}</span>
+                    </div>
+                }
+            </sr-group-box>
+        }
+
         <sr-group-box class="span-2" flush boxTitle="{{ 'MANUAL_TIMING.LANES.TITLE' | translate }}">
             <table class="data lanes">
                 <thead>

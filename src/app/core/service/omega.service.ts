@@ -1,5 +1,5 @@
 import {Injectable, NgZone} from '@angular/core';
-import {BehaviorSubject, Observable, ReplaySubject, Subject, Subscription, switchMap, timer} from 'rxjs';
+import {BehaviorSubject, interval, Observable, ReplaySubject, Subject, Subscription, switchMap, timer} from 'rxjs';
 import {CurrentHeatModel} from '../model/current-heat.model';
 import {ConnectionState, State} from '../model/state.model';
 import {ElectronService} from './electron.service';
@@ -7,6 +7,7 @@ import {ImportService} from './import.service';
 import {SerialComService, SerialConnectionStatus, SerialMessage, SerialPortConfig, SerialPortInfo} from './serial-com.service';
 import {TimingStateService} from './timing-state.service';
 import {OmegaLivetimingSettings, OmegaLivetimingSettingsImpl, OmegaParserMode} from '../model/omega-livetiming-settings.model';
+import {millisecondsToAlgeTime} from '../function/manual-timing.functions';
 
 interface OSM6Part1Frame {
   messageType: string;
@@ -39,6 +40,9 @@ type UNT4Frame =
 })
 export class OmegaService {
   private static readonly OMEGA_TIMEOUT_MS = 20_000;
+  // OSM6 has no running-time frame, so the running time is counted locally from the start frame.
+  // Every write is broadcast to all windows over IPC, so keep this coarse (same as manual timing).
+  private static readonly RUNNING_TIME_PUSH_MS = 200;
 
   private messageSubject = new ReplaySubject<string>();
   message = this.messageSubject.asObservable();
@@ -63,6 +67,12 @@ export class OmegaService {
   private unt4PendingStart = false;
   private unt4ActiveEvent: number | null = null;
   private settingsLoadPromise: Promise<OmegaLivetimingSettingsImpl> | null = null;
+
+  /** OSM6 running clock: receipt time of the start frame (performance.now()), null when stopped. */
+  private clockStartedAt: number | null = null;
+  private clockSubscription?: Subscription;
+  /** Clock source; replaced in tests. */
+  now = () => performance.now();
 
   private serialStatusSubscription: Subscription;
   private serialMessageSubscription: Subscription;
@@ -170,6 +180,7 @@ export class OmegaService {
     this.pendingFinishAfterPart2 = false;
     this.unt4PendingStart = false;
     this.unt4ActiveEvent = null;
+    this.stopRunningClock();
     this.messageSubject.next(`OMEGA: parser mode set to ${mode}`);
   }
 
@@ -226,6 +237,12 @@ export class OmegaService {
           this.messageSubject.next('OMEGA: ready signal received, finishing previous heat first');
           this.finishHeat();
           this.pendingFinishAfterPart2 = false;
+
+          // a new heat is up: drop the frozen running time of the previous one
+          const current = this.timingStateService.currentHeatValue;
+          if (current.event !== frame.frame.event || current.heat !== frame.frame.heat) {
+            this.timingStateService.mutateCurrentHeat(heat => heat.runningTime = -1);
+          }
         }
 
         this.applyHeatMetadata(frame.frame);
@@ -455,6 +472,10 @@ export class OmegaService {
       competitor.lap = 0;
       competitor.lapM = 0;
     });
+    // UNT4 sends its own running time (rolling frames)
+    if (this.settingsSubject.value.parserMode === 'OSM6') {
+      this.startRunningClock();
+    }
     this.timingStateService.emitHeatStarted('omega');
     this.importService.startHeat(this.timingStateService.currentHeatValue.event, this.timingStateService.currentHeatValue.heat);
     this.timingStateService.setCurrentHeat(this.timingStateService.currentHeatValue);
@@ -463,6 +484,13 @@ export class OmegaService {
   private finishHeat() {
     if (this.timingStateService.stateValue === State.READY) {
       return;
+    }
+
+    // freeze the running time at the finish signal; it stays visible until the next heat
+    if (this.clockStartedAt !== null) {
+      const elapsed = this.runningClockTime();
+      this.stopRunningClock();
+      this.timingStateService.mutateCurrentHeat(heat => heat.runningTime = elapsed);
     }
 
     // Snapshot first: below, the splits are cleared.
@@ -475,6 +503,26 @@ export class OmegaService {
     });
     this.importService.stopHeat(this.timingStateService.currentHeatValue.event, this.timingStateService.currentHeatValue.heat);
     this.timingStateService.setCurrentHeat(this.timingStateService.currentHeatValue);
+  }
+
+  private startRunningClock() {
+    this.stopRunningClock();
+    this.clockStartedAt = this.now();
+    this.timingStateService.mutateCurrentHeat(heat => heat.runningTime = 0);
+    this.clockSubscription = interval(OmegaService.RUNNING_TIME_PUSH_MS).subscribe(() => {
+      this.ngZone.run(() => this.timingStateService.mutateCurrentHeat(heat => heat.runningTime = this.runningClockTime()));
+    });
+  }
+
+  private stopRunningClock() {
+    this.clockSubscription?.unsubscribe();
+    this.clockSubscription = undefined;
+    this.clockStartedAt = null;
+  }
+
+  /** Running time in ALGE units (1/10000 s). */
+  private runningClockTime(): number {
+    return this.clockStartedAt === null ? -1 : millisecondsToAlgeTime(this.now() - this.clockStartedAt);
   }
 
   private isStartFrame(frame: OSM6Part1Frame): boolean {

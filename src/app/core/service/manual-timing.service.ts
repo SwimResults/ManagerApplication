@@ -2,6 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {BehaviorSubject, interval, Subscription} from 'rxjs';
 import {TimingStateService, createEmptyCompetitor, createEmptyCurrentHeat} from './timing-state.service';
 import {ImportService} from './import.service';
+import {OmegaOutputHeat, OmegaOutputService} from './omega-output.service';
 import {State} from '../model/state.model';
 import {Competitor} from '../model/current-heat.model';
 import {millisecondsToAlgeTime} from '../function/manual-timing.functions';
@@ -32,6 +33,7 @@ const RUNNING_TIME_PUSH_MS = 200;
  * Manual live timing: the operator plays the role of the ALGE/OMEGA hardware.
  * Updates the shared TimingStateService (live view, display window) and sends
  * START / time / STOP through ImportService, exactly like the hardware services do.
+ * With the OMEGA output port open, the same events also go out as OSM6 frames (OmegaOutputService).
  */
 @Injectable({
     providedIn: 'root'
@@ -39,6 +41,7 @@ const RUNNING_TIME_PUSH_MS = 200;
 export class ManualTimingService {
     private timingState = inject(TimingStateService);
     private importService = inject(ImportService);
+    private omegaOutput = inject(OmegaOutputService);
 
     private startedAt: number | null = null;
     private stoppedElapsed: number | null = null;
@@ -87,6 +90,7 @@ export class ManualTimingService {
 
         this.timingState.setCurrentHeat(heat);
         this.timingState.setState(heat.event > 0 && heat.heat > 0 ? State.READY : State.NOT_RUNNING);
+        if (heat.event > 0 && heat.heat > 0) this.omegaOutput.ready(this.omegaHeat(setup));
     }
 
     /** Start signal: resets split times, starts the stopwatch and sends START. */
@@ -104,6 +108,7 @@ export class ManualTimingService {
         this.timingState.setState(State.RUNNING);
         this.timingState.emitHeatStarted('manual');
         this.importService.startHeat(heat.event, heat.heat);
+        if (this.setupValue) this.omegaOutput.start(this.omegaHeat(this.setupValue));
 
         this.tickSubscription = interval(RUNNING_TIME_PUSH_MS).subscribe(() => {
             this.timingState.mutateCurrentHeat(h => h.runningTime = this.elapsed());
@@ -123,6 +128,7 @@ export class ManualTimingService {
             }
         });
         this.importService.laneTime(lane, time, meter, finished);
+        this.omegaOutput.laneTime(lane, time, meter, finished);
     }
 
     /** End of heat: stops the stopwatch and sends STOP. Split times stay visible until the next start. */
@@ -137,6 +143,7 @@ export class ManualTimingService {
         this.timingState.emitHeatFinished('manual');
         this.timingState.setState(State.READY);
         this.importService.stopHeat(heat.event, heat.heat);
+        this.omegaOutput.finish();
     }
 
     /** Local reset only (e.g. false start); nothing is sent. */
@@ -147,6 +154,16 @@ export class ManualTimingService {
             h.competitors.forEach(c => this.resetCompetitorTimes(c));
         });
         this.timingState.setState(this.timingState.currentHeatValue.event > 0 ? State.READY : State.NOT_RUNNING);
+    }
+
+    private omegaHeat(setup: ManualHeatSetup): OmegaOutputHeat {
+        return {
+            event: setup.event,
+            heat: setup.heat,
+            distance: setup.distance,
+            lapLength: setup.lapLength,
+            lanes: setup.lanes.map(l => l.lane)
+        };
     }
 
     private clearStopwatch() {

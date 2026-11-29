@@ -8,8 +8,9 @@ Last reviewed: 2026-11-25 (v0.3.3)
 ┌──────────────────────── Electron main process (main.js) ────────────────────────┐
 │ Express on 127.0.0.1:3000 serves dist/swim-results-manager/browser              │
 │ sharedState: live-timing heat/state, viewMode, theme, omegaSettings              │
-│ settings.json in app.getPath('userData')  ← viewMode, theme, omega settings      │
+│ settings.json in app.getPath('userData')  ← viewMode, theme, omega in/out        │
 │ SerialPort (optional native dep) → EOT framing → 'serial:message' to renderer    │
+│ second SerialPort, write-only ← 'serial-out:write' (OSM6 output)                 │
 │ ipcMain handlers (table below)                                                   │
 └───────────────▲───────────────────────────────────────────▲──────────────────────┘
                 │ IPC                                       │ IPC
@@ -29,7 +30,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 
 | Concern | File |
 | --- | --- |
-| Main process (windows, IPC, Express, serial, settings) | [`main.js`](../main.js) |
+| Main process (windows, IPC, Express, serial in and out, settings) | [`main.js`](../main.js) |
 | Renderer → Node/IPC wrapper, UDP listener | [`electron.service.ts`](../src/app/core/service/electron.service.ts) |
 | Routes | [`app.routes.ts`](../src/app/app.routes.ts) |
 | Providers (hash router, i18n, OAuth, interceptors) | [`app.config.ts`](../src/app/app.config.ts) |
@@ -39,6 +40,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | ALGE parsing + cross-window IPC sync | [`alge.service.ts`](../src/app/core/service/alge.service.ts) |
 | OMEGA parsing (OSM6 / UNT4) | [`omega.service.ts`](../src/app/core/service/omega.service.ts) |
 | Serial port renderer API | [`serial-com.service.ts`](../src/app/core/service/serial-com.service.ts) |
+| OMEGA output (send manual timing as OSM6) | [`omega-output.service.ts`](../src/app/core/service/omega-output.service.ts), encoder [`osm6-encoder.functions.ts`](../src/app/core/function/osm6-encoder.functions.ts) |
 | Push timing to SwimResults (`START` / `time` / `STOP`) | [`import.service.ts`](../src/app/core/service/import.service.ts) |
 | File (result list) auto-import / watcher | [`file-watcher.service.ts`](../src/app/core/service/file-watcher.service.ts) |
 | Selected meeting (+ theme colours) | [`current-meeting.service.ts`](../src/app/core/service/current-meeting.service.ts) |
@@ -92,6 +94,8 @@ Express rewrites `/auth` → `/#/auth?...` and `/auth/logout` → `/#/auth/logou
 
 **Manual:** [`live-timing-manual`](../src/app/content/live-timing/live-timing-manual/) page → [`ManualTimingService`](../src/app/core/service/manual-timing.service.ts) (stopwatch, plays the hardware's role) → `TimingStateService` + `ImportService.startHeat/laneTime/stopHeat` (same endpoint). Heats and athlete names come from the API (`EventService`, `StartService`, `HeatService.getCurrentAndNextHeat`); without a meeting, event/heat/distance are typed in. Times are ALGE units (1/10000 s), helpers in [`manual-timing.functions.ts`](../src/app/core/function/manual-timing.functions.ts). `ImportService.activity` reports every sent request with its result.
 
+**OMEGA output (manual → OSM6):** optional, on the manual page. With the output port open, `ManualTimingService` also calls `OmegaOutputService` (Ready on heat selection, Start, split/finish times, Official end on finish). The encoder builds OSM6 frames as in the real capture, and main writes them to a second, write-only `SerialPort` (`serial-out:*`), independent of the OMEGA input port, plus a heartbeat every second. A second computer receives them on its OMEGA page (parser OSM6, lap interval = sender's pool length). Details: [protocols/omega-osm6.md](protocols/omega-osm6.md#6-sending-osm6-omega-output).
+
 **Start/finish signals:** every source calls `TimingStateService.emitHeatStarted(source)` on the start signal (after resetting splits) and `emitHeatFinished(source)` on the finish signal, **before** it clears anything (ALGE clears names and splits on `Ready`, OMEGA clears splits). Subscribers of `heatStarted` / `heatFinished` get a `HeatEvent` (`{heat, at, source}`) with a deep copy of the heat. A finish is only emitted if a heat actually ran (state `RUNNING` or splits present). These are local to the window that parses the source; they are not synced over IPC.
 
 Splits (`Competitor.splits`) are keyed by **metres** for all sources (OMEGA: lap × `lapIntervalMeters`).
@@ -108,9 +112,9 @@ edited on `#/display-setup`. Everything about it: [display.md](display.md).
 
 | Kind | Channels |
 | --- | --- |
-| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening` |
+| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
 | `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `display:update-model` (deduped by `version`) |
-| main → renderer | `alge:state-changed:<type>`, `display:model-changed`, `display:config-changed` and `display:scene-changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error` |
+| main → renderer | `alge:state-changed:<type>`, `display:model-changed`, `display:config-changed` and `display:scene-changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error`, `omega-settings:changed`, `serial-out:status`, `omega-output:settings-changed` |
 
 When you add a channel, update both sides and this table.
 
