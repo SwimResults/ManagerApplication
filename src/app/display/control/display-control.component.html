@@ -1,0 +1,47 @@
+<sr-group-box boxTitle="{{ 'DISPLAY.CONTROL.TITLE' | translate }}">
+    @if (isElectron) {
+        <button box-actions class="ghost" (click)="openDisplay()">
+            <mat-icon>tv</mat-icon>
+            {{ 'LIVETIMING_CONTROLS.OPEN_DISPLAY' | translate }}
+        </button>
+    }
+
+    <div class="display-control">
+        <div class="status-line">
+            @if (!compact()) {
+                <select [ngModel]="profileId()" (ngModelChange)="selectProfile($event)" [attr.aria-label]="'DISPLAY.CONTROL.PROFILE' | translate">
+                    @for (p of profiles(); track p.id) {
+                        <option [ngValue]="p.id">{{ p.name }}</option>
+                    }
+                </select>
+            } @else {
+                <span class="muted">{{ profile().name }}</span>
+            }
+            <span class="status-badge {{ decision().mode === 'auto' ? 'info' : 'warning' }}">
+                {{ (decision().mode === 'auto' ? 'DISPLAY.CONTROL.AUTO' : 'DISPLAY.CONTROL.MANUAL') | translate }}
+            </span>
+            <span class="current">{{ currentLabel().key ? (currentLabel().key! | translate) : currentLabel().text }}</span>
+            @if (remaining() !== null) {
+                <span class="muted small">{{ 'DISPLAY.CONTROL.REMAINING' | translate: {seconds: remaining()} }}</span>
+            }
+        </div>
+
+        <div class="scene-buttons">
+            <button class="scene" [class.active]="decision().mode === 'auto'" [attr.aria-pressed]="decision().mode === 'auto'"
+                    [title]="'DISPLAY.CONTROL.AUTO_HINT' | translate" (click)="toggleAuto()">
+                <mat-icon>autorenew</mat-icon>
+                {{ 'DISPLAY.CONTROL.AUTO' | translate }}
+                <kbd>Esc</kbd>
+            </button>
+            @for (scene of scenes(); track scene.id) {
+                <button class="scene" [class.active]="decision().scene === scene.id" [attr.aria-pressed]="decision().scene === scene.id"
+                        (click)="select(scene.id)">
+                    {{ scene.label.key ? (scene.label.key | translate) : scene.label.text }}
+                    @if (scene.key) {
+                        <kbd>{{ scene.key }}</kbd>
+                    }
+                </button>
+            }
+        </div>
+    </div>
+</sr-group-box>

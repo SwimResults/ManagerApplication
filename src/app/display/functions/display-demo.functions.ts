@@ -95,6 +95,11 @@ export function createDemoModel(options: DemoOptions = {}): DisplayModel {
     firstLane, laneCount,
     current: {event, heatCount: 4, starts},
     finish: phase === 'finished' ? {heat, at: '2026-11-29T10:00:00.000Z', api: {event, heatCount: 4, starts}} : undefined,
+    timeline: {
+      heatSetAt: '2026-11-29T09:58:00.000Z',
+      startedAt: phase === 'ready' ? undefined : '2026-11-29T09:59:00.000Z',
+      finishedAt: phase === 'finished' ? '2026-11-29T10:00:00.000Z' : undefined,
+    },
     next,
   });
 }

@@ -10,7 +10,7 @@ import {ImportService} from '../../../core/service/import.service';
 import {AlgeService} from '../../../core/service/alge.service';
 import {FormsModule} from '@angular/forms';
 import {getClassForConnectionState} from '../../../core/function/live-timing.functions';
-import {MatIcon} from '@angular/material/icon';
+import {DisplayControlComponent} from '../../../display/control/display-control.component';
 
 @Component({
     selector: 'app-live-timing-old-view',
@@ -18,7 +18,7 @@ import {MatIcon} from '@angular/material/icon';
         GroupBoxComponent,
         TranslatePipe,
         FormsModule,
-        MatIcon
+        DisplayControlComponent
     ],
     templateUrl: './live-timing-old-view.component.html',
     styleUrl: './live-timing-old-view.component.scss'
@@ -135,22 +135,4 @@ export class LiveTimingOldViewComponent {
 
     protected readonly getClassForConnectionState = getClassForConnectionState;
 
-    openDisplay() {
-        console.log('=== openDisplay() method called ===');
-        console.log('electronService:', this.electronService);
-        console.log('electronService.isElectron:', this.electronService.isElectron);
-
-        this.electronService.openDisplayWindow().then((success) => {
-            console.log('=== openDisplayWindow Promise resolved ===');
-            console.log('Success:', success);
-            if (success) {
-                console.log('Display window opened successfully');
-            } else {
-                console.error('Failed to open display window');
-            }
-        }).catch((error) => {
-            console.error('=== Promise rejected ===');
-            console.error('Error:', error);
-        });
-    }
 }

@@ -27,6 +27,7 @@ const sharedState = {
   },
   state: 'NOT_RUNNING', // RUNNING, READY, NOT_RUNNING
   displayModel: null, // DisplayModel from the main window, see display:update-model
+  displayScenes: {}, // manual scene per display profile id ({scene, since}); not persisted
   algeState: 'DISCONNECTED', // CONNECTED, DISCONNECTED
     udpActive: false,
     viewMode: 'simple', // simple, advanced, expert
@@ -914,6 +915,29 @@ ipcMain.on('display:update-model', (event, model) => {
             window.webContents.send('display:model-changed');
         }
     });
+});
+
+// Manual scene overrides per profile (the automatic flow is computed in every window from the model).
+ipcMain.handle('display:set-scene', async (event, request) => {
+    const profileId = request && typeof request.profileId === 'string' ? request.profileId : null;
+    if (!profileId) {
+        return {success: false, error: 'profileId missing'};
+    }
+    if (typeof request.scene === 'string' && request.scene) {
+        sharedState.displayScenes[profileId] = {scene: request.scene, since: new Date().toISOString()};
+    } else {
+        delete sharedState.displayScenes[profileId];
+    }
+    BrowserWindow.getAllWindows().forEach(window => {
+        if (window.webContents.id !== event.sender.id) {
+            window.webContents.send('display:scene-changed');
+        }
+    });
+    return {success: true};
+});
+
+ipcMain.handle('display:get-scenes', async () => {
+    return sharedState.displayScenes;
 });
 
 ipcMain.handle('display:get-model', async () => {

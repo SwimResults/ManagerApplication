@@ -95,10 +95,23 @@ export interface DisplayNextHeat {
   lanes: DisplayLane[];
 }
 
+/** From the SwimResults live status: type BREAK, BEFORE_START, DAY_END, END, HEAT or NONE. */
 export interface DisplayMeetingStatus {
   type: string;
+  /** Manual message of the organiser, if any. */
   text?: string;
+  /** Next start (ISO), for BREAK / BEFORE_START / DAY_END. */
   until?: string;
+}
+
+/** When things happened (ISO timestamps); drives the automatic scene flow. */
+export interface DisplayTimeline {
+  /** Last start signal. */
+  startedAt?: string;
+  /** Last finish signal. */
+  finishedAt?: string;
+  /** Last change of the timing system's event/heat numbers. */
+  heatSetAt?: string;
 }
 
 export interface DisplayModel {
@@ -117,8 +130,9 @@ export interface DisplayModel {
   /** Snapshot at the last finish signal, kept until the next start. */
   result?: DisplayResult;
   next?: DisplayNextHeat;
-  /** Break info; filled from the live status in a later step. */
+  /** Break info from the SwimResults live status (polled while a meeting is selected). */
   meetingStatus?: DisplayMeetingStatus;
+  timeline: DisplayTimeline;
 }
 
 export function createEmptyDisplayModel(): DisplayModel {
@@ -130,5 +144,6 @@ export function createEmptyDisplayModel(): DisplayModel {
     lanes: [],
     laneCount: 0,
     firstLane: 1,
+    timeline: {},
   };
 }

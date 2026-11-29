@@ -1,7 +1,7 @@
 import {inject, Injectable, OnDestroy} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
-import {Subscription} from 'rxjs';
-import {EventService, HeatService, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
+import {Subscription, timer} from 'rxjs';
+import {EventService, HeatService, LiveService, LiveStatus, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {ElectronService} from '../../core/service/electron.service';
 import {TimingStateService} from '../../core/service/timing-state.service';
@@ -12,6 +12,20 @@ import {
 } from '../functions/display-model.functions';
 import {DisplayModelService} from './display-model.service';
 import {DisplayConfigService} from './display-config.service';
+import {DisplayMeetingStatus, DisplayTimeline} from '../model/display-model';
+
+/** How often the live status (breaks) is polled while a meeting is selected. */
+export const LIVE_STATUS_POLL_MS = 30_000;
+
+/** Live status → model; the manual message only if it replaces the status or is shown as info. */
+export function toMeetingStatus(status: LiveStatus | null | undefined): DisplayMeetingStatus | undefined {
+  if (!status?.type) return undefined;
+  return {
+    type: status.type,
+    text: status.message?.text || undefined,
+    until: status.starts_at || undefined,
+  };
+}
 
 interface HeatKey {
   event: number;
@@ -54,6 +68,7 @@ export class DisplayDataService implements OnDestroy {
   private eventService = inject(EventService);
   private startService = inject(StartService);
   private heatService = inject(HeatService);
+  private liveService = inject(LiveService);
   private translate = inject(TranslateService);
   private electron = inject(ElectronService);
   private displayModel = inject(DisplayModelService);
@@ -80,6 +95,9 @@ export class DisplayDataService implements OnDestroy {
   private lastTimingNames: Record<number, string> = {};
   private staleTimingNames: Record<number, string> = {};
   private finish?: {heat: CurrentHeatModel; at: string};
+  private timeline: DisplayTimeline = {};
+  private meetingStatus?: DisplayMeetingStatus;
+  private liveStatusSubscription?: Subscription;
   private next?: HeatKey;
 
   // Start high so a reloaded main window never repeats a version main.js already has.
@@ -94,12 +112,14 @@ export class DisplayDataService implements OnDestroy {
     this.subscriptions.add(this.currentMeetingService.currentMeeting.subscribe(m => this.onMeeting(m)));
     this.subscriptions.add(this.timingState.currentHeat.subscribe(h => this.onHeat(h)));
     this.subscriptions.add(this.timingState.state.subscribe(() => this.rebuild()));
-    this.subscriptions.add(this.timingState.heatStarted.subscribe(() => {
+    this.subscriptions.add(this.timingState.heatStarted.subscribe(e => {
       this.finish = undefined;
+      this.timeline = {...this.timeline, startedAt: e.at};
       this.rebuild();
     }));
     this.subscriptions.add(this.timingState.heatFinished.subscribe(e => {
       this.finish = {heat: e.heat, at: e.at};
+      this.timeline = {...this.timeline, finishedAt: e.at};
       this.ensureHeat(e.heat.event, e.heat.heat);
       this.rebuild();
     }));
@@ -112,6 +132,7 @@ export class DisplayDataService implements OnDestroy {
 
   ngOnDestroy() {
     this.subscriptions.unsubscribe();
+    this.liveStatusSubscription?.unsubscribe();
   }
 
   // --- inputs ---------------------------------------------------------------------------------------
@@ -128,6 +149,9 @@ export class DisplayDataService implements OnDestroy {
     this.starts.clear();
     this.heatCounts.clear();
     this.next = undefined;
+    this.meetingStatus = undefined;
+    this.liveStatusSubscription?.unsubscribe();
+    this.liveStatusSubscription = undefined;
 
     if (id) {
       const generation = this.generation;
@@ -143,6 +167,7 @@ export class DisplayDataService implements OnDestroy {
         },
         error: error => console.warn('[DisplayDataService] Loading events failed:', error),
       });
+      this.pollLiveStatus(id);
       const heat = this.timingState.currentHeatValue;
       this.ensureHeat(heat.event, heat.heat);
       if (this.finish) this.ensureHeat(this.finish.heat.event, this.finish.heat.heat);
@@ -161,6 +186,7 @@ export class DisplayDataService implements OnDestroy {
         if (names[+lane] === name) this.staleTimingNames[+lane] = name;
       }
       this.currentKey = key;
+      if (heat.event > 0 || heat.heat > 0) this.timeline = {...this.timeline, heatSetAt: new Date().toISOString()};
       this.ensureHeat(heat.event, heat.heat);
       this.resolveNext();
     }
@@ -169,6 +195,21 @@ export class DisplayDataService implements OnDestroy {
   }
 
   // --- API loading ----------------------------------------------------------------------------------
+
+  /** Live status (break, next start) for the automatic break scene. Errors keep the last status. */
+  private pollLiveStatus(meetId: string) {
+    const generation = this.generation;
+    this.liveStatusSubscription = timer(0, LIVE_STATUS_POLL_MS).subscribe(() => {
+      this.liveService.getLiveStatus(meetId).subscribe({
+        next: status => {
+          if (generation !== this.generation) return;
+          this.meetingStatus = toMeetingStatus(status);
+          this.rebuild();
+        },
+        error: error => console.warn('[DisplayDataService] Loading the live status failed:', error),
+      });
+    });
+  }
 
   /** Loads event, starts and heat count of a heat once (cached). */
   private ensureHeat(event: number, heat: number) {
@@ -318,6 +359,8 @@ export class DisplayDataService implements OnDestroy {
       finish: this.finish ? {...this.finish, api: this.apiHeat(this.finish.heat.event, this.finish.heat.heat)} : undefined,
       next,
       staleTimingNames: this.staleTimingNames,
+      timeline: this.timeline,
+      meetingStatus: this.meetingStatus,
       options: this.options,
     });
 

@@ -1,18 +1,21 @@
-import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute} from '@angular/router';
 import {map} from 'rxjs';
 import {DisplayRendererComponent} from '../renderer/display-renderer.component';
 import {DisplayModelService} from '../service/display-model.service';
 import {DisplayConfigService} from '../service/display-config.service';
+import {DisplaySceneService} from '../service/display-scene.service';
 import {createDemoModel, DemoPhase} from '../functions/display-demo.functions';
 import {findScene} from '../functions/display-render.functions';
 import {findProfile} from '../functions/display-config.functions';
+import {currentScene, sceneForKey} from '../functions/display-scene.functions';
 
 /**
  * Route component of a display window: `#/display` (default profile) or `#/display/<profileId>`.
+ * The scene comes from the scene engine (manual pin or automatic flow); `?scene=` forces one.
  * `?demo=<profileId>&lanes=8&scene=results&phase=finished&final=1` renders demo data instead of the live model
- * (development, screenshots). Until the scene engine exists, the scene is `?scene=` or results after a finish.
+ * (development, screenshots). Shortcut keys (profile.shortcuts, Esc = automatic) set the scene for the profile.
  */
 @Component({
   selector: 'sr-display-window',
@@ -25,13 +28,22 @@ export class DisplayWindowComponent {
   private route = inject(ActivatedRoute);
   private modelService = inject(DisplayModelService);
   private configService = inject(DisplayConfigService);
+  private sceneService = inject(DisplaySceneService);
 
   private params = toSignal(this.route.paramMap.pipe(map(p => p.get('profileId') ?? undefined)));
   private query = toSignal(this.route.queryParamMap, {requireSync: true});
   private liveModel = toSignal(this.modelService.model, {initialValue: this.modelService.modelValue});
   private config = toSignal(this.configService.config, {initialValue: this.configService.configValue});
+  private overrides = toSignal(this.sceneService.overrides, {initialValue: this.sceneService.overridesValue});
+  /** Ticks every second for the time-based automatic flow. */
+  private now = signal(new Date());
 
   private demo = computed(() => this.query().get('demo'));
+
+  constructor() {
+    const timer = setInterval(() => this.now.set(new Date()), 1000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
 
   model = computed(() => {
     const demo = this.demo();
@@ -47,22 +59,41 @@ export class DisplayWindowComponent {
     });
   });
 
-  private profileId = computed(() => {
+  profileId = computed(() => {
     const demo = this.demo();
     const config = this.config();
     if (demo && findProfile(config, demo)) return demo;
     return this.params() ?? config.defaultProfileId;
   });
 
-  scene = computed(() => this.query().get('scene') ?? (this.model().phase === 'finished' ? 'results' : 'live'));
+  private baseProfile = computed(() => {
+    this.config();
+    return this.configService.resolve(this.profileId());
+  });
+
+  scene = computed(() => {
+    const forced = this.query().get('scene');
+    if (forced) return forced;
+    const profile = this.baseProfile();
+    return currentScene(this.model(), profile, this.overrides()[profile.id], this.now()).scene;
+  });
 
   profile = computed(() => {
-    this.config();
-    const base = this.configService.resolve(this.profileId());
+    const base = this.baseProfile();
     const type = findScene(base, this.scene()).type;
     const model = this.model();
     const event = type === 'results' ? (model.result?.eventInfo ?? model.event) : model.event;
     const final = !!event?.isFinal && (type === 'live' || type === 'results');
     return final ? this.configService.resolve(this.profileId(), {final: true}) : base;
   });
+
+  @HostListener('document:keydown', ['$event'])
+  onKey(event: KeyboardEvent) {
+    const profile = this.baseProfile();
+    const scene = sceneForKey(profile, event);
+    if (!scene) return;
+    event.preventDefault();
+    if (scene === 'auto') this.sceneService.setAuto(profile.id);
+    else this.sceneService.setManual(profile.id, scene);
+  }
 }

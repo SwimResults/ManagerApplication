@@ -2,7 +2,8 @@ import {MeetingEvent, MeetingImpl, ResultTypes, Start, StartImpl} from '@swimres
 import {CurrentHeatModel} from '../../core/model/current-heat.model';
 import {State} from '../../core/model/state.model';
 import {
-  DisplayEvent, DisplayHeatInfo, DisplayLane, DisplayMeeting, DisplayModel, DisplayNextHeat, DisplayPhase,
+  DisplayEvent, DisplayHeatInfo, DisplayLane, DisplayMeeting, DisplayMeetingStatus, DisplayModel, DisplayNextHeat, DisplayPhase,
+  DisplayTimeline,
   DisplayResult, LaneStatus, NameSource, SortKey
 } from '../model/display-model';
 import {nanosecondsToAlge, splitFullName, timeDiff} from './display-format.functions';
@@ -54,6 +55,8 @@ export interface DisplayModelInput {
   /** Last finish snapshot (timing) with the API data of its heat. */
   finish?: {heat: CurrentHeatModel; at: string; api?: DisplayApiHeat};
   next?: {event: DisplayEvent; heat: DisplayHeatInfo; starts: DisplayStart[]};
+  timeline?: DisplayTimeline;
+  meetingStatus?: DisplayMeetingStatus;
   /** Timing names per lane that belong to the previous heat; ignored while unchanged. */
   staleTimingNames?: Record<number, string>;
   options?: Partial<DisplayBuildOptions>;
@@ -334,5 +337,7 @@ export function buildDisplayModel(input: DisplayModelInput): DisplayModel {
     firstLane,
     result,
     next,
+    meetingStatus: input.meetingStatus,
+    timeline: {...input.timeline},
   };
 }

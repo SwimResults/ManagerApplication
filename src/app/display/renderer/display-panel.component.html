@@ -32,8 +32,8 @@
       <img class="srd-panel-logo" [src]="image()" alt="">
     }
     <div class="srd-panel-title">{{ s.title || ('DISPLAY.SCENE.BREAK' | translate) }}</div>
-    @if (s.subtitle) {
-      <div class="srd-panel-subtitle">{{ s.subtitle }}</div>
+    @if (s.subtitle || model().meetingStatus?.text) {
+      <div class="srd-panel-subtitle">{{ s.subtitle || model().meetingStatus?.text }}</div>
     }
     @if (countdown()) {
       <div class="srd-panel-countdown">{{ countdown() }}</div>

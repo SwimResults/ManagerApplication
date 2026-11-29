@@ -590,7 +590,11 @@
             "RESULTS": "Ergebnis",
             "NEXT_HEAT": "Nächster Lauf",
             "START_LIST": "Startliste",
-            "BREAK": "Pause"
+            "BREAK": "Pause",
+            "LIVE": "Live",
+            "MESSAGE": "Nachricht",
+            "LOGO": "Logo",
+            "BLANK": "Schwarz"
         },
         "COLUMN": {
             "lane": "Bahn",
@@ -608,6 +612,14 @@
             "diffToLeader": "Rückstand",
             "points": "Punkte",
             "status": "Status"
+        },
+        "CONTROL": {
+            "TITLE": "Anzeige",
+            "PROFILE": "Profil",
+            "AUTO": "Automatik",
+            "MANUAL": "Manuell",
+            "REMAINING": "noch {{seconds}} s",
+            "AUTO_HINT": "Automatischer Ablauf: Live → Ergebnis → Nächster Lauf. Klick pinnt die aktuelle Szene, Esc schaltet zurück."
         }
     }
 }

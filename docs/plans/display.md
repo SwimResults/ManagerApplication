@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **steps 0–4 done**, steps 5–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **steps 0–5 done**, steps 6–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -478,7 +478,34 @@ Original scope:
   (4:3), 2880×960 (3:1), 1080×1080, each with 4, 8 and 10 lanes, for every preset and the main scenes.
 - Pixel mode (`canvas.pixel`, see "Pixel mode for LED walls") with its preset; checks at 384×192, 512×256, 768×384.
 
-### Step 5 — Scene engine, automation, control
+### Step 5 — Scene engine, automation, control ✅ (2026-11-29)
+
+Done: pure `functions/display-scene.functions.ts` (`autoScene`, `currentScene`, `sceneForKey`, `selectableScenes`,
+`sceneLabel`, `shortcutFor`), `service/display-scene.service.ts` (manual pins per profile; IPC `display:set-scene` /
+`display:get-scenes` / `display:scene-changed`, kept in `sharedState.displayScenes`, not persisted),
+`control/display-control.component` (`sr-display-control`: open display, profile select (not in `compact`), mode
+badge + current scene + seconds left, Automatik toggle, one button per enabled scene with its key; F-keys/Esc in the
+main window while shown) on the ALGE, OMEGA and manual pages (replaces their "Anzeige öffnen" header buttons). Display
+window: scene from the engine (ticks every second), shortcut keys, `?scene=` still forces one. Model: `timeline`
+(`startedAt` / `finishedAt` / `heatSetAt`) and `meetingStatus` from `LiveService.getLiveStatus` (polled every 30 s
+while a meeting is selected); the break panel shows the organiser's message and counts down to `starts_at`.
+Specs for all of it (201 total). Checked in the browser (light/dark); not yet in Electron with two windows.
+
+Details/deviations:
+- **No scene state machine in the main window:** the automatic scene is a pure function of model + profile + clock,
+  computed in each window (so it also works per profile and needs no timers in `main.js`). Only manual pins are
+  shared. Scene state is **per profile**, not per window (windows with the same profile show the same scene).
+- Auto flow after a finish: results while `elapsed < resultsSeconds`; then next heat only while the timing system
+  still shows the finished heat (once it shows the next heat, `live` is that heat's start list); a start signal ends
+  the flow. Disabled scenes are skipped. Auto break: live status `BREAK`, or `breakAfterMinutes` since the last
+  start/finish/heat change.
+- Final overrides were already applied by the display window in step 4.
+- Main-window shortcuts only work while a page with the control panel is open; Esc is ignored while a dialog/menu
+  overlay is open.
+- The `getCurrentAndNextHeat` cross-check for the next heat was dropped: event order + heat counts are enough, and
+  the two orders could disagree.
+
+Original scope:
 - `DisplaySceneService` (main window): state machine for auto flow (results N s → next heat → live on start/new heat),
   final overrides, auto break; manual override; per-window scene state via IPC.
 - Display control bar (component) on the new page and as a compact panel on the ALGE/OMEGA/manual pages; keyboard

@@ -18,6 +18,7 @@ import {CurrentHeatModel} from '../../../core/model/current-heat.model';
 import {ConnectionState, State} from '../../../core/model/state.model';
 import {getClassForConnectionState, getClassForState} from '../../../core/function/live-timing.functions';
 import {formatAlgeTime, MIN_SENDABLE_TIME, nextSplitMeters, parseTimeInput} from '../../../core/function/manual-timing.functions';
+import {DisplayControlComponent} from '../../../display/control/display-control.component';
 
 interface LaneRow {
     lane: number;
@@ -36,7 +37,7 @@ const ACTIVITY_LOG_SIZE = 30;
 
 @Component({
     selector: 'sr-live-timing-manual',
-    imports: [GroupBoxComponent, FormsModule, TranslatePipe, DatePipe, MatIcon, MatTooltip],
+    imports: [GroupBoxComponent, FormsModule, TranslatePipe, DatePipe, MatIcon, MatTooltip, DisplayControlComponent],
     templateUrl: './live-timing-manual.component.html',
     styleUrl: './live-timing-manual.component.scss'
 })

@@ -14,6 +14,7 @@ import {SerialConnectionStatus, SerialParity, SerialPortInfo} from '../../../cor
 import {getClassForConnectionState} from '../../../core/function/live-timing.functions';
 import {createEmptyCurrentHeat} from '../../../core/service/timing-state.service';
 import {OmegaParserMode} from '../../../core/model/omega-livetiming-settings.model';
+import {DisplayControlComponent} from '../../../display/control/display-control.component';
 
 @Component({
   selector: 'sr-live-timing-omega',
@@ -21,7 +22,8 @@ import {OmegaParserMode} from '../../../core/model/omega-livetiming-settings.mod
     FormsModule,
     GroupBoxComponent,
     TranslatePipe,
-    MatIcon
+    MatIcon,
+    DisplayControlComponent
   ],
   templateUrl: './live-timing-omega.component.html',
   styleUrl: './live-timing-omega.component.scss'
@@ -235,10 +237,6 @@ export class LiveTimingOmegaComponent implements OnInit {
 
   clearMessages() {
     this.messages = [];
-  }
-
-  openDisplay() {
-    this.electronService.openDisplayWindow();
   }
 
   trackByPort(index: number, port: SerialPortInfo): string {

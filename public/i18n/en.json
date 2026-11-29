@@ -586,7 +586,11 @@
             "RESULTS": "Results",
             "NEXT_HEAT": "Next heat",
             "START_LIST": "Start list",
-            "BREAK": "Break"
+            "BREAK": "Break",
+            "LIVE": "Live",
+            "MESSAGE": "Message",
+            "LOGO": "Logo",
+            "BLANK": "Blank"
         },
         "COLUMN": {
             "lane": "Lane",
@@ -604,6 +608,14 @@
             "diffToLeader": "Behind",
             "points": "Points",
             "status": "Status"
+        },
+        "CONTROL": {
+            "TITLE": "Display",
+            "PROFILE": "Profile",
+            "AUTO": "Automatic",
+            "MANUAL": "Manual",
+            "REMAINING": "{{seconds}} s left",
+            "AUTO_HINT": "Automatic flow: live → results → next heat. Click pins the current scene, Esc switches back."
         }
     }
 }

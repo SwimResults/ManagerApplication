@@ -1,7 +1,7 @@
 import {TestBed} from '@angular/core/testing';
 import {Observable, of, Subject} from 'rxjs';
-import {EventHeatInfo, EventService, HeatService, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
-import {DisplayDataService} from './display-data.service';
+import {EventHeatInfo, EventService, HeatService, LiveService, LiveStatus, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
+import {DisplayDataService, toMeetingStatus} from './display-data.service';
 import {DisplayModelService} from './display-model.service';
 import {DISPLAY_CONFIG_STORAGE_KEY, DisplayConfigService} from './display-config.service';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
@@ -26,9 +26,11 @@ describe('DisplayDataService', () => {
   let meetingService: CurrentMeetingService;
   let model: DisplayModel;
   let startRequests: Map<string, Subject<Start[]>>;
+  let liveStatus: LiveStatus;
 
   beforeEach(() => {
     startRequests = new Map();
+    liveStatus = {type: 'HEAT'} as LiveStatus;
     const startService = {
       getStartsByMeetingAndEventAndHeat: (_m: string, event: number, heat: number): Observable<Start[]> => {
         const subject = new Subject<Start[]>();
@@ -49,6 +51,7 @@ describe('DisplayDataService', () => {
         {provide: StartService, useValue: startService},
         {provide: EventService, useValue: eventService},
         {provide: HeatService, useValue: heatService},
+        {provide: LiveService, useValue: {getLiveStatus: () => of(liveStatus)}},
       ]
     });
     service = TestBed.inject(DisplayDataService);
@@ -185,6 +188,29 @@ describe('DisplayDataService', () => {
     await config.save({...config.configValue, nameSource: 'apiOnly'});
     expect(model.lanes[0].name).toBe('');
     window.localStorage.removeItem(DISPLAY_CONFIG_STORAGE_KEY);
+  });
+
+  it('records start, finish and heat changes in the timeline', () => {
+    service.start();
+    setHeat(1, 1, {1: 'Anna Müller'});
+    expect(model.timeline.heatSetAt).toBeDefined();
+    expect(model.timeline.startedAt).toBeUndefined();
+
+    timing.setState(State.RUNNING);
+    timing.emitHeatStarted('manual');
+    expect(model.timeline.startedAt).toBeDefined();
+    timing.getOrCreateCompetitor(1).splits.set(100, 600000);
+    timing.emitHeatFinished('manual');
+    expect(model.timeline.finishedAt).toBe(model.result!.finishedAt);
+  });
+
+  it('takes breaks from the live status of the meeting', async () => {
+    liveStatus = {type: 'BREAK', starts_at: '2026-11-29T12:00:00Z', message: {text: 'Mittagspause', mode: 'REPLACE'}} as LiveStatus;
+    service.start();
+    selectMeeting();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(model.meetingStatus).toEqual({type: 'BREAK', text: 'Mittagspause', until: '2026-11-29T12:00:00Z'});
+    expect(toMeetingStatus(null)).toBeUndefined();
   });
 
   it('publishes only on changes, with increasing versions', () => {
