@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **step 0 done**, steps 1–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **steps 0–1 done**, steps 2–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -356,7 +356,19 @@ Original scope:
 - Create `src/app/display/` (feature folder: `model/`, `service/`, `functions/`, `renderer/`, `scenes/`, `settings/`).
 - Bump `@swimresults/angular` to 0.2.0 (for `LiveService`) if nothing breaks.
 
-### Step 1 — Finish snapshot and start events
+### Step 1 — Finish snapshot and start events ✅ (2026-11-29)
+
+Done: `TimingStateService.heatStarted` / `heatFinished` (no `$`, like the existing `currentHeat`/`state`) emit a
+`HeatEvent {heat, at, source: 'alge' | 'omega' | 'manual'}` with a deep copy (`cloneCurrentHeat`). Sources call
+`emitHeatStarted()` / `emitHeatFinished()`: ALGE on the first `RunningTime ≥ 0` and on `Ready` (before clearing),
+OMEGA in `beginHeat()` / `finishHeat()` (OSM6 and UNT4), manual in `start()` / `finish()`. A finish is emitted only if
+a heat ran (state `RUNNING` or splits present), so a `Ready` without a race or a repeated ready frame gives no empty
+result; ALGE `RunningTime -1` before `Ready` still yields the snapshot. Note: OMEGA keys `splits` by **lap**, ALGE and
+manual by **metre** – step 2 must normalise this (`lapM` is set for all). Events are local to the window that parses
+the source (serial messages reach every window, so display windows' `OmegaService` emits too); `DisplayDataService`
+must only subscribe in the main window. Specs: `timing-state`, `alge` (UDP lines), `omega` (OSM6 sample), `manual-timing`.
+
+Original scope:
 - `TimingStateService`: `heatStarted$`, `heatFinished$` (deep-copied `CurrentHeatModel` + timestamp). Emit from ALGE
   (`RunningTime` start, `Ready` – **before** clearing), OMEGA (`beginHeat`, `finishHeat` – before clearing), manual.
 - Unit tests with ALGE UDP sample lines and the OSM6 sample (`docs/protocols/samples/`).

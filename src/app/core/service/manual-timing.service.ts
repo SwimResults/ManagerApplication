@@ -102,6 +102,7 @@ export class ManualTimingService {
             h.competitors.forEach(c => this.resetCompetitorTimes(c));
         });
         this.timingState.setState(State.RUNNING);
+        this.timingState.emitHeatStarted('manual');
         this.importService.startHeat(heat.event, heat.heat);
 
         this.tickSubscription = interval(RUNNING_TIME_PUSH_MS).subscribe(() => {
@@ -133,6 +134,7 @@ export class ManualTimingService {
         }
 
         this.timingState.mutateCurrentHeat(h => h.runningTime = this.stoppedElapsed ?? -1);
+        this.timingState.emitHeatFinished('manual');
         this.timingState.setState(State.READY);
         this.importService.stopHeat(heat.event, heat.heat);
     }

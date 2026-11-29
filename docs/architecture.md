@@ -89,6 +89,8 @@ Express rewrites `/auth` → `/#/auth?...` and `/auth/logout` → `/#/auth/logou
 
 **Manual:** [`live-timing-manual`](../src/app/content/live-timing/live-timing-manual/) page → [`ManualTimingService`](../src/app/core/service/manual-timing.service.ts) (stopwatch, plays the hardware's role) → `TimingStateService` + `ImportService.startHeat/laneTime/stopHeat` (same endpoint). Heats and athlete names come from the API (`EventService`, `StartService`, `HeatService.getCurrentAndNextHeat`); without a meeting, event/heat/distance are typed in. Times are ALGE units (1/10000 s), helpers in [`manual-timing.functions.ts`](../src/app/core/function/manual-timing.functions.ts). `ImportService.activity` reports every sent request with its result.
 
+**Start/finish signals:** every source calls `TimingStateService.emitHeatStarted(source)` on the start signal (after resetting splits) and `emitHeatFinished(source)` on the finish signal, **before** it clears anything (ALGE clears names and splits on `Ready`, OMEGA clears splits). Subscribers of `heatStarted` / `heatFinished` get a `HeatEvent` (`{heat, at, source}`) with a deep copy of the heat. A finish is only emitted if a heat actually ran (state `RUNNING` or splits present). These are local to the window that parses the source; they are not synced over IPC.
+
 **Display window:** the renderer sends `alge:update-*` to main. Main stores the value and broadcasts `alge:state-changed:*`, and every window re-reads with `alge:get-*`. Details: [ipc-communication.md](ipc-communication.md).
 
 ## IPC channels (`main.js`)

@@ -58,6 +58,7 @@ export class AlgeService {
               this.timingStateService.setState(State.RUNNING);
             });
             this.timingStateService.currentHeatValue.competitors.forEach(c => {c.splits = new Map<number, number>(); c.lapM = 0;})
+            this.timingStateService.emitHeatStarted('alge');
 
             this.importService.startHeat(this.timingStateService.currentHeatValue.event, this.timingStateService.currentHeatValue.heat);
             shouldEmitHeat = true;
@@ -71,6 +72,8 @@ export class AlgeService {
         }
 
         if (fields[2] === "Ready" && this.timingStateService.stateValue != State.READY) {
+          // Snapshot first: below, names and splits of all competitors are cleared.
+          this.timingStateService.emitHeatFinished('alge');
           this.ngZone.run(() => {
             this.timingStateService.setState(State.READY);
           });

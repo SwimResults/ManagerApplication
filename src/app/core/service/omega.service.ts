@@ -454,6 +454,7 @@ export class OmegaService {
       competitor.lap = 0;
       competitor.lapM = 0;
     });
+    this.timingStateService.emitHeatStarted('omega');
     this.importService.startHeat(this.timingStateService.currentHeatValue.event, this.timingStateService.currentHeatValue.heat);
     this.timingStateService.setCurrentHeat(this.timingStateService.currentHeatValue);
   }
@@ -463,6 +464,8 @@ export class OmegaService {
       return;
     }
 
+    // Snapshot first: below, the splits are cleared.
+    this.timingStateService.emitHeatFinished('omega');
     this.timingStateService.setState(State.READY);
     this.timingStateService.currentHeatValue.competitors.forEach(competitor => {
       competitor.splits = new Map<number, number>();
