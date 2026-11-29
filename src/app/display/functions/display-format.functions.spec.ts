@@ -21,6 +21,7 @@ describe('display format functions', () => {
     expect(formatDisplayName(p, 'LAST first')).toBe('MÜLLER Anna');
     expect(formatDisplayName(p, 'f. last')).toBe('A. Müller');
     expect(formatDisplayName(p, 'last')).toBe('Müller');
+    expect(formatDisplayName(p, 'first')).toBe('Anna');
     expect(formatDisplayName({name: 'SC Aue I'}, 'last')).toBe('SC Aue I');
     expect(formatDisplayName({name: 'Cher', lastName: 'Cher'}, 'last, first')).toBe('Cher');
   });

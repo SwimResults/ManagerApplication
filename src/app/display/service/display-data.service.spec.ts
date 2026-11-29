@@ -3,6 +3,7 @@ import {Observable, of, Subject} from 'rxjs';
 import {EventHeatInfo, EventService, HeatService, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
 import {DisplayDataService} from './display-data.service';
 import {DisplayModelService} from './display-model.service';
+import {DISPLAY_CONFIG_STORAGE_KEY, DisplayConfigService} from './display-config.service';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {createEmptyCompetitor, createEmptyCurrentHeat, TimingStateService} from '../../core/service/timing-state.service';
 import {State} from '../../core/model/state.model';
@@ -173,6 +174,17 @@ describe('DisplayDataService', () => {
     timing.setState(State.RUNNING);
     timing.emitHeatStarted('alge');
     expect(model.result).toBeUndefined();
+  });
+
+  it('uses the name source of the display config', async () => {
+    const config = TestBed.inject(DisplayConfigService);
+    service.start();
+    setHeat(4, 2, {1: 'Anna Müller'});
+    expect(model.lanes[0].name).toBe('Anna Müller');
+
+    await config.save({...config.configValue, nameSource: 'apiOnly'});
+    expect(model.lanes[0].name).toBe('');
+    window.localStorage.removeItem(DISPLAY_CONFIG_STORAGE_KEY);
   });
 
   it('publishes only on changes, with increasing versions', () => {

@@ -751,6 +751,157 @@ ipcMain.handle('app:get-version', async () => {
 // === NEW REQUEST-RESPONSE PATTERN FOR STATE ===
 // Renderers query the state instead of constantly receiving broadcasts
 
+// Display configuration (docs/plans/display.md): profiles etc. in display-config.json (userData).
+// The renderer validates and migrates (display-config.functions.ts); main only checks the envelope and persists.
+const DISPLAY_CONFIG_FILE_NAME = 'display-config.json';
+const DISPLAY_CONFIG_FORMAT = 'swimresults-display';
+const DISPLAY_IMPORT_MAX_BYTES = 50 * 1024 * 1024;
+const DISPLAY_EMBED_MAX_BYTES = 2 * 1024 * 1024;
+const IMAGE_MIME_TYPES = {
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
+    '.svg': 'image/svg+xml', '.webp': 'image/webp', '.bmp': 'image/bmp'
+};
+
+function getDisplayConfigPath() {
+    return path.join(app.getPath('userData'), DISPLAY_CONFIG_FILE_NAME);
+}
+
+function isDisplayEnvelope(value) {
+    return !!value && typeof value === 'object' && value.format === DISPLAY_CONFIG_FORMAT &&
+        typeof value.version === 'number' && Array.isArray(value.profiles);
+}
+
+/** Write via a temp file so a crash never leaves a half-written config. */
+function writeJsonAtomic(filePath, data) {
+    const tmp = `${filePath}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf-8');
+    fs.renameSync(tmp, filePath);
+}
+
+/**
+ * Replaces local image paths (absolute paths or file:// URLs) with data URLs, so an export works on another
+ * machine. Images above DISPLAY_EMBED_MAX_BYTES stay as path and are reported.
+ */
+function embedLocalImages(value, warnings) {
+    if (Array.isArray(value)) {
+        return value.map(item => embedLocalImages(item, warnings));
+    }
+    if (value && typeof value === 'object') {
+        const result = {};
+        for (const [key, item] of Object.entries(value)) {
+            result[key] = embedLocalImages(item, warnings);
+        }
+        return result;
+    }
+    if (typeof value !== 'string') {
+        return value;
+    }
+
+    let filePath = null;
+    if (value.startsWith('file://')) {
+        try {
+            filePath = require('node:url').fileURLToPath(value);
+        } catch {
+            return value;
+        }
+    } else if (path.isAbsolute(value)) {
+        filePath = value;
+    }
+    const mime = filePath ? IMAGE_MIME_TYPES[path.extname(filePath).toLowerCase()] : null;
+    if (!mime) {
+        return value;
+    }
+
+    try {
+        const stat = fs.statSync(filePath);
+        if (!stat.isFile()) {
+            return value;
+        }
+        if (stat.size > DISPLAY_EMBED_MAX_BYTES) {
+            warnings.push(`${filePath}: larger than 2 MB, not embedded`);
+            return value;
+        }
+        return `data:${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
+    } catch (error) {
+        warnings.push(`${filePath}: not readable (${error.message}), not embedded`);
+        return value;
+    }
+}
+
+ipcMain.handle('display:get-config', async () => {
+    try {
+        const configPath = getDisplayConfigPath();
+        if (!fs.existsSync(configPath)) {
+            return null;
+        }
+        return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+    } catch (error) {
+        console.warn('[MainProcess] Failed to read display config:', error);
+        return null;
+    }
+});
+
+ipcMain.handle('display:set-config', async (event, config) => {
+    if (!isDisplayEnvelope(config)) {
+        return {success: false, error: 'invalid display config'};
+    }
+    try {
+        writeJsonAtomic(getDisplayConfigPath(), config);
+    } catch (error) {
+        console.error('[MainProcess] Failed to write display config:', error);
+        return {success: false, error: error.message};
+    }
+    BrowserWindow.getAllWindows().forEach(window => {
+        if (window.webContents.id !== event.sender.id) {
+            window.webContents.send('display:config-changed');
+        }
+    });
+    return {success: true};
+});
+
+ipcMain.handle('display:export', async (event, {envelope, defaultName}) => {
+    if (!isDisplayEnvelope(envelope)) {
+        return {canceled: false, error: 'invalid export'};
+    }
+    const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
+        defaultPath: path.join(app.getPath('documents'), `${(defaultName || 'anzeige').replace(/[\\/:*?"<>|]/g, '_')}.srdisplay`),
+        filters: [{name: 'SwimResults Anzeige', extensions: ['srdisplay']}]
+    });
+    if (result.canceled || !result.filePath) {
+        return {canceled: true};
+    }
+    try {
+        const warnings = [];
+        const embedded = embedLocalImages(envelope, warnings);
+        fs.writeFileSync(result.filePath, JSON.stringify(embedded, null, 2), 'utf-8');
+        return {canceled: false, filePath: result.filePath, warnings};
+    } catch (error) {
+        return {canceled: false, error: error.message};
+    }
+});
+
+ipcMain.handle('display:import', async (event) => {
+    const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+        properties: ['openFile'],
+        filters: [
+            {name: 'SwimResults Anzeige', extensions: ['srdisplay', 'json']},
+            {name: 'All Files', extensions: ['*']}
+        ]
+    });
+    if (result.canceled || result.filePaths.length === 0) {
+        return {canceled: true};
+    }
+    const filePath = result.filePaths[0];
+    try {
+        if (fs.statSync(filePath).size > DISPLAY_IMPORT_MAX_BYTES) {
+            return {canceled: false, filePath, error: 'file too large'};
+        }
+        return {canceled: false, filePath, content: JSON.parse(fs.readFileSync(filePath, 'utf-8'))};
+    } catch (error) {
+        return {canceled: false, filePath, error: error.message};
+    }
+});
+
 // Display model (docs/plans/display.md): built and pushed by the main window, read by display windows.
 // Same notify-then-query pattern as alge:*; the sender is not notified (it already has the model).
 ipcMain.on('display:update-model', (event, model) => {

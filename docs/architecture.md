@@ -34,7 +34,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | Routes | [`app.routes.ts`](../src/app/app.routes.ts) |
 | Providers (hash router, i18n, OAuth, interceptors) | [`app.config.ts`](../src/app/app.config.ts) |
 | Shell vs display layout switch | [`app.component.ts`](../src/app/app.component.ts) |
-| Display model (built in the main window, shared with display windows) | [`src/app/display/`](../src/app/display/): `model/display-model.ts`, pure `functions/` (merge, sort/rank, formatting), `service/display-data.service.ts` (builder), `service/display-model.service.ts` (IPC sync) |
+| Display model (built in the main window, shared with display windows) | [`src/app/display/`](../src/app/display/): `model/display-model.ts`, pure `functions/` (merge, sort/rank, formatting), `service/display-data.service.ts` (builder), `service/display-model.service.ts` (IPC sync). Configuration: `model/display-profile.ts` (profile/config types), `model/display-presets.ts` (`DEFAULT_PROFILE` + 7 presets), `functions/display-config.functions.ts` (resolve, validate, migrate, export/import), `service/display-config.service.ts` |
 | Shared timing state (heat, running state) | [`timing-state.service.ts`](../src/app/core/service/timing-state.service.ts) |
 | ALGE parsing + cross-window IPC sync | [`alge.service.ts`](../src/app/core/service/alge.service.ts) |
 | OMEGA parsing (OSM6 / UNT4) | [`omega.service.ts`](../src/app/core/service/omega.service.ts) |
@@ -97,15 +97,17 @@ Splits (`Competitor.splits`) are keyed by **metres** for all sources (OMEGA: lap
 
 **Display model:** [`DisplayDataService`](../src/app/display/service/display-data.service.ts) runs in the main window only (started by `AppComponent`; it skips itself when the URL hash is `#/display` in Electron, which is why `window:create-display` loads `/#/display` directly). It merges the timing state, the last finish snapshot and API data (event, start list, heat count, next heat; cached per meeting, responses after a meeting change are dropped) into a JSON `DisplayModel` with the pure `buildDisplayModel()`. Timing names win over API names field by field (`timingFirst`); timing names left over from the previous heat are ignored until they change. `DisplayModelService.publish()` sends it with `display:update-model`; main stores it and sends `display:model-changed` to the other windows, which re-read it with `display:get-model`. Without Electron the model stays in memory. No meeting or API errors → timing data only.
 
+**Display configuration:** profiles (look, layout, columns, scenes, automation) live in `display-config.json` in `userData` (not `settings.json`). Stored profiles are partial: `resolveProfile()` fills them from their preset (`basedOn`) and `DEFAULT_PROFILE`, and applies the final overrides for finals. The 7 presets are built in and read-only (ids `preset-*`). `DisplayConfigService` validates and migrates everything it reads (`validateDisplayConfig`: unknown keys/invalid values are dropped with a warning, a wrong `format` or a newer `version` is an error); `main.js` only checks the envelope, writes atomically and sends `display:config-changed` to the other windows. Export/import: `.srdisplay` files (`{format: 'swimresults-display', version, exportedAt, profiles}`), written/read by `main.js` with save/open dialogs; on export local image paths are embedded as data URLs (max. 2 MB each). Browser fallback: `localStorage` (`displayConfig`), export as download, import via `importText()`.
+
 **Display window:** the renderer sends `alge:update-*` to main. Main stores the value and broadcasts `alge:state-changed:*`, and every window re-reads with `alge:get-*`. Details: [ipc-communication.md](ipc-communication.md).
 
 ## IPC channels (`main.js`)
 
 | Kind | Channels |
 | --- | --- |
-| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening` |
+| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening` |
 | `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `display:update-model` (deduped by `version`) |
-| main → renderer | `alge:state-changed:<type>`, `display:model-changed` (to all windows except the sender), `view-mode:changed`, `serial:message`, `serial:status`, `serial:error` |
+| main → renderer | `alge:state-changed:<type>`, `display:model-changed` and `display:config-changed` (to all windows except the sender), `view-mode:changed`, `serial:message`, `serial:status`, `serial:error` |
 
 When you add a channel, update both sides and this table.
 

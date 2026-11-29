@@ -11,6 +11,7 @@ import {
   eventsAfter, nextHeatInEvent, plannedStartOf, toDisplayEvent, toDisplayMeeting, toDisplayStart, Translator
 } from '../functions/display-model.functions';
 import {DisplayModelService} from './display-model.service';
+import {DisplayConfigService} from './display-config.service';
 
 interface HeatKey {
   event: number;
@@ -56,8 +57,9 @@ export class DisplayDataService implements OnDestroy {
   private translate = inject(TranslateService);
   private electron = inject(ElectronService);
   private displayModel = inject(DisplayModelService);
+  private displayConfig = inject(DisplayConfigService);
 
-  /** Build options; come from the display profile in a later step. */
+  /** Build options. `nameSource` follows the display config; sort key/ranking are re-applied per profile by the renderer. */
   options: DisplayBuildOptions = {...DEFAULT_BUILD_OPTIONS};
 
   private subscriptions = new Subscription();
@@ -102,6 +104,10 @@ export class DisplayDataService implements OnDestroy {
       this.rebuild();
     }));
     this.subscriptions.add(this.translate.onLangChange.subscribe(() => this.rebuild()));
+    this.subscriptions.add(this.displayConfig.config.subscribe(config => {
+      this.options = {...this.options, nameSource: config.nameSource};
+      this.rebuild();
+    }));
   }
 
   ngOnDestroy() {

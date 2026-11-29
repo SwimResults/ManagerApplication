@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **steps 0–2 done**, steps 3–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **steps 0–3 done**, steps 4–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -406,7 +406,31 @@ Original scope:
   (browser fallback: in-memory).
 - Temporary: show the model in the existing display (event full name, names from API) to prove the data path.
 
-### Step 3 — Config model, defaults, presets, persistence
+### Step 3 — Config model, defaults, presets, persistence ✅ (2026-11-29)
+
+Done: `model/display-profile.ts` (types + allowed values as constants), `model/display-presets.ts` (`DEFAULT_PROFILE` =
+"Klassisch dunkel", `STANDARD_SCENES`, 7 presets as partial profiles), `functions/display-config.functions.ts`
+(`resolveProfile` with final overrides, `deepMerge`, schema-based `sanitizeProfile`, `validateDisplayConfig`,
+`migrateDisplayConfig` with a `DISPLAY_MIGRATIONS` table, `createExportEnvelope`, `importProfiles`,
+`duplicateProfile`, `uniqueName`), `service/display-config.service.ts` (load/save, profile management,
+export/import; browser: `localStorage`). `main.js`: `display-config.json` (atomic write), `display:get-config` /
+`set-config` / `config-changed`, `display:export` / `display:import` (dialogs, `.srdisplay`, local images embedded
+as data URLs up to 2 MB). `DisplayDataService` takes `nameSource` from the config. Specs for all of it (159 total).
+The IPC handlers were not run in Electron yet (needs the GUI); the renderer side is tested in the browser fallback.
+
+Details/deviations from the design above:
+- Validation and migration run in the renderer (TypeScript, tested); `main.js` only checks the envelope.
+- `nameSource` is **global** in the config (the model is built once for all displays), not per profile. Sort key and
+  ranking stay per profile; the renderer re-sorts `model.result.lanes` with `sortAndRank()` (step 4).
+- `results.showSeconds` dropped (same as `automation.resultsSeconds`); added `automation.breakAfterMinutes` (auto
+  break), `canvas.reducedMotion`, `table.splitColumns`, `header.customText` / `header.finalBadgeText`
+  (`finalOverrides.title` sets it), `footer.tickerText` / `footer.sponsors`, name format `first` (Kinderschwimmen).
+- Stored scenes merge by id with the base scenes (built-in options), unknown ids with a `type` are custom scenes.
+  Arrays (columns, header items) replace the base's array.
+- Preset ids start with `preset-` and cannot be saved, renamed or deleted; exporting a preset writes a profile
+  `basedOn` it. Import assigns new ids/names on conflict and drops unknown `basedOn` with a warning.
+
+Original scope:
 - `DisplayProfile` types, `DEFAULT_PROFILE`, presets, `resolveProfile(profile)` (fill defaults, apply final overrides),
   `validateDisplayConfig`, `migrateDisplayConfig`, export/import envelope. Unit tests.
 - `main.js`: `display-config.json`, `display:get-config` / `set-config` / `config-changed`, `display:export` /

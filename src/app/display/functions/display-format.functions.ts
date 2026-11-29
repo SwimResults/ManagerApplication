@@ -1,6 +1,8 @@
 import {ALGE_UNITS_PER_SECOND} from '../../core/function/manual-timing.functions';
 
-export type NameFormat = 'first last' | 'last, first' | 'LAST first' | 'f. last' | 'last';
+import {NAME_FORMATS} from '../model/display-profile';
+
+export type NameFormat = typeof NAME_FORMATS[number];
 
 export interface NameParts {
   name: string;
@@ -42,6 +44,8 @@ export function formatDisplayName(parts: NameParts, format: NameFormat): string 
       return first && last ? `${first.charAt(0)}. ${last}` : last || first;
     case 'last':
       return last || first;
+    case 'first':
+      return first || last;
   }
 }
 
