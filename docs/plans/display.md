@@ -1,6 +1,6 @@
 # Plan: configurable live display (projector / LED wall)
 
-Status: **steps 0–6 done**, steps 7–8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
+Status: **steps 0–7 done**, step 8 open · Created 2026-11-29 · Repo: ManagerApplication (no backend change needed for v1)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md),
 [../ipc-communication.md](../ipc-communication.md), [../design.md](../design.md) (design rules for the *control* UI;
@@ -538,7 +538,31 @@ Original scope:
 - Route, sidebar entry, editor tabs, preview with aspect/lane/scene selectors, demo race simulator, profile management,
   export/import, reset, small undo history. Live apply (debounced).
 
-### Step 7 — Multiple windows and screens
+### Step 7 — Multiple windows and screens ✅ (2026-11-29)
+
+Done: `main.js` `window:create-display` with options `{profileId, screenId, fullscreen, title, pixel}` (windowed,
+fullscreen — simple fullscreen on macOS —, or pixel window: frameless, exact size at x/y on the screen, always on
+top), `displayWindows` registry, `display:list-screens` / `list-windows` / `close-window` / `set-window-profile` /
+`identify-screens`, `display:windows-changed` / `screens-changed` broadcasts (screen plugged in/out), display windows
+close with the main window, theme updates skip display windows by registry (the old `includes('#/display')` check also
+matched `#/display-setup`). Renderer: pure `functions/display-window.functions.ts` (suggested screen, one assignment
+per screen, what to restore), `service/display-window.service.ts`, control panel with screen select, fullscreen,
+open, "Bildschirme zeigen", "Zuletzt verwendete öffnen (n)" and the list of open windows (switch profile, close;
+compact: open + list). Display window: `?pixelWindow=1` draws the pixel area at 0,0; pointer hidden after 2 s.
+Material Symbols bundled via `material-symbols` (Apache-2.0, 5.4 MB font served locally; the Google Fonts link is
+gone). `ElectronService.openDisplayWindow` removed. Specs (223 total, the IPC path with a fake `ipcRenderer`).
+
+Not run in Electron here (needs the GUI and real screens): please check opening on a second screen, fullscreen,
+a pixel window, switching profiles and "Bildschirme zeigen".
+
+Details/deviations:
+- "Remember the last assignment per screen" = preselect profile/fullscreen for a screen and the restore button;
+  displays are not reopened automatically at app start.
+- Switching a pixel window (or to a pixel profile) closes and reopens the window, since size/position change.
+- Fullscreen is left with the window menu / OS shortcut or by closing it from the control panel (Esc is the
+  "automatic" scene key).
+
+Original scope:
 - `window:create-display` options (screen, fullscreen/kiosk, profile), `display:list-screens`, window list/close,
   remember the last assignment per screen. For pixel-mode profiles: frameless window at the exact pixel size and
   position (`x`, `y` on the chosen screen), always on top, cursor hidden. Optional: bundle the Material Symbols icon font for offline use.

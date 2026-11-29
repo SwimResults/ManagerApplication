@@ -33,6 +33,13 @@ describe('DisplayControlComponent', () => {
     expect(scenes.overridesValue[DEFAULT_PRESET_ID]).toBeUndefined();
   });
 
+  it('opens a display in the browser as a new tab', async () => {
+    const open = spyOn(window, 'open');
+    (fixture.nativeElement.querySelector('[box-actions]') as HTMLButtonElement).click();
+    await new Promise(resolve => setTimeout(resolve));
+    expect(open).toHaveBeenCalledWith('#/display/preset-classic-dark', '_blank');
+  });
+
   it('pins the current scene when switching off auto', () => {
     buttons()[0].click();
     expect(scenes.overridesValue[DEFAULT_PRESET_ID].scene).toBe('live');

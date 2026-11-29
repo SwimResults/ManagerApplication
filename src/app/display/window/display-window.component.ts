@@ -21,7 +21,9 @@ import {currentScene, sceneForKey} from '../functions/display-scene.functions';
   selector: 'sr-display-window',
   imports: [DisplayRendererComponent],
   template: `<sr-display-renderer [profile]="profile()" [model]="model()" [scene]="scene()"/>`,
-  styles: `:host { position: fixed; inset: 0; display: block; background: #000; }`,
+  styles: `:host { position: fixed; inset: 0; display: block; background: #000; }
+    :host(.hide-cursor) { cursor: none; }`,
+  host: {'[class.hide-cursor]': 'cursorHidden()'},
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DisplayWindowComponent {
@@ -37,12 +39,26 @@ export class DisplayWindowComponent {
   private overrides = toSignal(this.sceneService.overrides, {initialValue: this.sceneService.overridesValue});
   /** Ticks every second for the time-based automatic flow. */
   private now = signal(new Date());
+  /** The mouse pointer is hidden 2 s after the last movement. */
+  cursorHidden = signal(false);
+  private cursorTimer?: ReturnType<typeof setTimeout>;
 
   private demo = computed(() => this.query().get('demo'));
 
   constructor() {
     const timer = setInterval(() => this.now.set(new Date()), 1000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      clearTimeout(this.cursorTimer);
+    });
+    this.onMouseMove();
+  }
+
+  @HostListener('document:mousemove')
+  onMouseMove() {
+    this.cursorHidden.set(false);
+    clearTimeout(this.cursorTimer);
+    this.cursorTimer = setTimeout(() => this.cursorHidden.set(true), 2000);
   }
 
   model = computed(() => {
@@ -84,7 +100,13 @@ export class DisplayWindowComponent {
     const model = this.model();
     const event = type === 'results' ? (model.result?.eventInfo ?? model.event) : model.event;
     const final = !!event?.isFinal && (type === 'live' || type === 'results');
-    return final ? this.configService.resolve(this.profileId(), {final: true}) : base;
+    let profile = final ? this.configService.resolve(this.profileId(), {final: true}) : base;
+    // a pixel window is already placed at the pixel area's position: draw at its origin
+    const pixel = profile.canvas.pixel;
+    if (this.query().get('pixelWindow') === '1' && pixel?.enabled) {
+      profile = {...profile, canvas: {...profile.canvas, pixel: {...pixel, x: 0, y: 0}}};
+    }
+    return profile;
   });
 
   @HostListener('document:keydown', ['$event'])

@@ -8,6 +8,7 @@ import {ElectronService} from '../../core/service/electron.service';
 import {DisplayConfigService} from '../service/display-config.service';
 import {DisplayModelService} from '../service/display-model.service';
 import {DisplaySceneService} from '../service/display-scene.service';
+import {DisplayWindowService} from '../service/display-window.service';
 import {allProfiles} from '../functions/display-config.functions';
 import {currentScene, sceneForKey, sceneLabel, selectableScenes, shortcutFor} from '../functions/display-scene.functions';
 
@@ -31,6 +32,7 @@ export class DisplayControlComponent {
   private electron = inject(ElectronService);
   private configService = inject(DisplayConfigService);
   private sceneService = inject(DisplaySceneService);
+  windowService = inject(DisplayWindowService);
 
   private config = toSignal(this.configService.config, {initialValue: this.configService.configValue});
   private model = toSignal(inject(DisplayModelService).model, {initialValue: inject(DisplayModelService).modelValue});
@@ -39,6 +41,32 @@ export class DisplayControlComponent {
   private selectedId = signal<string | null>(null);
 
   readonly isElectron = this.electron.isElectron;
+
+  screens = toSignal(this.windowService.screens, {initialValue: this.windowService.screensValue});
+  windows = toSignal(this.windowService.windows, {initialValue: this.windowService.windowsValue});
+  /** Screen chosen for the next window; undefined = suggestion (a free secondary screen). */
+  private chosenScreen = signal<number | undefined>(undefined);
+  screenId = computed(() => {
+    const chosen = this.chosenScreen();
+    const screens = this.screens();
+    if (chosen !== undefined && screens.some(s => s.id === chosen)) return chosen;
+    this.windows();
+    return this.windowService.defaultScreenId();
+  });
+  /** null = use the last setting for the chosen screen. */
+  private chosenFullscreen = signal<boolean | null>(null);
+  fullscreen = computed(() => {
+    const chosen = this.chosenFullscreen();
+    if (chosen !== null) return chosen;
+    this.config();
+    return this.windowService.lastAssignment(this.screenId())?.fullscreen ?? this.screens().length > 1;
+  });
+  restorable = computed(() => {
+    this.config();
+    this.screens();
+    this.windows();
+    return this.windowService.restorable().length;
+  });
 
   profiles = computed(() => allProfiles(this.config()).map(p => ({id: p.id, name: p.name})));
   profileId = computed(() => {
@@ -85,8 +113,44 @@ export class DisplayControlComponent {
     else this.sceneService.setManual(this.profile().id, decision.scene);
   }
 
+  setScreen(id: number) {
+    this.chosenScreen.set(id);
+    this.chosenFullscreen.set(null);
+    // suggest the profile last used on that screen
+    const last = this.windowService.lastAssignment(id);
+    if (last && this.profiles().some(p => p.id === last.profileId)) this.selectedId.set(last.profileId);
+  }
+
+  setFullscreen(on: boolean) {
+    this.chosenFullscreen.set(on);
+  }
+
   openDisplay() {
-    void this.electron.openDisplayWindow();
+    void this.windowService.open({profileId: this.profile().id, screenId: this.screenId(), fullscreen: this.fullscreen()});
+  }
+
+  profileName(id: string | null): string {
+    return this.profiles().find(p => p.id === id)?.name ?? id ?? '';
+  }
+
+  screenName(id: number): string {
+    return this.screens().find(s => s.id === id)?.label ?? '';
+  }
+
+  switchProfile(windowId: number, profileId: string) {
+    void this.windowService.setProfile(windowId, profileId);
+  }
+
+  closeWindow(windowId: number) {
+    void this.windowService.close(windowId);
+  }
+
+  identify() {
+    void this.windowService.identifyScreens();
+  }
+
+  restore() {
+    void this.windowService.restore();
   }
 
   @HostListener('document:keydown', ['$event'])

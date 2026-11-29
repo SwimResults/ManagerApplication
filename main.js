@@ -1,4 +1,4 @@
-const {app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme} = require('electron/main')
+const {app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme, screen} = require('electron/main')
 const path = require('node:path')
 const fs = require('node:fs')
 const dgram = require('node:dgram')
@@ -728,6 +728,13 @@ function createWindow() {
 
     win.loadURL(`http://127.0.0.1:${HTTP_PORT}`)
 
+    // the main window builds the display model; without it the displays would freeze, so close them too
+    win.on('closed', () => {
+        displayWindows.forEach(entry => {
+            if (!entry.window.isDestroyed()) entry.window.close();
+        });
+    })
+
     // Open dev tools for debugging
     // win.webContents.openDevTools()
 
@@ -1051,57 +1058,209 @@ ipcMain.on('alge:update-udp-active', (event, active) => {
 });
 
 // Handler for creating a new display window
-ipcMain.handle('window:create-display', async () => {
-    console.log('=== IPC Handler: window:create-display called ===');
+// --- Display windows (docs/plans/display.md step 7) ----------------------------------------------------------
+// Each display window shows one profile (#/display/<profileId>) on one screen: windowed, fullscreen, or as a
+// frameless pixel-exact window for LED walls. Open windows are tracked here and listed to the renderer.
+
+/** windowId -> {window, profileId, screenId, fullscreen, pixel, title} */
+const displayWindows = new Map();
+
+function screenLabel(display, index) {
+    const size = `${display.size.width}×${display.size.height}`;
+    return display.label ? `${display.label} (${size})` : `Bildschirm ${index + 1} (${size})`;
+}
+
+function listScreens() {
+    const primaryId = screen.getPrimaryDisplay().id;
+    return screen.getAllDisplays().map((display, index) => ({
+        id: display.id,
+        index: index + 1,
+        label: screenLabel(display, index),
+        bounds: display.bounds,
+        scaleFactor: display.scaleFactor,
+        primary: display.id === primaryId
+    }));
+}
+
+function listDisplayWindows() {
+    return [...displayWindows.entries()].map(([windowId, entry]) => ({
+        windowId,
+        profileId: entry.profileId,
+        screenId: entry.screenId,
+        fullscreen: entry.fullscreen,
+        pixel: !!entry.pixel,
+        title: entry.title,
+        bounds: entry.window.isDestroyed() ? null : entry.window.getBounds()
+    }));
+}
+
+function broadcastToAll(channel) {
+    BrowserWindow.getAllWindows().forEach(window => window.webContents.send(channel));
+}
+
+function displayUrl(profileId, pixel) {
+    const route = profileId ? `/display/${encodeURIComponent(profileId)}` : '/display';
+    return `http://127.0.0.1:${HTTP_PORT}/#${route}${pixel ? '?pixelWindow=1' : ''}`;
+}
+
+/**
+ * options: {profileId?, screenId?, fullscreen?, title?, pixel?: {width, height, x, y}}
+ * Pixel windows are frameless, exactly width×height at x/y on the screen, always on top.
+ */
+function createDisplayWindow(options = {}) {
+    const displays = screen.getAllDisplays();
+    const target = displays.find(d => d.id === options.screenId) || screen.getPrimaryDisplay();
+    const pixel = options.pixel && options.pixel.width > 0 && options.pixel.height > 0 ? options.pixel : null;
+    const common = {
+        backgroundColor: '#000000', // the display is drawn on black
+        icon: `file://${__dirname}/dist/assets/logo.png`,
+        title: options.title || 'SwimResults Anzeige',
+        show: false,
+        webPreferences: {
+            nodeIntegration: true,
+            contextIsolation: false,
+            webSecurity: false
+        }
+    };
+
+    let window;
+    if (pixel) {
+        window = new BrowserWindow({
+            ...common,
+            x: target.bounds.x + Math.round(pixel.x || 0),
+            y: target.bounds.y + Math.round(pixel.y || 0),
+            width: Math.round(pixel.width),
+            height: Math.round(pixel.height),
+            frame: false,
+            resizable: false,
+            movable: false,
+            hasShadow: false,
+            enableLargerThanScreen: true,
+            useContentSize: true,
+            alwaysOnTop: true
+        });
+        window.setAlwaysOnTop(true, 'screen-saver');
+        window.setMenuBarVisibility(false);
+    } else {
+        const width = Math.min(1400, target.workArea.width);
+        const height = Math.min(800, target.workArea.height);
+        window = new BrowserWindow({
+            ...common,
+            x: target.workArea.x + Math.round((target.workArea.width - width) / 2),
+            y: target.workArea.y + Math.round((target.workArea.height - height) / 2),
+            width,
+            height
+        });
+        if (options.fullscreen) {
+            window.setMenuBarVisibility(false);
+        }
+    }
+
+    window.once('ready-to-show', () => {
+        if (!pixel && options.fullscreen) {
+            // macOS: "simple" fullscreen stays on the chosen screen and opens no new space
+            if (process.platform === 'darwin') {
+                window.setSimpleFullScreen(true);
+            } else {
+                window.setFullScreen(true);
+            }
+        }
+        window.show();
+    });
+
+    const id = window.id;
+    displayWindows.set(id, {
+        window,
+        profileId: options.profileId || null,
+        screenId: target.id,
+        fullscreen: !!options.fullscreen && !pixel,
+        pixel,
+        title: common.title
+    });
+    window.on('closed', () => {
+        displayWindows.delete(id);
+        broadcastToAll('display:windows-changed');
+    });
+    window.on('moved', () => {
+        const entry = displayWindows.get(id);
+        if (entry && !window.isDestroyed()) {
+            entry.screenId = screen.getDisplayMatching(window.getBounds()).id;
+            broadcastToAll('display:windows-changed');
+        }
+    });
+
+    // load the display route directly, so the app knows from the start that this is a display window
+    window.loadURL(displayUrl(options.profileId, !!pixel));
+    broadcastToAll('display:windows-changed');
+    return id;
+}
+
+ipcMain.handle('window:create-display', async (event, options) => {
     try {
-        console.log('Creating new BrowserWindow for display...');
-        const displayWindow = new BrowserWindow({
-            width: 1400,
-            height: 800,
-            backgroundColor: '#0f0f0f', // beamer display is always dark
-            icon: `file://${__dirname}/dist/assets/logo.png`,
-            webPreferences: {
-                nodeIntegration: true,
-                contextIsolation: false,
-                webSecurity: false
-            },
-            title: "Live Timing Display"
-        });
-
-        console.log('Window created, window ID:', displayWindow.id);
-
-        // Load the display route directly, so the app knows from the start that this is a display window
-        // (DisplayDataService must only run in the main window).
-        const displayUrl = `http://127.0.0.1:${HTTP_PORT}/#/display`;
-        console.log('Loading base URL: ' + displayUrl);
-        displayWindow.loadURL(displayUrl);
-
-        // Fallback: make sure the display route is active once loaded
-        displayWindow.webContents.on('did-finish-load', () => {
-            console.log('Page loaded, navigating to /display route');
-            displayWindow.webContents.executeJavaScript(`
-                window.location.hash = '#/display';
-                console.log('Navigation to #/display executed');
-            `).catch(err => {
-                console.error('Error navigating:', err);
-            });
-        });
-
-        // Open dev tools for debugging
-        //displayWindow.webContents.openDevTools();
-
-        console.log('Window setup complete');
-        return {
-            success: true,
-            windowId: displayWindow.id
-        };
+        return {success: true, windowId: createDisplayWindow(options || {})};
     } catch (error) {
         console.error('Error creating display window:', error);
-        return {
-            success: false,
-            error: error.message
-        };
+        return {success: false, error: error.message};
     }
+});
+
+ipcMain.handle('display:list-screens', async () => listScreens());
+
+ipcMain.handle('display:list-windows', async () => listDisplayWindows());
+
+ipcMain.handle('display:close-window', async (event, windowId) => {
+    const entry = displayWindows.get(windowId);
+    if (!entry) {
+        return {success: false};
+    }
+    entry.window.close();
+    return {success: true};
+});
+
+/** Switch an open window to another profile (hash navigation, no reload). Pixel windows are reopened instead. */
+ipcMain.handle('display:set-window-profile', async (event, {windowId, profileId, title}) => {
+    const entry = displayWindows.get(windowId);
+    if (!entry || entry.window.isDestroyed()) {
+        return {success: false};
+    }
+    entry.profileId = profileId;
+    if (title) {
+        entry.title = title;
+        entry.window.setTitle(title);
+    }
+    const hash = `#/display/${encodeURIComponent(profileId)}${entry.pixel ? '?pixelWindow=1' : ''}`;
+    await entry.window.webContents.executeJavaScript(`window.location.hash = ${JSON.stringify(hash)}; true`);
+    broadcastToAll('display:windows-changed');
+    return {success: true};
+});
+
+/** Shows the screen number big on every screen for a few seconds, to pick the right one. */
+ipcMain.handle('display:identify-screens', async () => {
+    listScreens().forEach(info => {
+        const display = screen.getAllDisplays().find(d => d.id === info.id);
+        const size = 260;
+        const overlay = new BrowserWindow({
+            x: display.bounds.x + Math.round((display.bounds.width - size) / 2),
+            y: display.bounds.y + Math.round((display.bounds.height - size) / 2),
+            width: size,
+            height: size,
+            frame: false,
+            transparent: true,
+            alwaysOnTop: true,
+            focusable: false,
+            skipTaskbar: true,
+            resizable: false,
+            hasShadow: false
+        });
+        overlay.setIgnoreMouseEvents(true);
+        const html = `<html><body style="margin:0;display:flex;align-items:center;justify-content:center;height:100vh;` +
+            `background:rgba(0,0,0,.75);color:#fff;font:700 180px system-ui;border-radius:24px">${info.index}</body></html>`;
+        overlay.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+        setTimeout(() => {
+            if (!overlay.isDestroyed()) overlay.close();
+        }, 3000);
+    });
+    return {success: true};
 });
 
 app.whenReady().then(() => {
@@ -1112,9 +1271,14 @@ app.whenReady().then(() => {
     // theme switched in the menu, or the OS changed while on "System"
     nativeTheme.on('updated', () => {
         BrowserWindow.getAllWindows()
-            // the beamer display window is always dark
-            .filter(window => !window.webContents.getURL().includes('#/display'))
+            // display windows are drawn on black; they are not themed
+            .filter(window => !displayWindows.has(window.id))
             .forEach(window => window.setBackgroundColor(themeBackgroundColor()));
+    });
+
+    // projector or LED wall plugged in or removed
+    ['display-added', 'display-removed', 'display-metrics-changed'].forEach(name => {
+        screen.on(name, () => broadcastToAll('display:screens-changed'));
     });
     createApplicationMenu();
 

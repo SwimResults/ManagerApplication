@@ -901,6 +901,18 @@
                 "nextHeat": "Nächster",
                 "startList": "Start"
             }
+        },
+        "WINDOWS": {
+            "SCREEN": "Bildschirm",
+            "PRIMARY": "Hauptbildschirm",
+            "FULLSCREEN": "Vollbild",
+            "PIXEL": "Pixel",
+            "OPEN": "Öffnen",
+            "CLOSE": "Schließen",
+            "IDENTIFY": "Bildschirme zeigen",
+            "IDENTIFY_HINT": "Zeigt auf jedem Bildschirm kurz seine Nummer",
+            "RESTORE": "Zuletzt verwendete öffnen ({{count}})",
+            "OPEN_HINT": "Öffnet die Anzeige auf dem vorgeschlagenen Bildschirm (ein freier Zweitbildschirm)"
         }
     }
 }

@@ -897,6 +897,18 @@
                 "nextHeat": "Next",
                 "startList": "Start"
             }
+        },
+        "WINDOWS": {
+            "SCREEN": "Screen",
+            "PRIMARY": "main screen",
+            "FULLSCREEN": "Fullscreen",
+            "PIXEL": "Pixel",
+            "OPEN": "Open",
+            "CLOSE": "Close",
+            "IDENTIFY": "Identify screens",
+            "IDENTIFY_HINT": "Shows each screen's number on it for a moment",
+            "RESTORE": "Open last used ({{count}})",
+            "OPEN_HINT": "Opens the display on the suggested screen (a free secondary screen)"
         }
     }
 }
