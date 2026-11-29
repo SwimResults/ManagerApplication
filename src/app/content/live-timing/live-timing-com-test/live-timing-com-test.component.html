@@ -1,109 +1,94 @@
-<div class="live-timing-old-container com-test-container">
-	<h1>Serial COM Test</h1>
+<div class="page">
+    <header class="page-header">
+        <h1>Serial COM Test</h1>
+        <div class="page-actions">
+            <span class="status-badge {{ status.isListening ? 'success' : '' }}">{{ 'STATE.' + (status.isListening ? 'LISTENING' : 'STOPPED') | translate }}</span>
+        </div>
+    </header>
 
-	<div class="live-timing-grid com-test-grid">
-		<div class="settings-section">
-			<h4>Connection</h4>
+    <div class="page-grid">
+        <sr-group-box boxTitle="{{ 'COM_TEST.CONNECTION' | translate }}">
+            <button box-actions class="ghost" (click)="refreshPorts()" [disabled]="isLoadingPorts || isBusy || status.isListening">
+                <mat-icon>refresh</mat-icon>
+                {{ (isLoadingPorts ? 'SETTINGS.LIVE_TIMING.REFRESHING' : 'SETTINGS.LIVE_TIMING.REFRESH_PORTS') | translate }}
+            </button>
 
-			<div class="form-field">
-				<label for="com-port">Port</label>
-				<select id="com-port" [(ngModel)]="selectedPortPath" [disabled]="status.isListening || isBusy || isLoadingPorts">
-					<option value="" disabled>Select a COM port</option>
-					@for (port of ports; track trackByPort($index, port)) {
-						<option [value]="port.path">{{ port.path }}{{ port.manufacturer ? ' (' + port.manufacturer + ')' : '' }}</option>
-					}
-				</select>
-			</div>
+            <div class="form-grid">
+                <label for="com-port">Port</label>
+                <select id="com-port" [(ngModel)]="selectedPortPath" [disabled]="status.isListening || isBusy || isLoadingPorts">
+                    <option value="" disabled>{{ 'SETTINGS.LIVE_TIMING.SELECT_PORT' | translate }}</option>
+                    @for (port of ports; track trackByPort($index, port)) {
+                        <option [value]="port.path">{{ port.path }}{{ port.manufacturer ? ' (' + port.manufacturer + ')' : '' }}</option>
+                    }
+                </select>
+                <label for="baud-rate">Baud Rate</label>
+                <input id="baud-rate" type="number" min="1" [(ngModel)]="baudRate" [disabled]="status.isListening || isBusy">
+                <label for="data-bits">Data Bits</label>
+                <select id="data-bits" [(ngModel)]="dataBits" [disabled]="status.isListening || isBusy">
+                    @for (option of dataBitOptions; track option) {
+                        <option [ngValue]="option">{{ option }}</option>
+                    }
+                </select>
+                <label for="stop-bits">Stop Bits</label>
+                <select id="stop-bits" [(ngModel)]="stopBits" [disabled]="status.isListening || isBusy">
+                    @for (option of stopBitOptions; track option) {
+                        <option [ngValue]="option">{{ option }}</option>
+                    }
+                </select>
+                <label for="parity">Parity</label>
+                <select id="parity" [(ngModel)]="parity" [disabled]="status.isListening || isBusy">
+                    @for (option of parityOptions; track option) {
+                        <option [value]="option">{{ option }}</option>
+                    }
+                </select>
+            </div>
 
-			<div class="form-field">
-				<label for="baud-rate">Baud Rate</label>
-				<input id="baud-rate" type="number" min="1" [(ngModel)]="baudRate" [disabled]="status.isListening || isBusy">
-			</div>
+            <div class="button-row actions">
+                <button class="primary" type="button" (click)="startListening()" [disabled]="!selectedPortPath || status.isListening || isBusy">
+                    <mat-icon>play_arrow</mat-icon> Start
+                </button>
+                <button type="button" (click)="stopListening()" [disabled]="!status.isListening || isBusy">
+                    <mat-icon>stop</mat-icon> Stop
+                </button>
+            </div>
 
-			<div class="form-field">
-				<label for="data-bits">Data Bits</label>
-				<select id="data-bits" [(ngModel)]="dataBits" [disabled]="status.isListening || isBusy">
-					@for (option of dataBitOptions; track option) {
-						<option [ngValue]="option">{{ option }}</option>
-					}
-				</select>
-			</div>
+            @if (status.error) {
+                <div class="notice danger error-notice">
+                    <mat-icon>error</mat-icon>
+                    <span>{{ status.error }}</span>
+                </div>
+            }
+        </sr-group-box>
 
-			<div class="form-field">
-				<label for="stop-bits">Stop Bits</label>
-				<select id="stop-bits" [(ngModel)]="stopBits" [disabled]="status.isListening || isBusy">
-					@for (option of stopBitOptions; track option) {
-						<option [ngValue]="option">{{ option }}</option>
-					}
-				</select>
-			</div>
+        <sr-group-box boxTitle="Status">
+            <dl class="kv">
+                <dt>Port</dt>
+                <dd>{{ status.portPath ?? '–' }}</dd>
+                <dt>{{ 'COM_TEST.MESSAGES' | translate }}</dt>
+                <dd>{{ messages.length }}</dd>
+            </dl>
+        </sr-group-box>
 
-			<div class="form-field">
-				<label for="parity">Parity</label>
-				<select id="parity" [(ngModel)]="parity" [disabled]="status.isListening || isBusy">
-					@for (option of parityOptions; track option) {
-						<option [value]="option">{{ option }}</option>
-					}
-				</select>
-			</div>
+        <sr-group-box class="span-2" boxTitle="{{ 'COM_TEST.RECEIVED' | translate }}">
+            <button box-actions class="ghost" type="button" (click)="clearMessages()" [disabled]="messages.length === 0">
+                {{ 'SETTINGS.LOG.CLEAR' | translate }}
+            </button>
 
-			<div class="service-control com-actions">
-				<span class="service-label">Serial:</span>
-				<div class="button-group">
-					<button type="button" (click)="refreshPorts()" [disabled]="isLoadingPorts || isBusy || status.isListening">
-						{{ isLoadingPorts ? 'Refreshing...' : 'Refresh' }}
-					</button>
-					<button type="button" (click)="startListening()" [disabled]="!selectedPortPath || status.isListening || isBusy">
-						Start
-					</button>
-					<button type="button" (click)="stopListening()" [disabled]="!status.isListening || isBusy">
-						Stop
-					</button>
-					<button type="button" (click)="clearMessages()" [disabled]="messages.length === 0">
-						Clear
-					</button>
-				</div>
-				<span class="status-badge {{status.isListening ? 'success' : 'error'}}">{{ status.isListening ? 'LISTENING' : 'STOPPED' }}</span>
-			</div>
-
-			@if (status.error) {
-				<div class="status-error">Error: {{ status.error }}</div>
-			}
-		</div>
-
-		<sr-group-box boxTitle="Status" class="status-box-wide">
-			<div class="connection-statuses">
-				<div class="connection-status">
-					<span class="connection-label">Port:</span>
-					<span>{{ status.portPath ?? '-' }}</span>
-				</div>
-				<div class="connection-status">
-					<span class="connection-label">Bytes:</span>
-					<span>{{ messages.length }}</span>
-				</div>
-			</div>
-		</sr-group-box>
-
-		<div class="messages settings-section">
-			<h4>Received Messages</h4>
-
-			@if (messages.length === 0) {
-				<p class="empty">No messages received yet.</p>
-			} @else {
-				<ul class="log-list">
-					@for (message of messages; track trackByMessage($index, message)) {
-						<li>
-							<div class="log-line">
-								<span class="time">{{ message.timestamp | date:'HH:mm:ss.SSS' }} ({{ message.byteLength }} bytes)</span>
-								<span class="payload">{{ message.message }}</span>
-							</div>
-							@if (message.hexDump) {
-								<pre class="hex-dump">{{ message.hexDump }}</pre>
-							}
-						</li>
-					}
-				</ul>
-			}
-		</div>
-	</div>
+            @if (messages.length === 0) {
+                <div class="empty-state">{{ 'COM_TEST.NO_MESSAGES' | translate }}</div>
+            } @else {
+                <ul class="log-box messages">
+                    @for (message of messages; track trackByMessage($index, message)) {
+                        <li>
+                            <span class="faint">{{ message.timestamp | date:'HH:mm:ss.SSS' }} · {{ message.byteLength }} B</span>
+                            {{ message.message }}
+                            @if (message.hexDump) {
+                                <pre class="hex-dump">{{ message.hexDump }}</pre>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </sr-group-box>
+    </div>
 </div>

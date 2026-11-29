@@ -1,36 +1,43 @@
-<h1 class="header-title">
-    SwimResults Manager
-</h1>
-
-@if (meetings) {
-    @if (kcUser) {
-        <mat-form-field class="meeting-select" subscriptSizing="dynamic">
-            <mat-select (selectionChange)="meetingSelectionChange($event)" [(ngModel)]="selectedMeeting">
-                @let meetClaims = kcUser['events'];
-                @for (meeting of meetings; track meeting._id) {
-                    @if (meetClaims.includes(meeting.meet_id)) {
-                        <mat-option [value]="meeting">{{ meeting.getFullSeriesNameWithYear() }}</mat-option>
-                    }
-                }
-            </mat-select>
-        </mat-form-field>
-    } @else {
-        <span>Einloggen, um Veranstaltung auszuwählen!</span>
-    }
-}
-
-<ng-container *srIsAuthed="true">
-    @if (kcUser && kcUser['given_name'] && kcUser['family_name']) {
-        <span class="header-user-info">
-                <span>Angemeldet:</span>
-                <b>{{ kcUser["given_name"] + " " + kcUser["family_name"] }}</b>
-            </span>
-    }
-</ng-container>
-<div *srIsAuthed="false" class="no-login">
-    Nicht eingeloggt!
+<div class="brand">
+    <mat-icon>pool</mat-icon>
+    <span>SwimResults Manager</span>
 </div>
 
-<!--app-icon-button icon="more_horiz"></app-icon-button-->
-<app-icon-button icon="login" (btnClicked)="startLogin()" *srIsAuthed="false"></app-icon-button>
-<app-icon-button icon="logout" (btnClicked)="startLogout()" *srIsAuthed="true"></app-icon-button>
+<div class="meeting">
+    @if (kcUser) {
+        <span class="meeting-swatch" [style.background]="selectedMeeting ? 'var(--bg-gradient-1)' : 'transparent'"></span>
+        @let meetClaims = kcUser['events'] ?? [];
+        <select class="meeting-select" [ngModel]="selectedMeeting" (ngModelChange)="meetingSelectionChange($event)"
+                [attr.aria-label]="'SHELL.MEETING' | translate">
+            <option [ngValue]="undefined" disabled>{{ 'SHELL.SELECT_MEETING' | translate }}</option>
+            @for (meeting of meetings; track meeting._id) {
+                @if (meetClaims.includes(meeting.meet_id)) {
+                    <option [ngValue]="meeting">{{ meeting.getFullSeriesNameWithYear() }}</option>
+                }
+            }
+        </select>
+    } @else {
+        <span class="hint">{{ 'SHELL.LOGIN_TO_SELECT' | translate }}</span>
+    }
+</div>
+
+<div class="account">
+    <ng-container *srIsAuthed="true">
+        @if (kcUser && kcUser['given_name']) {
+            <span class="user-name">
+                <mat-icon>account_circle</mat-icon>
+                {{ kcUser['given_name'] }} {{ kcUser['family_name'] }}
+            </span>
+        }
+        <button class="ghost icon-only" (click)="startLogout()" [matTooltip]="'SHELL.LOGOUT' | translate">
+            <mat-icon>logout</mat-icon>
+        </button>
+    </ng-container>
+    <ng-container *srIsAuthed="false">
+        <span class="status-badge warning">{{ 'SHELL.NOT_LOGGED_IN' | translate }}</span>
+        <button class="primary" (click)="startLogin()">
+            <mat-icon>login</mat-icon>
+            {{ 'SHELL.LOGIN' | translate }}
+        </button>
+    </ng-container>
+</div>

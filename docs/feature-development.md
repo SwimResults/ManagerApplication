@@ -16,8 +16,7 @@ Read this before adding a page, a dialog or a new backend call. Process model, I
    so check `meeting.meet_id` before calling the API. Selecting another meeting navigates to `/`.
    [`meetingSelectedGuard`](../src/app/core/guard/meeting-selected.guard.ts) exists but no route uses it yet.
 5. **Strings** through ngx-translate. Add keys to both `public/i18n/de.json` and `en.json`.
-6. **Check:** `npx ng build --configuration development` (passes on `develop`, with Sass `@import` deprecation
-   warnings only). `npm test` doesn't compile at the moment (see architecture.md, "Known technical debt").
+6. **Check:** `npx ng build --configuration development` (passes, with Sass `@import` deprecation warnings only). `npm test` doesn't compile at the moment (see architecture.md, "Known technical debt").
 
 ### Where the page renders
 
@@ -39,21 +38,23 @@ Pages need to scroll inside their area, and dense layouts work better than large
 `settings.json`. In the template use `*srActiveViewMode="[...]"`, in code `ViewModeService.isAllowed([...])`.
 Today simple shows ALGE/OMEGA live timing only, advanced adds manual timing, COM test and the schedule, and expert adds both imports.
 
-## UI building blocks (`src/app/layout/`)
+## UI building blocks
+
+Most layout comes from global classes (`.page`, `.page-header`, `.page-grid`, `.form-grid`, `.status-badge`,
+`.notice`, …) and plain HTML controls; see [design.md](design.md) for the rules and a page skeleton.
+Components in `src/app/layout/`:
 
 | Element | Use |
 | --- | --- |
-| `heading-row` | page heading with `HeadingButton[]` (icon + label + callback), e.g. schedule refresh / create incident |
-| `panel` | titled panel, optional `heatForTimes` shows heat times in the header |
-| `group-box` | bordered box with title, used on the live-timing and import pages |
-| `list/list-view`, `list-tile`, `filter/list-filter-row`, `search-form` | generic list with search/filter |
-| `buttons/btn`, `text-btn`, `flat-btn`, `icon-btn`, `icon-button` | buttons (`icon-button` takes `btnRouterLink` + `tooltip`) |
-| `badge`, `file-icon`, `heat-times`, `vr`, `page-title`, `no-content`, `spinner` | small display elements |
-| `utc-date-time-input` | date/time input that edits UTC values (heat times, incidents) |
+| `group-box` | the panel: `<sr-group-box boxTitle>`, title-bar actions via the `box-actions` attribute, `flush` for edge-to-edge tables |
+| `heading-row` | page header with `HeadingButton[]` (icon + label + callback); same look as `.page-header` |
+| `panel` | titled panel with optional `heatForTimes` (event page start lists) |
+| `element/icon-button` | activity-bar entry (`icon`, `label`, `tooltip`, `btnRouterLink`) |
+| `heat-times`, `no-content`, `spinner`, `utc-date-time-input` | small display elements; the date/time input edits UTC values (heat times, incidents) |
 | `content/starts` (`sr-start-list`, `start-list-tile` + `StartListTileConfig`) | start/result lists, as on the event page |
 
-Most of these are copies of the WebApplication's `layout/element` (moving them into `@swimresults/angular` is on its
-roadmap), so a WebApplication component is often a good template for a new one.
+`list/*`, `nav/*`, `badge`, `file-icon`, `text-btn`, `flat-btn`, `icon-btn`, `vr`, `page-title`, `search-form` are
+unused copies of the WebApplication's elements and haven't been restyled.
 
 **Dialogs:** MatDialog components live in `src/app/content/dialog/`. Open them via
 [`DialogService`](../src/app/core/service/dialog/dialog.service.ts), which passes the current meeting in and hands

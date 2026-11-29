@@ -1,23 +1,26 @@
-<div class="import-view-container">
-    <h1>Automatischer Import</h1>
+<div class="page">
+    <header class="page-header">
+        <h1>{{ 'AUTO_IMPORT.TITLE' | translate }}</h1>
+        <div class="page-actions">
+            <button (click)="addAutoImporter()">
+                <mat-icon>add</mat-icon>
+                {{ 'AUTO_IMPORT.ADD' | translate }}
+            </button>
+        </div>
+    </header>
 
-    <div class="import-section">
+    <div class="importers">
         @for (autoImporter of autoImporters; track autoImporter) {
-            <div class="importer-wrapper" [style.background-color]="getImporterColor(autoImporter)">
-                <sr-group-box boxTitle="Auto-Import - {{ autoImporter }}">
-                    <div class="importer-section">
-                        <sr-auto-import-tool [importerId]="autoImporter"></sr-auto-import-tool>
-                    </div>
-                    <button class="remove-importer-btn" (click)="removeAutoImporter(autoImporter)">
-                        <mat-icon>delete</mat-icon>
-                        Auto-Importer entfernen
-                    </button>
-                </sr-group-box>
-            </div>
+            <sr-group-box class="importer" [style.--importer-color]="getImporterColor(autoImporter)"
+                          boxTitle="{{ 'AUTO_IMPORT.IMPORTER' | translate }} {{ autoImporter }}">
+                <button box-actions class="ghost danger" (click)="removeAutoImporter(autoImporter)">
+                    <mat-icon>delete</mat-icon>
+                    {{ 'AUTO_IMPORT.REMOVE' | translate }}
+                </button>
+                <sr-auto-import-tool [importerId]="autoImporter"></sr-auto-import-tool>
+            </sr-group-box>
+        } @empty {
+            <div class="empty-state">{{ 'AUTO_IMPORT.EMPTY' | translate }}</div>
         }
-        <button class="add-importer-btn" (click)="addAutoImporter()">
-            <mat-icon>add</mat-icon>
-            Auto-Importer hinzufügen
-        </button>
     </div>
 </div>

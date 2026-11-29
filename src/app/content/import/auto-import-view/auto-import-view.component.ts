@@ -2,13 +2,15 @@ import { Component } from '@angular/core';
 import {AutoImportToolComponent} from "../auto-import-tool/auto-import-tool.component";
 import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
 import {MatIcon} from '@angular/material/icon';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
   selector: 'app-auto-import-view',
     imports: [
         AutoImportToolComponent,
         GroupBoxComponent,
-        MatIcon
+        MatIcon,
+        TranslatePipe
     ],
   templateUrl: './auto-import-view.component.html',
   styleUrl: './auto-import-view.component.scss'
@@ -16,18 +18,10 @@ import {MatIcon} from '@angular/material/icon';
 export class AutoImportViewComponent {
     autoImporters: number[] = [1];
 
-    // Bright color palette that fits Material Design
+    // Marker colours to tell importers apart (left stripe); mid-tones that work in light and dark mode
     private readonly colorPalette = [
-        '#F3E5F5', // Light Purple
-        '#E3F2FD', // Light Blue
-        '#FFF9C4', // Light Yellow
-        '#E8F5E9', // Light Green
-        '#FFF3E0', // Light Orange
-        '#FCE4EC', // Light Pink
-        '#E0F2F1', // Light Teal
-        '#FFEBEE', // Light Red
-        '#E1F5FE', // Very Light Blue
-        '#F1F8E9', // Very Light Green
+        '#7c5cd6', '#3b82f6', '#d4a017', '#2f9e44', '#e8590c',
+        '#d6336c', '#0c8599', '#e03131', '#1c7ed6', '#66a80f',
     ];
 
     addAutoImporter() {

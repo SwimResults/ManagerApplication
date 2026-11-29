@@ -1,22 +1,31 @@
 :host {
-    height: 100%;
-    width: 100%;
-
     display: flex;
-    flex-direction: column;
-    justify-content: center;   // vertical centering
-    align-items: center;       // horizontal centering
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: var(--space-5);
+    box-sizing: border-box;
+}
 
+.start {
     text-align: center;
-}
+    max-width: 480px;
 
-mat-icon {
-    font-size: 96px;
-    width: 96px;
-    height: 96px;
-    margin-bottom: 16px;
-}
+    // :host raises specificity above the global icon size
+    :host & .start-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        line-height: 48px;
+        color: var(--text-faint);
+        margin-bottom: var(--space-3);
+    }
 
-h1 {
-    line-height: 40px;
+    h1 {
+        margin-bottom: var(--space-1);
+    }
+
+    p {
+        margin: 0;
+    }
 }

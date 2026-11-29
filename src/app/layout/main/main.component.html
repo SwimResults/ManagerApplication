@@ -1,10 +1,10 @@
-<mat-icon>pool</mat-icon>
-
-@if (meeting && meeting.getFullSeriesNameWithYear()) {
-  <h1>{{meeting.getFullSeriesNameWithYear()}}</h1>
-} @else {
-  <h1>Swim Results Manager</h1>
-}
-<p>
-    Wähle eine Funktion auf der linken Seite aus!
-</p>
+<div class="start">
+    <mat-icon class="start-icon">pool</mat-icon>
+    @if (meeting && meeting.meet_id) {
+        <h1>{{ meeting.getFullSeriesNameWithYear() }}</h1>
+    } @else {
+        <h1>SwimResults Manager</h1>
+        <p class="muted">{{ 'SHELL.NO_MEETING' | translate }}</p>
+    }
+    <p class="muted">{{ 'HOME.HINT' | translate }}</p>
+</div>

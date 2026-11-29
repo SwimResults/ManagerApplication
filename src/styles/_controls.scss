@@ -1,0 +1,387 @@
+// Base elements and controls. Plain HTML elements get the desktop look by default,
+// so templates only need classes for variants (button.primary, .status-badge.success, …).
+
+html, body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: var(--font-size);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    // desktop app: no text selection on chrome, but content stays selectable (see below)
+    cursor: default;
+}
+
+h1, h2, h3, h4 {
+    color: var(--text);
+    margin: 0;
+    line-height: 1.3;
+}
+
+h1 { font-size: 15px; font-weight: 600; }
+h2 { font-size: 14px; font-weight: 600; }
+h3 { font-size: 13px; font-weight: 600; }
+h4 { font-size: var(--font-size-sm); font-weight: 600; color: var(--text-muted); }
+
+p {
+    margin: 0 0 var(--space-2);
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: var(--space-3) 0;
+}
+
+pre, code, .mono {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+}
+
+// `body` raises specificity above the .mat-icon styles Angular Material injects at runtime (24px box)
+body .mat-icon {
+    // icon size inside text and buttons
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    flex-shrink: 0;
+}
+
+// --- buttons -----------------------------------------------------------------------------
+
+button {
+    font: inherit;
+    font-size: var(--font-size);
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    min-height: var(--control-height);
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: default;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+
+    &:hover:not(:disabled) {
+        background: var(--surface-alt);
+        border-color: var(--border-strong);
+    }
+
+    &:active:not(:disabled) {
+        background: var(--pressed);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+    }
+
+    &.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--text-on-accent);
+        font-weight: 500;
+
+        &:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+    }
+
+    &.danger {
+        color: var(--danger);
+
+        &:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+            border-color: color-mix(in srgb, var(--danger) 40%, var(--border-strong));
+        }
+    }
+
+    &.ghost {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+
+        &:hover:not(:disabled) {
+            background: var(--hover);
+            border-color: transparent;
+        }
+    }
+
+    &.icon-only {
+        padding: 0;
+        width: var(--control-height);
+    }
+
+    &.large {
+        min-height: 32px;
+        padding: 0 14px;
+        font-size: 14px;
+    }
+}
+
+// --- form fields -------------------------------------------------------------------------
+
+// (Material form fields style their own inputs: .mat-mdc-input-element is excluded)
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not(.mat-mdc-input-element),
+select,
+textarea:not(.mat-mdc-input-element) {
+    font: inherit;
+    font-size: var(--font-size);
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    min-height: var(--control-height);
+    padding: 0 7px;
+    box-sizing: border-box;
+    min-width: 0;
+
+    &::placeholder {
+        color: var(--text-faint);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    &:disabled {
+        background: var(--surface-sunken);
+        color: var(--text-muted);
+    }
+}
+
+input[type=number] {
+    font-variant-numeric: tabular-nums;
+}
+
+textarea {
+    padding: 5px 7px;
+}
+
+select {
+    appearance: none;
+    padding-right: 24px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b929c' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+}
+
+input[type=checkbox], input[type=radio] {
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+    margin: 0;
+}
+
+label {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+}
+
+// --- tables ------------------------------------------------------------------------------
+
+table {
+    border-collapse: collapse;
+    background: var(--surface);
+    font-variant-numeric: tabular-nums;
+}
+
+th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 4px 8px;
+    text-align: left;
+}
+
+thead th {
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+tbody tr:hover > td {
+    background: var(--hover);
+}
+
+// --- status ------------------------------------------------------------------------------
+
+// Small status label with a coloured dot: <span class="status-badge success">Verbunden</span>
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 10px;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-muted);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+
+    &::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--neutral);
+    }
+
+    @each $name in success, warning, danger, info {
+        &.#{$name} {
+            color: var(--#{$name});
+            background: color-mix(in srgb, var(--#{$name}) 9%, var(--surface));
+            border-color: color-mix(in srgb, var(--#{$name}) 25%, var(--surface));
+
+            &::before {
+                background: var(--#{$name});
+            }
+        }
+    }
+
+    // old class names
+    &.error {
+        color: var(--danger);
+        background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+        border-color: color-mix(in srgb, var(--danger) 25%, var(--surface));
+
+        &::before {
+            background: var(--danger);
+        }
+    }
+
+    &.warn {
+        color: var(--warning);
+        background: color-mix(in srgb, var(--warning) 9%, var(--surface));
+        border-color: color-mix(in srgb, var(--warning) 25%, var(--surface));
+
+        &::before {
+            background: var(--warning);
+        }
+    }
+}
+
+// Inline message bar: <div class="notice warning"><mat-icon>warning</mat-icon><span>…</span></div>
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--font-size-sm);
+
+    .mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        line-height: 16px;
+        margin-top: 1px;
+    }
+
+    @each $name in success, warning, danger, info {
+        &.#{$name} {
+            border-left-color: var(--#{$name});
+
+            .mat-icon {
+                color: var(--#{$name});
+            }
+        }
+    }
+}
+
+.muted { color: var(--text-muted); }
+.faint { color: var(--text-faint); }
+.small { font-size: var(--font-size-sm); }
+.nowrap { white-space: nowrap; }
+.tabular { font-variant-numeric: tabular-nums; }
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+.text-danger { color: var(--danger); }
+
+// --- details / summary (collapsible sections) --------------------------------------------
+
+details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+
+    > summary {
+        padding: 6px 10px;
+        font-weight: 600;
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+        cursor: default;
+        user-select: none;
+        list-style-position: inside;
+
+        &:hover {
+            color: var(--text);
+        }
+    }
+
+    &[open] > summary {
+        border-bottom: 1px solid var(--border);
+    }
+
+    > :not(summary) {
+        padding: var(--space-3);
+    }
+}
+
+// --- scrollbars (thin, like native overlay scrollbars) -----------------------------------
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--text-faint) 45%, transparent);
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background-clip: padding-box;
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--text-faint) 70%, transparent);
+    }
+}
+
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {
+    background: transparent;
+}

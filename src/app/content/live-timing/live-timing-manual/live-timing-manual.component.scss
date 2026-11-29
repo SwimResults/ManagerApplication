@@ -1,153 +1,45 @@
+// Layout, panels, notices and controls come from the global styles (src/styles/).
 :host {
     display: block;
-    height: 100%;
-    overflow: auto;
-}
-
-.manual-container {
-    padding: 20px;
-
-    h1 {
-        margin: 0 0 16px 0;
-        font-size: 24px;
-        font-weight: 500;
-        color: #333;
-    }
-}
-
-.notice {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    margin-bottom: 12px;
-    border-radius: 4px;
-    font-size: 13px;
-    background: rgba(0, 0, 0, 0.03);
-
-    &.warn {
-        color: var(--color-indicator-warning);
-    }
-
-    &.info {
-        color: var(--color-indicator-info);
-    }
-
-    &.error {
-        color: var(--color-indicator-error);
-    }
-}
-
-.manual-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    align-items: start;
-    margin-top: 12px;
-
-    .wide {
-        grid-column: span 2;
-    }
-}
-
-@media (max-width: 900px) {
-    .manual-grid {
-        grid-template-columns: 1fr;
-
-        .wide {
-            grid-column: span 1;
-        }
-    }
 }
 
 .form-grid {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 8px 12px;
-    align-items: center;
-    margin-bottom: 12px;
-
-    label {
-        font-size: 13px;
-        color: #555;
-    }
-
-    select, input {
-        min-width: 0;
-    }
-}
-
-.inline {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.button-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-
-    &.big button {
-        padding: 8px 14px;
-        font-size: 15px;
-    }
-
-    button.primary {
-        font-weight: 600;
-    }
+    margin-bottom: var(--space-3);
 }
 
 .stopwatch-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3);
 }
 
 .stopwatch {
-    font-family: "Roboto Mono", monospace;
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-size: 36px;
-    font-weight: 500;
-    color: #555;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-faint);
 
     &.running {
-        color: var(--color-indicator-success);
+        color: var(--text);
     }
 }
 
-.sending-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-top: 16px;
+.sending {
+    margin-top: var(--space-3);
 
-    .label {
-        font-weight: 600;
-        font-size: 13px;
-        color: #555;
+    .server {
+        justify-self: end;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
-}
-
-.muted {
-    color: #888;
-}
-
-.small {
-    font-size: 12px;
-    margin-top: 6px;
 }
 
 table.lanes {
-    width: 100%;
-    font-size: 14px;
-
-    th {
-        text-align: left;
-        font-size: 12px;
-        color: #555;
+    th:first-child, td:first-child {
+        padding-left: var(--space-3);
     }
 
     td {
@@ -155,7 +47,7 @@ table.lanes {
     }
 
     tr.empty td.athlete {
-        color: #aaa;
+        color: var(--text-faint);
     }
 
     .lane {
@@ -164,35 +56,37 @@ table.lanes {
         font-weight: 600;
     }
 
+    .athlete {
+        min-width: 160px;
+    }
+
     .meter input {
         width: 70px;
     }
 
     .time input {
-        width: 100px;
-        font-variant-numeric: tabular-nums;
-
-        &::placeholder {
-            color: #c4c4c4;
-        }
+        width: 96px;
+        font-family: var(--font-mono);
     }
 
     .finished {
-        width: 50px;
+        width: 44px;
         text-align: center;
     }
 
     .actions {
         white-space: nowrap;
+        width: 1%;
 
-        button {
-            padding: 2px 6px;
+        button + button {
+            margin-left: 4px;
         }
     }
 
     .splits {
-        font-variant-numeric: tabular-nums;
-        font-size: 12px;
+        font-family: var(--font-mono);
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
 
         .split {
             display: inline-block;
@@ -201,28 +95,20 @@ table.lanes {
     }
 
     .row-error {
-        color: var(--color-indicator-error);
-        font-size: 11px;
+        color: var(--danger);
+        font-size: var(--font-size-xs);
     }
 }
 
-ul.log {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.activity {
     max-height: 200px;
-    overflow: auto;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
 
     li {
         display: flex;
-        gap: 8px;
-        padding: 2px 0;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        gap: var(--space-2);
 
         &.failed {
-            color: var(--color-indicator-error);
+            color: var(--danger);
         }
 
         .response {

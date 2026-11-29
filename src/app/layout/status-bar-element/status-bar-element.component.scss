@@ -1,36 +1,38 @@
-.status-bar-element {
-    display: inline-block;
-    padding: 2px 16px;
-    border-right: 1px solid var(--color-border);
+:host {
+    display: flex;
+    min-width: 0;
+}
 
-    .status-indicator {
-        height: 14px;
+.item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    white-space: nowrap;
+    min-width: 0;
+
+    .text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mat-icon {
+        font-size: 14px;
         width: 14px;
+        height: 14px;
+        line-height: 14px;
+    }
+
+    .dot {
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
-        margin-right: 4px;
-        display: inline-block;
-        vertical-align: middle;
-        margin-top: -2px;
+        background: var(--neutral);
+        flex-shrink: 0;
     }
 
-    &.status-unknown .status-indicator {
-        display: none;
-    }
-
-    &.status-success .status-indicator {
-        background-color: var(--color-indicator-success);
-    }
-
-    &.status-info .status-indicator {
-        background-color: var(--color-indicator-info);
-    }
-
-    &.status-error .status-indicator {
-        background-color: var(--color-indicator-error);
-    }
-
-    &.status-warning .status-indicator {
-        background-color: var(--color-indicator-warning);
-    }
-
+    &.status-success .dot { background: var(--success); }
+    &.status-info .dot { background: var(--info); }
+    &.status-warning .dot { background: var(--warning); }
+    &.status-error .dot { background: var(--danger); }
 }

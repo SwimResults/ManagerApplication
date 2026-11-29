@@ -1,30 +1,50 @@
+// Panel with a title bar. <sr-group-box boxTitle="…"> <button box-actions>…</button> content </sr-group-box>
+// `flush` removes the body padding (for tables and lists that run edge to edge).
 :host {
-    display: flex;
+    display: block;
+    min-width: 0;
 }
 
 .group-box {
-    width: calc(100% - 20px - 20px - 2px);
-    display: block;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    background: white;
-    border-radius: 6px;
-    margin: 0 0 10px 0;
-    padding: 18px 10px 10px 10px;
-    position: relative;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    // optional coloured left edge: set --box-accent on the host
+    border-left: var(--box-accent-width, 1px) solid var(--box-accent, var(--border));
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.box-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
 
     .box-title {
-        display: block;
-        position: absolute;
-        margin-top: -25px;
-        padding: 0 6px;
-        background: #fff;
+        font-size: var(--font-size-sm);
         font-weight: 600;
-        font-size: 13px;
-        color: #555;
-        letter-spacing: .3px;
-        border-top: 1px solid rgba(0, 0, 0, .08);
-        border-radius: 2px;
-        box-shadow: 0 -1px 4px #0000000a;
+        color: var(--text);
+    }
+
+    .box-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+.box-body {
+    padding: var(--space-3);
+
+    &.flush {
+        padding: 0;
     }
 }

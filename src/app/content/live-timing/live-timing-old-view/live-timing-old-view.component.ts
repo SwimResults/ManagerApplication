@@ -10,13 +10,15 @@ import {ImportService} from '../../../core/service/import.service';
 import {AlgeService} from '../../../core/service/alge.service';
 import {FormsModule} from '@angular/forms';
 import {getClassForConnectionState} from '../../../core/function/live-timing.functions';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
     selector: 'app-live-timing-old-view',
     imports: [
         GroupBoxComponent,
         TranslatePipe,
-        FormsModule
+        FormsModule,
+        MatIcon
     ],
     templateUrl: './live-timing-old-view.component.html',
     styleUrl: './live-timing-old-view.component.scss'

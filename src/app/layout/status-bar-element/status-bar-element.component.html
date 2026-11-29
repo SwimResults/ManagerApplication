@@ -1,6 +1,8 @@
-<div class="status-bar-element status-{{(status ?? '').toLowerCase()}}">
-    @if (status) {
-        <div class="status-indicator"></div>
+<span class="item status-{{ status ?? 'none' }}">
+    @if (icon) {
+        <mat-icon>{{ icon }}</mat-icon>
+    } @else if (status && status !== 'unknown') {
+        <span class="dot"></span>
     }
-    {{ text }}
-</div>
+    <span class="text">{{ text }}</span>
+</span>

@@ -1,3 +1,5 @@
+import {MatIcon} from '@angular/material/icon';
+import {TranslatePipe} from '@ngx-translate/core';
 import {Component, OnDestroy} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -13,7 +15,7 @@ import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
 
 @Component({
   selector: 'sr-live-timing-com-test',
-  imports: [FormsModule, DatePipe, GroupBoxComponent],
+  imports: [FormsModule, DatePipe, GroupBoxComponent, MatIcon, TranslatePipe],
   templateUrl: './live-timing-com-test.component.html',
   styleUrl: './live-timing-com-test.component.scss'
 })

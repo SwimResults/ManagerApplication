@@ -1,4 +1,5 @@
 import {Component, Input} from '@angular/core';
+import {MatIcon} from '@angular/material/icon';
 
 export enum StatusBarStatus {
   SUCCESS = "success",
@@ -10,11 +11,12 @@ export enum StatusBarStatus {
 
 @Component({
   selector: 'app-status-bar-element',
-  imports: [],
+  imports: [MatIcon],
   templateUrl: './status-bar-element.component.html',
   styleUrl: './status-bar-element.component.scss'
 })
 export class StatusBarElementComponent {
   @Input() text: string = "";
   @Input() status?: StatusBarStatus;
+  @Input() icon?: string;
 }

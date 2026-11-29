@@ -7,8 +7,8 @@ Last reviewed: 2026-11-25 (v0.3.3)
 ```
 ┌──────────────────────── Electron main process (main.js) ────────────────────────┐
 │ Express on 127.0.0.1:3000 serves dist/swim-results-manager/browser              │
-│ sharedState: live-timing heat/state, viewMode, omegaSettings                     │
-│ settings.json in app.getPath('userData')  ← persisted viewMode + omega settings  │
+│ sharedState: live-timing heat/state, viewMode, theme, omegaSettings              │
+│ settings.json in app.getPath('userData')  ← viewMode, theme, omega settings      │
 │ SerialPort (optional native dep) → EOT framing → 'serial:message' to renderer    │
 │ ipcMain handlers (table below)                                                   │
 └───────────────▲───────────────────────────────────────────▲──────────────────────┘
@@ -44,6 +44,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | simple / advanced / expert UI modes | [`view-mode.service.ts`](../src/app/core/service/view-mode.service.ts), `active-view-mode.directive.ts` |
 | Backend REST clients + API data models | [`@swimresults/angular`](https://github.com/SwimResults/swimresults-angular) (shared with the WebApplication; models based on the generated `@swimresults/api` types). Configured in [`app.config.ts`](../src/app/app.config.ts) (`SWIMRESULTS_API_CONFIG`: `environment.api_urls` + OAuth header for the import SSE stream) |
 | App-only models (ALGE/OMEGA settings, state, import config) | [`src/app/core/model/`](../src/app/core/model/) |
+| Global styles, design tokens (light/dark) | [`src/styles/`](../src/styles/), [`styles.scss`](../src/styles.scss); rules in [design.md](design.md) |
 | API base URLs, OAuth issuer | [`src/environments/`](../src/environments/) |
 
 ## Source layout

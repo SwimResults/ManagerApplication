@@ -1,6 +1,5 @@
 import {Component, inject, OnDestroy} from '@angular/core';
 import {AlgeTimePipe} from "../../../core/pipe/alge-time.pipe";
-import {GroupBoxComponent} from "../../../layout/group-box/group-box.component";
 import {TranslatePipe} from "@ngx-translate/core";
 import {Competitor, CurrentHeatModel} from '../../../core/model/current-heat.model';
 import {
@@ -16,7 +15,6 @@ import {AlgeService} from '../../../core/service/alge.service';
   selector: 'sr-live-timing-view',
     imports: [
         AlgeTimePipe,
-        GroupBoxComponent,
         TranslatePipe
     ],
   templateUrl: './live-timing-view.component.html',

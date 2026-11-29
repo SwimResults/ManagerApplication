@@ -1,4 +1,4 @@
-const {app, BrowserWindow, ipcMain, dialog, Menu} = require('electron/main')
+const {app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme} = require('electron/main')
 const path = require('node:path')
 const fs = require('node:fs')
 const dgram = require('node:dgram')
@@ -29,6 +29,7 @@ const sharedState = {
   algeState: 'DISCONNECTED', // CONNECTED, DISCONNECTED
     udpActive: false,
     viewMode: 'simple', // simple, advanced, expert
+    theme: 'system', // system, light, dark
     omegaSettings: {
         selectedPortPath: '',
         baudRate: 9600,
@@ -142,6 +143,42 @@ function loadPersistedViewMode() {
     }
 }
 
+const THEMES = ['system', 'light', 'dark'];
+
+// Window background before the page paints; matches --page-bg in src/styles/_tokens.scss.
+function themeBackgroundColor() {
+    return nativeTheme.shouldUseDarkColors ? '#17181b' : '#f6f7f9';
+}
+
+function loadPersistedTheme() {
+    try {
+        const theme = readSettingsFile()?.theme;
+        if (THEMES.includes(theme)) {
+            sharedState.theme = theme;
+            console.log('[MainProcess] Restored persisted theme:', theme);
+        }
+    } catch (error) {
+        console.warn('[MainProcess] Failed to load persisted theme:', error);
+    }
+    // the renderer's prefers-color-scheme follows themeSource, so the CSS needs nothing else
+    nativeTheme.themeSource = sharedState.theme;
+}
+
+function setTheme(theme) {
+    if (!THEMES.includes(theme) || sharedState.theme === theme) {
+        return;
+    }
+    console.log('[MainProcess] Updating theme:', theme);
+    sharedState.theme = theme;
+    nativeTheme.themeSource = theme;
+    try {
+        writeSettingsFile(current => ({...current, theme}));
+    } catch (error) {
+        console.warn('[MainProcess] Failed to persist theme:', error);
+    }
+    createApplicationMenu();
+}
+
 function loadPersistedOmegaSettings() {
     try {
         const parsed = readSettingsFile();
@@ -233,6 +270,17 @@ function createApplicationMenu() {
         }
     ];
 
+    const themeMenuItems = [
+        {label: 'System', value: 'system'},
+        {label: 'Light', value: 'light'},
+        {label: 'Dark', value: 'dark'}
+    ].map(item => ({
+        label: item.label,
+        type: 'radio',
+        checked: sharedState.theme === item.value,
+        click: () => setTheme(item.value)
+    }));
+
     const template = [
         ...(process.platform === 'darwin' ? [{
             label: app.name,
@@ -280,6 +328,10 @@ function createApplicationMenu() {
                 {
                     label: 'View Mode',
                     submenu: viewModeMenuItems
+                },
+                {
+                    label: 'Theme',
+                    submenu: themeMenuItems
                 },
                 { type: 'separator' },
                 { role: 'reload' },
@@ -658,8 +710,11 @@ function createWindow() {
     console.log('createWindow');
 
     const win = new BrowserWindow({
-        width: 900,
-        height: 650,
+        width: 1280,
+        height: 820,
+        minWidth: 960,
+        minHeight: 600,
+        backgroundColor: themeBackgroundColor(),
         icon: `file://${__dirname}/dist/assets/logo.png`,
         webPreferences: {
             nodeIntegration: true,
@@ -809,6 +864,7 @@ ipcMain.handle('window:create-display', async () => {
         const displayWindow = new BrowserWindow({
             width: 1400,
             height: 800,
+            backgroundColor: '#0f0f0f', // beamer display is always dark
             icon: `file://${__dirname}/dist/assets/logo.png`,
             webPreferences: {
                 nodeIntegration: true,
@@ -855,7 +911,16 @@ ipcMain.handle('window:create-display', async () => {
 
 app.whenReady().then(() => {
     loadPersistedViewMode();
+    loadPersistedTheme();
     loadPersistedOmegaSettings();
+
+    // theme switched in the menu, or the OS changed while on "System"
+    nativeTheme.on('updated', () => {
+        BrowserWindow.getAllWindows()
+            // the beamer display window is always dark
+            .filter(window => !window.webContents.getURL().includes('#/display'))
+            .forEach(window => window.setBackgroundColor(themeBackgroundColor()));
+    });
     createApplicationMenu();
 
     startHttpServer().then(() => {

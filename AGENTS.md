@@ -5,6 +5,7 @@ Electron + Angular 20 desktop app ("SwimResults Manager"). Pool-side timing hard
 ## Read on demand (don't preload)
 
 - Architecture, code map, routes, **IPC channel table**, checklists: [docs/architecture.md](docs/architecture.md)
+- UI design rules, tokens, page skeleton (read before any UI change): [docs/design.md](docs/design.md)
 - New pages/dialogs/API calls: recipe, UI elements, permissions, library methods, planned features: [docs/feature-development.md](docs/feature-development.md)
 - Multi-window sync (`alge:*` channels, display window): [docs/ipc-communication.md](docs/ipc-communication.md)
 - OMEGA OSM6 serial protocol + real capture: [docs/protocols/omega-osm6.md](docs/protocols/omega-osm6.md)
@@ -33,6 +34,7 @@ npm test                       # Karma/Jasmine
 - A new IPC channel needs changes in `main.js` **and** the renderer service, plus the table in `docs/architecture.md`.
 - Wrap IPC/serial/UDP callbacks that update UI state in `NgZone.run`.
 - Never commit secrets. The import password is user-entered at runtime.
+- Styles use the design tokens (`var(--…)` from `src/styles/_tokens.scss`), never hard-coded colours, so light and dark mode keep working.
 - UI strings go through ngx-translate. Add keys to both `public/i18n/de.json` and `en.json`.
 - Branches: work on `develop`, PRs target `master`.
 - Keep docs in `docs/`, not the repo root. Update the relevant doc when behaviour it describes changes.

@@ -1,17 +1,19 @@
-<div class="log-container">
-    <h3>Import Logs</h3>
-    <div class="log-list" *ngIf="logs.length > 0">
-        <div class="log-entry"
-             *ngFor="let log of getReversedLogs(); trackBy: trackByIndex"
-             [class]="'level-' + log.level.toLowerCase()">
-            <mat-icon class="log-icon">{{ getLogIcon(log.level) }}</mat-icon>
-            <div class="log-content">
-                <span class="log-timestamp">{{ formatTimestamp(log.timestamp) }}</span>
-                <span class="log-message">{{ log.message }}</span>
-            </div>
-        </div>
-    </div>
-    <div class="log-placeholder" *ngIf="logs.length === 0">
-        <p>Noch keine Logs vorhanden. Starte einen Import, um Logs zu sehen.</p>
-    </div>
+<div class="log-header">
+    <span>{{ 'IMPORT_STREAM.LOG' | translate }}</span>
+    @if (logs.length > 0) {
+        <span class="faint">{{ logs.length }}</span>
+    }
 </div>
+@if (logs.length > 0) {
+    <ul class="log-list">
+        @for (log of getReversedLogs(); track $index) {
+            <li class="level-{{ log.level.toLowerCase() }}">
+                <mat-icon>{{ getLogIcon(log.level) }}</mat-icon>
+                <span class="time">{{ formatTimestamp(log.timestamp) }}</span>
+                <span class="message">{{ log.message }}</span>
+            </li>
+        }
+    </ul>
+} @else {
+    <div class="empty">{{ 'IMPORT_STREAM.NO_LOGS' | translate }}</div>
+}

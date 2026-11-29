@@ -6,22 +6,24 @@
 
   <main>
     @if (!isDisplayMode) {
-      <as-split direction="vertical" unit="percent">
-        <as-split-area [size]="70">
-          <as-split direction="horizontal" unit="percent" *srActiveViewMode="['advanced', 'expert']">
-            <as-split-area [size]="70">
+      <as-split direction="vertical" unit="percent" [gutterSize]="5">
+        <as-split-area [size]="68" [minSize]="25">
+          <as-split direction="horizontal" unit="percent" [gutterSize]="5" *srActiveViewMode="['advanced', 'expert']">
+            <as-split-area class="content-area" [size]="72" [minSize]="40">
               <router-outlet></router-outlet>
             </as-split-area>
-            <as-split-area [size]="30">
+            <as-split-area class="side-area" [size]="28" [minSize]="15">
               <sr-import-stream-view></sr-import-stream-view>
             </as-split-area>
           </as-split>
-            <ng-container *srActiveViewMode="['simple']">
-                <router-outlet></router-outlet>
-            </ng-container>
+          <ng-container *srActiveViewMode="['simple']">
+            <div class="content-area">
+              <router-outlet></router-outlet>
+            </div>
+          </ng-container>
         </as-split-area>
-        <as-split-area class="live-table" [size]="30">
-            <sr-live-timing-view></sr-live-timing-view>
+        <as-split-area class="live-area" [size]="32" [minSize]="12">
+          <sr-live-timing-view></sr-live-timing-view>
         </as-split-area>
       </as-split>
     } @else {

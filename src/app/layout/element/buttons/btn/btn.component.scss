@@ -1,49 +1,25 @@
-@use "/src/colors";
-
+// Legacy button component; looks like the global <button>, with colour variants.
 .btn {
-  background-color: colors.$color-sr-first;
-  border: none;
-  display: inline-block;
-  border-radius: 10px;
-  text-align: center;
-  color: white;
-  padding: 6px;
-  vertical-align: middle;
-  cursor: pointer;
-  font-family: SwimResults, Roboto, "Helvetica Neue", sans-serif;
-  font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 
-  &.btn-inactive {
-    filter: grayscale(1);
-    cursor: initial;
-    color: colors.$color-text-gray !important;
-    pointer-events: none;
-
-    ::ng-deep mat-icon {
-      color: colors.$color-text-gray !important;
+    &.btn-inactive {
+        opacity: 0.45;
+        pointer-events: none;
     }
-  }
 
-  &.btn-no-background {
-    background-color: transparent;
-    color: colors.$color-sr-first;
-  }
-
-  &.btn-pdf {
-    background-color: #aa0a00;
-  }
-
-  &.btn-info {
-    background-color: #3bd000;
-  }
-
-  ::ng-deep {
-    mat-icon,
-    span {
-      vertical-align: middle;
-      margin: 0 6px;
+    &.btn-no-background {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
     }
-    mat-icon {
+
+    &.btn-pdf {
+        color: var(--danger);
     }
-  }
+
+    &.btn-info {
+        color: var(--success);
+    }
 }

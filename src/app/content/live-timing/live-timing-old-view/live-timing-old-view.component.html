@@ -1,113 +1,92 @@
-<div class="live-timing-old-container">
-    <h1>Live Timing ALGE</h1>
+<div class="page">
+    <header class="page-header">
+        <h1>Live Timing ALGE</h1>
+        <div class="page-actions">
+            <span class="status-badge {{ getClassForConnectionState(algeState) }}">ALGE: {{ "STATE." + algeState | translate }}</span>
+            <span class="status-badge {{ getClassForConnectionState(srState) }}">SwimResults: {{ "STATE." + srState | translate }}</span>
+            <button (click)="openDisplay()">
+                <mat-icon>tv</mat-icon>
+                {{ 'LIVETIMING_CONTROLS.OPEN_DISPLAY' | translate }}
+            </button>
+        </div>
+    </header>
 
-    <div class="live-timing-grid">
-        <sr-group-box boxTitle="{{'LIVETIMING_CONTROLS.TITLE' | translate}}">
-            <div class="control-section">
-                <div class="form-field">
-                    <label for="running_event">{{'LIVETIMING_CONTROLS.RUNNING_HEAT' | translate}}:</label>
-                    <input id="running_event" type="number" [(ngModel)]="currentHeat.heat">
-                </div>
-                <div class="form-field">
-                    <label for="running_heat">{{"LIVETIMING_CONTROLS.RUNNING_EVENT" | translate}}:</label>
-                    <input id="running_heat" type="number" [(ngModel)]="currentHeat.event">
-                </div>
-                <div class="form-field">
-                    <label for="running_heat_state">{{"LIVETIMING_CONTROLS.RUNNING_HEAT_STATE" | translate}}:</label>
-                    <select id="running_heat_state" [(ngModel)]="state">
-                        <option value="NOT_RUNNING">{{'STATE.NOT_RUNNING' | translate}}</option>
-                        <option value="READY">{{'STATE.READY' | translate}}</option>
-                        <option value="RUNNING">{{'STATE.RUNNING' | translate}}</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="service-controls">
-                <div class="service-control">
-                    <span class="service-label">ALGE:</span>
-                    <div class="button-group">
+    <div class="page-grid">
+        <sr-group-box boxTitle="{{ 'LIVETIMING_CONTROLS.TITLE' | translate }}">
+            <div class="service-list">
+                <div class="service-row">
+                    <span class="service-label">ALGE (UDP)</span>
+                    <div class="button-row">
                         <button [disabled]="udpActive" (click)="startUdp()">Start</button>
                         <button [disabled]="!udpActive || liveTimingActive" (click)="stopUdp()">Stop</button>
                     </div>
-                    <span class="status-badge {{udpActive ? 'success' : 'error'}}">{{"STATE." + (udpActive ? "RUNNING" : "STOPPED") | translate}}</span>
+                    <span class="status-badge {{ udpActive ? 'success' : '' }}">{{ "STATE." + (udpActive ? "RUNNING" : "STOPPED") | translate }}</span>
                 </div>
-
-                <div class="service-control">
-                    <span class="service-label">Live Timing:</span>
-                    <div class="button-group">
+                <div class="service-row">
+                    <span class="service-label">Live Timing</span>
+                    <div class="button-row">
                         <button [disabled]="!udpActive || liveTimingActive" (click)="startLiveTiming()">Start</button>
                         <button [disabled]="!liveTimingActive" (click)="stopLiveTiming()">Stop</button>
                     </div>
-                    <span class="status-badge {{liveTimingActive ? 'success' : 'error'}}">{{"STATE." + (liveTimingActive ? "RUNNING" : "STOPPED") | translate}}</span>
+                    <span class="status-badge {{ liveTimingActive ? 'success' : '' }}">{{ "STATE." + (liveTimingActive ? "RUNNING" : "STOPPED") | translate }}</span>
                 </div>
+            </div>
+
+            <div class="section-title">{{ 'LIVETIMING_CONTROLS.CURRENT' | translate }}</div>
+            <div class="form-grid">
+                <label for="running_event">{{ "LIVETIMING_CONTROLS.RUNNING_EVENT" | translate }}</label>
+                <input id="running_event" type="number" [(ngModel)]="currentHeat.event">
+                <label for="running_heat">{{ 'LIVETIMING_CONTROLS.RUNNING_HEAT' | translate }}</label>
+                <input id="running_heat" type="number" [(ngModel)]="currentHeat.heat">
+                <label for="running_heat_state">{{ "LIVETIMING_CONTROLS.RUNNING_HEAT_STATE" | translate }}</label>
+                <select id="running_heat_state" [(ngModel)]="state">
+                    <option value="NOT_RUNNING">{{ 'STATE.NOT_RUNNING' | translate }}</option>
+                    <option value="READY">{{ 'STATE.READY' | translate }}</option>
+                    <option value="RUNNING">{{ 'STATE.RUNNING' | translate }}</option>
+                </select>
             </div>
         </sr-group-box>
 
-        <sr-group-box boxTitle="{{'SETTINGS.LIVE_TIMING.TITLE' | translate}}">
-            <div class="settings-section">
-                <h4>UDP</h4>
-                <div class="form-field">
-                    <label for="udp_port">{{'SETTINGS.LIVE_TIMING.PORT' | translate}}:</label>
-                    <input [disabled]="udpActive" id="udp_port" type="number" [(ngModel)]="udpPort">
-                </div>
-                <div class="form-field">
-                    <label for="udp_address">{{'SETTINGS.LIVE_TIMING.ADDRESS' | translate}}:</label>
-                    <input [disabled]="udpActive" id="udp_address" type="text" [(ngModel)]="udpAddress">
-                </div>
+        <sr-group-box boxTitle="{{ 'SETTINGS.LIVE_TIMING.TITLE' | translate }}">
+            <div class="section-title">UDP</div>
+            <div class="form-grid">
+                <label for="udp_port">{{ 'SETTINGS.LIVE_TIMING.PORT' | translate }}</label>
+                <input [disabled]="udpActive" id="udp_port" type="number" [(ngModel)]="udpPort">
+                <label for="udp_address">{{ 'SETTINGS.LIVE_TIMING.ADDRESS' | translate }}</label>
+                <input [disabled]="udpActive" id="udp_address" type="text" [(ngModel)]="udpAddress">
+            </div>
 
-                <div class="section-divider"></div>
-
-                <h4>SwimResults</h4>
-                <div class="form-field">
-                    <label for="sr_server">{{'SETTINGS.LIVE_TIMING.SERVER' | translate}}:</label>
-                    <input [disabled]="liveTimingActive" id="sr_server" type="text" [(ngModel)]="importConfig.apiUrl">
-                </div>
-                <!--div class="form-field">
-                    <label for="sr_password">{{'SETTINGS.LIVE_TIMING.PASSWORD' | translate}}:</label>
-                    <input [disabled]="liveTimingActive" id="sr_password" type="password" [(ngModel)]="importConfig.password">
-                </div-->
-
-                <button [disabled]="liveTimingActive" class="save-btn" (click)="saveConfig()">{{'SETTINGS.LIVE_TIMING.SAVE_BUTTON' | translate}}</button>
+            <div class="section-title">SwimResults</div>
+            <div class="form-grid">
+                <label for="sr_server">{{ 'SETTINGS.LIVE_TIMING.SERVER' | translate }}</label>
+                <input [disabled]="liveTimingActive" id="sr_server" type="text" [(ngModel)]="importConfig.apiUrl">
+            </div>
+            <div class="button-row end save-row">
+                <button [disabled]="liveTimingActive" (click)="saveConfig()">{{ 'SETTINGS.LIVE_TIMING.SAVE_BUTTON' | translate }}</button>
             </div>
         </sr-group-box>
 
-        <sr-group-box boxTitle="Status" class="status-box-wide">
-            <div class="connection-statuses">
-                <div class="connection-status">
-                    <span class="connection-label">ALGE:</span>
-                    <span class="status-badge {{getClassForConnectionState(algeState)}}">{{"STATE." + algeState | translate}}</span>
-                </div>
-                <div class="connection-status">
-                    <span class="connection-label">SwimResults:</span>
-                    <span class="status-badge {{getClassForConnectionState(srState)}}">{{"STATE." + srState | translate}}</span>
-                </div>
+        <details class="span-2">
+            <summary>{{ 'SETTINGS.LANGUAGE.TITLE' | translate }}</summary>
+            <div class="button-row">
+                <button (click)="changeLanguage('de')">{{ 'SETTINGS.LANGUAGE.GERMAN' | translate }}</button>
+                <button (click)="changeLanguage('en')">{{ 'SETTINGS.LANGUAGE.ENGLISH' | translate }}</button>
             </div>
-            <button (click)="openDisplay()">Anzeige Öffnen</button>
-        </sr-group-box>
+        </details>
 
-        <div class="additional-controls">
-            <details class="language-settings">
-                <summary>{{'SETTINGS.LANGUAGE.TITLE' | translate}}</summary>
-                <div class="details-content">
-                    <button (click)="changeLanguage('de')">{{'SETTINGS.LANGUAGE.GERMAN' | translate}}</button>
-                    <button (click)="changeLanguage('en')">{{'SETTINGS.LANGUAGE.ENGLISH' | translate}}</button>
+        <details class="span-2">
+            <summary>Log</summary>
+            <div>
+                <div class="button-row log-controls">
+                    <button (click)="toggleLog()">{{ 'SETTINGS.LOG.TOGGLE_BUTTON' | translate }}</button>
+                    <span class="status-badge {{ collectLog ? 'success' : '' }}">{{ "STATE." + (collectLog ? "ACTIVE" : "INACTIVE") | translate }}</span>
                 </div>
-            </details>
-
-            <details class="log-settings">
-                <summary>Log</summary>
-                <div class="details-content">
-                    <div class="log-controls">
-                        <button (click)="toggleLog()">{{'SETTINGS.LOG.TOGGLE_BUTTON' | translate}}</button>
-                        <span class="status-badge">{{"STATE." + (collectLog ? "ACTIVE" : "INACTIVE") | translate}}</span>
-                    </div>
-                    <ul class="log-list">
-                        @for (message of messages; track message) {
-                            <li>{{message}}</li>
-                        }
-                    </ul>
-                </div>
-            </details>
-        </div>
+                <ul class="log-box">
+                    @for (message of messages; track $index) {
+                        <li>{{ message }}</li>
+                    }
+                </ul>
+            </div>
+        </details>
     </div>
 </div>

@@ -1,3 +1,4 @@
+import {TranslatePipe} from '@ngx-translate/core';
 import { Component, Input } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {MatIcon} from '@angular/material/icon';
@@ -5,7 +6,7 @@ import {LogEvent} from '@swimresults/angular';
 
 @Component({
   selector: 'sr-import-log',
-  imports: [CommonModule, MatIcon],
+  imports: [CommonModule, MatIcon, TranslatePipe],
   templateUrl: './import-log.component.html',
   styleUrl: './import-log.component.scss'
 })

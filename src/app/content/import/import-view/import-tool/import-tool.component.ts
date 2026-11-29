@@ -5,7 +5,6 @@ import {ImportTextDialogComponent} from "./import-text-dialog.component";
 import {MatIcon} from '@angular/material/icon';
 import {MatRadioButton, MatRadioGroup} from '@angular/material/radio';
 import {TranslateModule} from '@ngx-translate/core';
-import {BtnComponent} from '../../../../layout/element/buttons/btn/btn.component';
 import {GroupBoxComponent} from '../../../../layout/group-box/group-box.component';
 import {MatCheckbox, MatCheckboxChange} from '@angular/material/checkbox';
 import {SpinnerComponent} from '../../../../layout/element/spinner/spinner.component';
@@ -22,7 +21,7 @@ interface FileList {
     selector: 'sr-import-tool',
     templateUrl: './import-tool.component.html',
     styleUrls: ['./import-tool.component.scss'],
-    imports: [MatIcon, ReactiveFormsModule, MatRadioGroup, MatRadioButton, TranslateModule, BtnComponent, GroupBoxComponent, FormsModule, MatCheckbox, SpinnerComponent]
+    imports: [MatIcon, ReactiveFormsModule, MatRadioGroup, MatRadioButton, TranslateModule, GroupBoxComponent, FormsModule, MatCheckbox, SpinnerComponent]
 })
 export class ImportToolComponent implements OnInit {
     private eventService = inject(EventService);

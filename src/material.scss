@@ -1,121 +1,77 @@
-@use "colors";
-
-@font-face {
-    font-family: 'SwimResults';
-    src: url("/assets/fonts/SwimResults.ttf");
-}
-
-.mat-body,
-.mat-body-2,
-.mat-typography .mat-body,
-.mat-typography .mat-body-2,
-.mat-typography,
-.mat-mdc-dialog-container .mdc-dialog__content,
-.mdc-text-field--filled .mdc-floating-label,
-.mdc-button {
-    //font: 560 14px/20px SwimResults, Roboto, sans-serif !important;
-    font-family: SwimResults, Roboto, sans-serif !important;
-    font-weight: 560 !important;
-    font-size: 14px !important;
-    line-height: 20px !important;
-    letter-spacing: 0 !important;
-}
-
-.mat-mdc-menu-content, .mat-mdc-menu-content .mat-mdc-menu-item .mdc-list-item__primary-text {
-    font-family: SwimResults, Roboto, sans-serif !important;
-    font-weight: 560 !important;
-    font-size: 14px !important;
-    line-height: 20px !important;
-    letter-spacing: 0 !important;
-}
-
-.mat-mdc-dialog-container .mdc-dialog__title {
-    font-family: SwimResults, Roboto, sans-serif !important;
-    font-weight: 800 !important;
-    letter-spacing: 0 !important;
-}
-
-.mdc-switch {
-    width: 50px !important;
-    margin-right: 12px !important;
-    margin-left: 6px !important;
-}
-
-.mdc-switch__track {
-    height: 28px !important;
-    border-radius: 10px !important;
-    transform: scaleX(1.2) !important;
-}
-
-.mdc-switch__handle::after {
-    border-radius: 8px !important;
-}
-
-.mat-spinner-size-btn.mat-mdc-progress-spinner.mat-spinner-color-first .mdc-circular-progress__determinate-circle,
-.mat-spinner-size-btn.mat-mdc-progress-spinner.mat-spinner-color-first .mdc-circular-progress__indeterminate-circle-graphic {
-    stroke: colors.$color-sr-first !important;
-}
-
-.mat-spinner-size-btn.mat-mdc-progress-spinner .mdc-circular-progress__determinate-circle,
-.mat-spinner-size-btn.mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
-    stroke: white !important;
-}
-
-.mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked + .mdc-radio__background .mdc-radio__outer-circle,
-.mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled + .mdc-radio__background .mdc-radio__inner-circle {
-    border-color: colors.$color-sr-first !important;
-}
-
-.mat-mdc-radio-button.mat-mdc-radio-checked .mdc-radio__background::before,
-.mat-mdc-radio-button.mat-mdc-radio-checked .mat-ripple-element {
-    background-color: colors.$color-sr-first !important;
-}
+// Angular Material overrides, so dialogs, selects, menus and snackbars match the rest of the UI
+// (tokens from src/styles/_tokens.scss).
 
 .mat-mdc-dialog-container {
-    --mat-dialog-container-shape: 12px;
-}
+    --mat-dialog-container-shape: 8px;
+    --mat-dialog-container-color: var(--surface);
+    --mat-dialog-subhead-color: var(--text);
+    --mat-dialog-supporting-text-color: var(--text);
+    --mat-dialog-supporting-text-size: var(--font-size);
+    --mat-dialog-subhead-size: 15px;
+    --mat-dialog-subhead-weight: 600;
 
-.mat-mdc-menu-panel {
-    --mat-menu-container-shape: 12px;
-}
-
-.mat-mdc-snack-bar-container .mat-mdc-snackbar-surface {
-    background-color: colors.$color-bg-popup !important;
-    color: colors.$color-text-main !important;
-    border-radius: 12px !important;
-}
-
-body {
-    .material-icons {
-        font-family: 'Material Icons Round', 'Material Icons', serif !important;
+    .mat-mdc-dialog-title {
+        padding-top: 14px;
     }
 
-    .mdc-menu-surface {
-        border-radius: 8px;
-        background-color: colors.$color-bg-popup;
-        box-shadow: 0 0 22px -16px black !important;
+    .mat-mdc-dialog-actions {
+        gap: 6px;
+        padding: 10px 24px 14px;
+        border-top: 1px solid var(--border);
+        justify-content: flex-end;
     }
-
-    .mat-mdc-menu-content {
-        padding: 4px 8px;
-    }
-
-    .meeting-select {
-        .mdc-text-field.mdc-text-field--filled {
-            background-color: transparent !important;
-            text-align: right !important;
-        }
-
-        .mat-mdc-select-value {
-            padding-right: 8px !important;
-        }
-
-        .mdc-text-field--outlined .mat-mdc-form-field-infix, .mdc-text-field--no-label .mat-mdc-form-field-infix {
-            padding-top: 20px !important;
-            padding-bottom: 4px !important;
-        }
-    }
-
-
 }
 
+.mat-mdc-select-panel, .mat-mdc-menu-panel, .mdc-menu-surface {
+    --mat-select-panel-background-color: var(--surface);
+    --mat-menu-container-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14) !important;
+}
+
+.mat-mdc-option {
+    --mat-option-label-text-size: var(--font-size);
+    min-height: 30px !important;
+}
+
+.mat-mdc-tooltip {
+    --mat-tooltip-container-shape: 4px;
+    --mat-tooltip-supporting-text-size: var(--font-size-xs);
+}
+
+.mat-mdc-snack-bar-container {
+    --mat-snack-bar-container-shape: 6px;
+    --mat-snack-bar-container-color: var(--text);
+    --mat-snack-bar-supporting-text-color: var(--surface);
+    --mat-snack-bar-supporting-text-size: var(--font-size);
+}
+
+.mat-mdc-progress-bar {
+    --mat-progress-bar-active-indicator-color: var(--accent);
+    --mat-progress-bar-track-color: var(--accent-subtle);
+    border-radius: 2px;
+}
+
+.mat-mdc-radio-button, .mat-mdc-checkbox, .mat-mdc-slide-toggle {
+    --mat-radio-label-text-size: var(--font-size);
+    --mat-checkbox-label-text-size: var(--font-size);
+    --mat-slide-toggle-label-text-size: var(--font-size);
+    --mat-radio-label-text-color: var(--text);
+    --mat-checkbox-label-text-color: var(--text);
+    --mat-slide-toggle-label-text-color: var(--text);
+}
+
+.mat-mdc-dialog-content {
+    // stack form fields full width in dialogs
+    .mat-mdc-form-field {
+        width: 100%;
+        margin-bottom: var(--space-2);
+    }
+}
+
+// spinner inside buttons (sr-spinner spinnerSize="btn")
+.mat-spinner-size-btn.mat-mdc-progress-spinner .mdc-circular-progress__determinate-circle,
+.mat-spinner-size-btn.mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
+    stroke: currentColor !important;
+}

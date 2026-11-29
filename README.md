@@ -16,6 +16,7 @@ Desktop app for **swimming meet organisers and result services** to run their me
 - **Auto import**: several file watchers re-upload result files whenever they change
 - **Schedule and events**: browse events and heats, edit heat times, record incidents
 - **View modes**: simple, advanced and expert UI levels
+- **Theme**: follows the system light/dark setting, or set to Light/Dark under View → Theme
 - **SwimResults login**: OAuth2 / OIDC (Keycloak, PKCE)
 - **Serial COM tester**: raw serial port monitor for hardware debugging
 

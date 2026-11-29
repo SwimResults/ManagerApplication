@@ -1,8 +1,16 @@
-<div class="manual-container">
-    <h1>{{ 'MANUAL_TIMING.TITLE' | translate }}</h1>
+<div class="page">
+    <header class="page-header">
+        <h1>{{ 'MANUAL_TIMING.TITLE' | translate }}</h1>
+        <div class="page-actions">
+            <span class="status-badge {{ liveTimingActive ? 'success' : '' }}">
+                {{ 'MANUAL_TIMING.CONTROL.SENDING' | translate }}: {{ 'STATE.' + (liveTimingActive ? 'ACTIVE' : 'INACTIVE') | translate }}
+            </span>
+            <span class="status-badge {{ getClassForConnectionState(srState) }}">SwimResults: {{ 'STATE.' + srState | translate }}</span>
+        </div>
+    </header>
 
     @if (hardwareActive) {
-        <div class="notice warn">
+        <div class="notice warning">
             <mat-icon>warning</mat-icon>
             <span>{{ 'MANUAL_TIMING.HARDWARE_ACTIVE' | translate }}</span>
         </div>
@@ -14,13 +22,13 @@
         </div>
     }
     @if (loadError) {
-        <div class="notice error">
+        <div class="notice danger">
             <mat-icon>error</mat-icon>
             <span>{{ loadError | translate }}</span>
         </div>
     }
 
-    <div class="manual-grid">
+    <div class="page-grid">
         <sr-group-box boxTitle="{{ 'MANUAL_TIMING.HEAT.TITLE' | translate }}">
             <div class="form-grid">
                 <label for="manual_event">{{ 'MANUAL_TIMING.HEAT.EVENT' | translate }}</label>
@@ -77,33 +85,31 @@
                 <span class="status-badge {{ getClassForState(state) }}">{{ 'STATE.' + state | translate }}</span>
             </div>
 
-            <div class="button-row big">
-                <button class="primary" [disabled]="!canStart" (click)="start()">
+            <div class="button-row">
+                <button class="primary large" [disabled]="!canStart" (click)="start()">
                     <mat-icon>play_arrow</mat-icon> {{ 'MANUAL_TIMING.CONTROL.START' | translate }}
                 </button>
-                <button class="primary" [disabled]="!running" (click)="finish()">
+                <button class="primary large" [disabled]="!running" (click)="finish()">
                     <mat-icon>sports_score</mat-icon> {{ 'MANUAL_TIMING.CONTROL.FINISH' | translate }}
                 </button>
-                <button (click)="reset()" matTooltip="{{ 'MANUAL_TIMING.CONTROL.RESET_HINT' | translate }}">
+                <button class="large" (click)="reset()" matTooltip="{{ 'MANUAL_TIMING.CONTROL.RESET_HINT' | translate }}">
                     <mat-icon>restart_alt</mat-icon> {{ 'MANUAL_TIMING.CONTROL.RESET' | translate }}
                 </button>
             </div>
 
-            <div class="sending-row">
-                <span class="label">{{ 'MANUAL_TIMING.CONTROL.SENDING' | translate }}</span>
-                <button (click)="toggleLiveTiming()">
-                    {{ (liveTimingActive ? 'MANUAL_TIMING.CONTROL.SENDING_OFF' : 'MANUAL_TIMING.CONTROL.SENDING_ON') | translate }}
-                </button>
-                <span class="status-badge {{ liveTimingActive ? 'success' : 'error' }}">
-                    {{ 'STATE.' + (liveTimingActive ? 'ACTIVE' : 'INACTIVE') | translate }}
-                </span>
-                <span class="status-badge {{ getClassForConnectionState(srState) }}">SwimResults: {{ 'STATE.' + srState | translate }}</span>
+            <div class="service-list sending">
+                <div class="service-row">
+                    <span class="service-label">{{ 'MANUAL_TIMING.CONTROL.SENDING' | translate }}</span>
+                    <button (click)="toggleLiveTiming()">
+                        {{ (liveTimingActive ? 'MANUAL_TIMING.CONTROL.SENDING_OFF' : 'MANUAL_TIMING.CONTROL.SENDING_ON') | translate }}
+                    </button>
+                    <span class="faint small server">{{ apiUrl }}</span>
+                </div>
             </div>
-            <div class="muted small">{{ 'MANUAL_TIMING.CONTROL.SERVER' | translate }}: {{ apiUrl }}</div>
         </sr-group-box>
 
-        <sr-group-box class="wide" boxTitle="{{ 'MANUAL_TIMING.LANES.TITLE' | translate }}">
-            <table class="lanes">
+        <sr-group-box class="span-2" flush boxTitle="{{ 'MANUAL_TIMING.LANES.TITLE' | translate }}">
+            <table class="data lanes">
                 <thead>
                 <tr>
                     <th class="lane">{{ 'MANUAL_TIMING.LANES.LANE' | translate }}</th>
@@ -132,10 +138,10 @@
                             </td>
                             <td class="finished"><input type="checkbox" [(ngModel)]="row.finished"></td>
                             <td class="actions">
-                                <button [disabled]="!running" (click)="takeTime(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.TAKE_HINT' | translate }}">
+                                <button class="icon-only" [disabled]="!running" (click)="takeTime(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.TAKE_HINT' | translate }}">
                                     <mat-icon>timer</mat-icon>
                                 </button>
-                                <button [disabled]="!row.timeInput" (click)="sendTyped(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.SEND_HINT' | translate }}">
+                                <button class="icon-only" [disabled]="!row.timeInput" (click)="sendTyped(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.SEND_HINT' | translate }}">
                                     <mat-icon>send</mat-icon>
                                 </button>
                             </td>
@@ -150,11 +156,11 @@
             </table>
         </sr-group-box>
 
-        <sr-group-box class="wide" boxTitle="{{ 'MANUAL_TIMING.LOG.TITLE' | translate }}">
+        <sr-group-box class="span-2" boxTitle="{{ 'MANUAL_TIMING.LOG.TITLE' | translate }}">
             @if (activity.length === 0) {
-                <div class="muted">{{ 'MANUAL_TIMING.LOG.EMPTY' | translate }}</div>
+                <div class="empty-state">{{ 'MANUAL_TIMING.LOG.EMPTY' | translate }}</div>
             }
-            <ul class="log">
+            <ul class="log-box activity">
                 @for (entry of activity; track $index) {
                     <li [class.failed]="!entry.ok">
                         <span class="muted">{{ entry.time | date:'HH:mm:ss' }}</span>
