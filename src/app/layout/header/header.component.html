@@ -12,7 +12,7 @@
             <option [ngValue]="undefined" disabled>{{ 'SHELL.SELECT_MEETING' | translate }}</option>
             @for (meeting of meetings; track meeting._id) {
                 @if (meetClaims.includes(meeting.meet_id)) {
-                    <option [ngValue]="meeting">{{ meeting.getFullSeriesNameWithYear() }}</option>
+                    <option [ngValue]="meeting">{{ meeting.getFullSeriesNameWithYear() }}@if (!meeting.isApproved()) { ({{ (meeting.isRejected() ? 'MEETING_MANAGEMENT.APPROVAL.REJECTED' : 'MEETING_MANAGEMENT.APPROVAL.PENDING') | translate }})}</option>
                 }
             }
         </select>

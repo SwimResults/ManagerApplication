@@ -15,12 +15,13 @@ Desktop app for **swimming meet organisers and result services** to run their me
 - **Import**: upload result or start-list files and text (e.g. EasyWK, PDF to text)
 - **Auto import**: several file watchers re-upload result files whenever they change
 - **Schedule and events**: browse events and heats, edit heat times, record incidents
+- **Meetings** (managers): create meetings, copy the next edition from a previous one, edit them; admins approve new meetings before they go public
 - **View modes**: simple, advanced and expert UI levels
 - **Theme**: follows the system light/dark setting, or set to Light/Dark under View → Theme
 - **SwimResults login**: OAuth2 / OIDC (Keycloak, PKCE)
 - **Serial COM tester**: raw serial port monitor for hardware debugging
 
-**Planned**: create and edit meetings and their layout, DSV/LENEX import, participant/event/heat management, file list and schedule editing, certificate upload, billing, chat with the SwimResults team, data-consistency warnings.
+**Planned**: edit the meeting layout, DSV/LENEX import, participant/event/heat management, file list and schedule editing, certificate upload, billing, chat with the SwimResults team, data-consistency warnings.
 
 ## Tech stack
 
