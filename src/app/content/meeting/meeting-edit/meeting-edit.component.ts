@@ -1,14 +1,16 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
+import {SlicePipe} from '@angular/common';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {MatIcon} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
 import {combineLatest, firstValueFrom} from 'rxjs';
 import {
-    Location, LocationService, Meeting, MeetingCourse, MeetingImpl, MeetingSeries, MeetingSeriesService,
-    MeetingService, MeetingStates, MEET_ID_PATTERN
+    Location, LocationService, Meeting, MeetingCourse, MeetingData, MeetingImpl, MeetingLayout, MeetingSeries,
+    MeetingSeriesService, MeetingService, MeetingStates, MEET_ID_PATTERN, Sponsor
 } from '@swimresults/angular';
+import type {MeetingIterationRequest} from '@swimresults/api/meeting';
 import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
 import {UtcDateTimeInputComponent} from '../../../layout/element/utc-date-time-input/utc-date-time-input.component';
 import {AuthService} from '../../../core/service/auth.service';
@@ -16,7 +18,7 @@ import {CurrentMeetingService} from '../../../core/service/current-meeting.servi
 import {MeetingListService} from '../../../core/service/meeting-list.service';
 import {SnackBarService} from '../../../core/service/ui/snack-bar.service';
 import {
-    linesToList, meetingsOfSeries, normalizeMeetId, shiftOneYear, suggestMeetId
+    iterationValue, linesToList, meetingsOfSeries, normalizeMeetId, shiftOneYear, suggestIteration, suggestMeetId
 } from '../../../core/function/meeting-form.functions';
 
 /** Select value for "create a new series / location". */
@@ -28,13 +30,19 @@ interface Message {
     detail?: string;
 }
 
+/** Text fields of `data` edited on the page (the flags and sponsors are separate). */
+export const DATA_URL_FIELDS = ['website_url', 'livetiming_url', 'stream_url', 'stream_embed_url', 'instagram_url', 'facebook_url'] as const;
+export const LAYOUT_URL_FIELDS = ['logo_url', 'logo_small_url', 'banner_url'] as const;
+export const COLOR_FIELDS = ['primary', 'secondary', 'contrast'] as const;
+
 /**
  * Create a meeting (`meetings/new`, optionally `?from=<meeting id>` to copy a previous iteration) or edit one
  * (`meetings/:id`). New meetings wait for an admin's approval; the creator gets access to them in Keycloak.
+ * Admins approve, reject or revoke the approval here too.
  */
 @Component({
     selector: 'sr-meeting-edit',
-    imports: [FormsModule, RouterLink, MatIcon, TranslatePipe, GroupBoxComponent, UtcDateTimeInputComponent],
+    imports: [FormsModule, SlicePipe, RouterLink, MatIcon, TranslatePipe, GroupBoxComponent, UtcDateTimeInputComponent],
     templateUrl: './meeting-edit.component.html',
     styleUrl: './meeting-edit.component.scss'
 })
@@ -52,12 +60,16 @@ export class MeetingEditComponent implements OnInit {
 
     readonly NEW = NEW;
     readonly states = Object.values(MeetingStates);
+    readonly dataUrlFields = DATA_URL_FIELDS;
+    readonly layoutUrlFields = LAYOUT_URL_FIELDS;
+    readonly colorFields = COLOR_FIELDS;
 
     /** undefined while creating */
     meeting?: MeetingImpl;
     loading = true;
     saving = false;
     message?: Message;
+    roles: string[] = [];
 
     series: MeetingSeries[] = [];
     locations: Location[] = [];
@@ -70,6 +82,9 @@ export class MeetingEditComponent implements OnInit {
 
     meetId = '';
     meetIdTouched = false;
+    /** null = no iteration */
+    iteration: number | null = null;
+    iterationTouched = false;
     dateStart = '';
     dateEnd = '';
     course: MeetingCourse | '' = '';
@@ -78,8 +93,22 @@ export class MeetingEditComponent implements OnInit {
     state: MeetingStates = MeetingStates.ANNOUNCED;
     subtitlesText = '';
 
+    // edit only
+    tagsText = '';
+    warningsText = '';
+    unpublished = false;
+    data: MeetingData = {};
+    sponsors: Sponsor[] = [];
+    layout: MeetingLayout = {color_set: {}};
+    colors: Record<string, string> = {};
+    reviewNote = '';
+
     get creating(): boolean {
         return !this.meeting;
+    }
+
+    get isAdmin(): boolean {
+        return this.roles.includes('admin');
     }
 
     get selectedSeries(): MeetingSeries | undefined {
@@ -94,7 +123,7 @@ export class MeetingEditComponent implements OnInit {
         return meetingsOfSeries(this.knownMeetings, this.seriesId);
     }
 
-    /** With a source, only meet_id and dates are entered; everything else is copied. */
+    /** With a source, only meet_id, iteration and dates are entered; everything else is copied. */
     get copying(): boolean {
         return this.creating && !!this.source;
     }
@@ -104,6 +133,7 @@ export class MeetingEditComponent implements OnInit {
     }
 
     ngOnInit() {
+        this.authService.roles.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(roles => this.roles = roles);
         combineLatest([this.route.paramMap, this.route.queryParamMap])
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(([params, query]) => this.load(params.get('id'), query.get('from'), query.has('created')));
@@ -149,12 +179,21 @@ export class MeetingEditComponent implements OnInit {
         this.meeting = meeting;
         this.seriesId = meeting.series?._id ?? '';
         this.meetId = meeting.meet_id;
+        this.iteration = meeting.iteration > 0 ? meeting.iteration : null;
         this.dateStart = meeting.date_start;
         this.dateEnd = meeting.date_end;
         this.course = meeting.course ?? '';
         this.locationId = meeting.location?._id ?? '';
         this.state = meeting.state || MeetingStates.ANNOUNCED;
         this.subtitlesText = (meeting.subtitles ?? []).join('\n');
+        this.tagsText = (meeting.tags ?? []).join('\n');
+        this.warningsText = (meeting.warnings ?? []).join('\n');
+        this.unpublished = meeting.unpublished;
+        this.data = {...(meeting.data ?? {})};
+        this.sponsors = (meeting.data?.sponsors ?? []).map(s => ({...s}));
+        this.layout = {...meeting.layout, color_set: {...meeting.layout?.color_set}};
+        this.colors = {...(meeting.layout?.color_set ?? {})};
+        this.reviewNote = meeting.approval_note;
         if (meeting.isPending() && !this.message) {
             this.message = {type: 'info', key: 'MEETING_MANAGEMENT.UNDER_REVIEW'};
         }
@@ -182,6 +221,14 @@ export class MeetingEditComponent implements OnInit {
             this.locationId = this.selectedSeries?.location?._id ?? this.locationId;
         }
         this.suggestMeetId();
+        if (!this.iterationTouched) {
+            this.iteration = suggestIteration(this.seriesMeetings);
+        }
+    }
+
+    iterationChanged(value: number | null) {
+        this.iteration = value === null || (value as unknown) === '' ? null : value;
+        this.iterationTouched = true;
     }
 
     dateStartChanged(value: string) {
@@ -205,6 +252,14 @@ export class MeetingEditComponent implements OnInit {
         this.suggestMeetId();
     }
 
+    addSponsor() {
+        this.sponsors = [...this.sponsors, {name: '', image_url: '', website_url: ''}];
+    }
+
+    removeSponsor(index: number) {
+        this.sponsors = this.sponsors.filter((_, i) => i !== index);
+    }
+
     /** Translation key of the first problem, or undefined if the form can be saved. */
     validate(): string | undefined {
         if (this.creating) {
@@ -212,6 +267,7 @@ export class MeetingEditComponent implements OnInit {
             if (this.seriesId === NEW && (!this.newSeries.name_full.trim() || !this.newSeries.name_short.trim())) return 'MEETING_MANAGEMENT.ERROR.SERIES_NAMES';
             if (!this.meetIdValid) return 'MEETING_MANAGEMENT.ERROR.MEET_ID';
         }
+        if (this.iteration !== null && !(Number.isInteger(this.iteration) && this.iteration > 0)) return 'MEETING_MANAGEMENT.ERROR.ITERATION';
         if (!this.dateStart || !this.dateEnd) return 'MEETING_MANAGEMENT.ERROR.DATES';
         if (new Date(this.dateEnd) < new Date(this.dateStart)) return 'MEETING_MANAGEMENT.ERROR.DATE_ORDER';
         if (!this.copying && !this.course && this.creating) return 'MEETING_MANAGEMENT.ERROR.COURSE';
@@ -241,15 +297,19 @@ export class MeetingEditComponent implements OnInit {
 
     private async create() {
         let created: Meeting;
+        // always sent, so an empty field means "no iteration" (0) instead of the service's automatic numbering
+        const iteration = iterationValue(this.iteration);
         if (this.copying) {
-            created = await firstValueFrom(this.meetingService.createIteration(this.sourceId, {
-                meet_id: this.meetId, date_start: this.dateStart, date_end: this.dateEnd,
-            }));
+            const request: MeetingIterationRequest = {
+                meet_id: this.meetId, date_start: this.dateStart, date_end: this.dateEnd, iteration,
+            };
+            created = await firstValueFrom(this.meetingService.createIteration(this.sourceId, request));
         } else {
             const locationId = await this.ensureLocation();
             const series = await this.ensureSeries(locationId);
             created = await firstValueFrom(this.meetingService.createMeeting({
                 meet_id: this.meetId,
+                iteration,
                 date_start: this.dateStart,
                 date_end: this.dateEnd,
                 course: this.course || undefined,
@@ -268,11 +328,26 @@ export class MeetingEditComponent implements OnInit {
         await this.router.navigate(['/meetings', created._id], {queryParams: {created: 1}});
     }
 
-    private async update() {
+    /** The edited meeting as sent to PUT meeting (all fields: the service replaces the document). */
+    buildUpdate(locationId: string): Meeting {
         const meeting = this.meeting!;
-        const locationId = await this.ensureLocation();
-        const updated = await firstValueFrom(this.meetingService.updateMeeting({
+        const trimmed = (value: string | undefined) => (value ?? '').trim();
+        const data: MeetingData = {...this.data};
+        for (const field of DATA_URL_FIELDS) data[field] = trimmed(data[field]);
+        data.ftp_start_list_mask = trimmed(data.ftp_start_list_mask);
+        data.ftp_result_list_mask = trimmed(data.ftp_result_list_mask);
+        data.push_notification_channel = trimmed(data.push_notification_channel);
+        data.sponsors = this.sponsors
+            .map(s => ({name: trimmed(s.name), image_url: trimmed(s.image_url), website_url: trimmed(s.website_url)}))
+            .filter(s => s.name || s.image_url || s.website_url);
+        const layout: MeetingLayout = {...this.layout};
+        for (const field of LAYOUT_URL_FIELDS) layout[field] = trimmed(layout[field]);
+        layout.color_set = {};
+        for (const field of COLOR_FIELDS) layout.color_set[field] = trimmed(this.colors[field]);
+
+        return {
             ...meeting,
+            iteration: iterationValue(this.iteration),
             date_start: this.dateStart,
             date_end: this.dateEnd,
             course: this.course || undefined,
@@ -280,14 +355,42 @@ export class MeetingEditComponent implements OnInit {
             series: {_id: this.seriesId} as MeetingSeries,
             location: (locationId ? {_id: locationId} : undefined) as Location,
             subtitles: linesToList(this.subtitlesText),
-        }));
+            tags: linesToList(this.tagsText),
+            warnings: linesToList(this.warningsText),
+            unpublished: this.unpublished,
+            data,
+            layout,
+        };
+    }
+
+    private async update() {
+        const wasRejected = this.meeting!.isRejected();
+        const locationId = await this.ensureLocation();
+        const updated = await firstValueFrom(this.meetingService.updateMeeting(this.buildUpdate(locationId)));
         const impl = new MeetingImpl(updated);
         this.fillFrom(impl);
-        this.message = {type: 'success', key: impl.isPending() && meeting.isRejected() ? 'MEETING_MANAGEMENT.RESUBMITTED' : 'MEETING_MANAGEMENT.SAVED'};
+        this.message = {type: 'success', key: impl.isPending() && wasRejected ? 'MEETING_MANAGEMENT.RESUBMITTED' : 'MEETING_MANAGEMENT.SAVED'};
         this.meetingListService.reload();
         if (this.currentMeetingService.currentMeetingValue?.meet_id === impl.meet_id) {
             this.currentMeetingService.setCurrentMeeting(impl);
         }
+    }
+
+    /** Admins: approve, reject, or revoke an approval (= reject an approved meeting). */
+    async decide(approval: 'APPROVED' | 'REJECTED') {
+        const meeting = this.meeting!;
+        this.saving = true;
+        try {
+            const note = this.reviewNote.trim();
+            const updated = await firstValueFrom(this.meetingService.setApproval(meeting._id, note ? {approval, note} : {approval}));
+            this.message = undefined;
+            this.fillFrom(new MeetingImpl(updated));
+            this.message = {type: 'success', key: approval === 'APPROVED' ? 'MEETING_MANAGEMENT.APPROVED_MESSAGE' : meeting.isApproved() ? 'MEETING_MANAGEMENT.REVOKED_MESSAGE' : 'MEETING_MANAGEMENT.REJECTED_MESSAGE'};
+            this.meetingListService.reload();
+        } catch (err) {
+            this.fail(err, 'MEETING_MANAGEMENT.SAVE_FAILED');
+        }
+        this.saving = false;
     }
 
     /** id of the selected location, after creating it if "new" is selected ('' for none). */
@@ -322,6 +425,11 @@ export class MeetingEditComponent implements OnInit {
 
     locationLabel(location: Location): string {
         return [location.name, location.city].filter(Boolean).join(', ') || location._id;
+    }
+
+    /** A colour input needs #rrggbb; other stored values (e.g. names) show as black until changed. */
+    colorPickerValue(value: string | undefined): string {
+        return /^#[0-9a-fA-F]{6}$/.test(value ?? '') ? value! : '#000000';
     }
 
     private fail(err: unknown, key: string) {

@@ -15,6 +15,9 @@
         }
         <div class="page-actions">
             <button routerLink="/meetings"><mat-icon>arrow_back</mat-icon> {{ 'MEETING_MANAGEMENT.BACK' | translate }}</button>
+            @if (!creating && !loading) {
+                <button class="primary" [disabled]="saving" (click)="save()"><mat-icon>save</mat-icon> {{ 'MEETING_MANAGEMENT.SAVE' | translate }}</button>
+            }
         </div>
     </header>
 
@@ -67,7 +70,8 @@
                 </sr-group-box>
             }
 
-            <sr-group-box [class.span-2]="!creating" [boxTitle]="'MEETING_MANAGEMENT.MEETING_BOX' | translate">
+            <div class="column">
+            <sr-group-box [boxTitle]="'MEETING_MANAGEMENT.MEETING_BOX' | translate">
                 <div class="form-grid">
                     <label for="meet-id">{{ 'MEETING_MANAGEMENT.FIELD.MEET_ID' | translate }}</label>
                     <div class="inline">
@@ -75,6 +79,12 @@
                         @if (creating) {
                             <span class="small" [class.muted]="meetIdValid" [class.error-text]="meetId && !meetIdValid">{{ 'MEETING_MANAGEMENT.MEET_ID_HINT' | translate }}</span>
                         }
+                    </div>
+
+                    <label for="iteration">{{ 'MEETING_MANAGEMENT.FIELD.ITERATION' | translate }}</label>
+                    <div class="inline">
+                        <input id="iteration" class="short" type="number" min="1" step="1" [ngModel]="iteration" (ngModelChange)="iterationChanged($event)">
+                        <span class="small muted">{{ 'MEETING_MANAGEMENT.ITERATION_HINT' | translate }}</span>
                     </div>
 
                     @if (!creating) {
@@ -127,7 +137,7 @@
                             </div>
                             <label for="loc-city">{{ 'MEETING_MANAGEMENT.FIELD.CITY' | translate }}</label>
                             <div class="inline">
-                                <input id="loc-city-zip" class="short" [(ngModel)]="newLocation.postal_code" [attr.aria-label]="'MEETING_MANAGEMENT.FIELD.POSTAL_CODE' | translate" [placeholder]="'MEETING_MANAGEMENT.FIELD.POSTAL_CODE' | translate">
+                                <input class="short" [(ngModel)]="newLocation.postal_code" [attr.aria-label]="'MEETING_MANAGEMENT.FIELD.POSTAL_CODE' | translate" [placeholder]="'MEETING_MANAGEMENT.FIELD.POSTAL_CODE' | translate">
                                 <input id="loc-city" [(ngModel)]="newLocation.city">
                             </div>
                             <label for="loc-lanes">{{ 'MEETING_MANAGEMENT.FIELD.LANES' | translate }}</label>
@@ -135,22 +145,145 @@
                         }
 
                         <label for="subtitles">{{ 'MEETING_MANAGEMENT.FIELD.SUBTITLES' | translate }}</label>
-                        <textarea id="subtitles" rows="2" [(ngModel)]="subtitlesText" [placeholder]="'MEETING_MANAGEMENT.SUBTITLES_HINT' | translate"></textarea>
+                        <textarea id="subtitles" rows="2" [(ngModel)]="subtitlesText" [placeholder]="'MEETING_MANAGEMENT.LINES_HINT' | translate"></textarea>
                     </div>
                 }
 
                 @if (creating) {
                     <p class="muted small hint">{{ 'MEETING_MANAGEMENT.REVIEW_HINT' | translate }}</p>
+                    <div class="button-row end">
+                        <button routerLink="/meetings">{{ 'MEETING_MANAGEMENT.CANCEL' | translate }}</button>
+                        <button class="primary" [disabled]="saving" (click)="save()">
+                            <mat-icon>add</mat-icon> {{ 'MEETING_MANAGEMENT.CREATE' | translate }}
+                        </button>
+                    </div>
                 }
-
-                <div class="button-row end">
-                    <button routerLink="/meetings">{{ 'MEETING_MANAGEMENT.CANCEL' | translate }}</button>
-                    <button class="primary" [disabled]="saving" (click)="save()">
-                        <mat-icon>{{ creating ? 'add' : 'save' }}</mat-icon>
-                        {{ (creating ? 'MEETING_MANAGEMENT.CREATE' : 'MEETING_MANAGEMENT.SAVE') | translate }}
-                    </button>
-                </div>
             </sr-group-box>
+            @if (meeting) {
+                <sr-group-box [boxTitle]="'MEETING_MANAGEMENT.LINKS_BOX' | translate">
+                    <div class="form-grid">
+                        @for (field of dataUrlFields; track field) {
+                            <label [for]="'data-' + field">{{ 'MEETING_MANAGEMENT.FIELD.DATA.' + field.toUpperCase() | translate }}</label>
+                            <input [id]="'data-' + field" type="url" [(ngModel)]="data[field]" placeholder="https://…">
+                        }
+
+                        <label for="has-livetiming">{{ 'MEETING_MANAGEMENT.FIELD.DATA.HAS_LIVETIMING' | translate }}</label>
+                        <input id="has-livetiming" type="checkbox" [(ngModel)]="data.has_livetiming">
+
+                        <label for="has-certificates">{{ 'MEETING_MANAGEMENT.FIELD.DATA.HAS_CERTIFICATES' | translate }}</label>
+                        <input id="has-certificates" type="checkbox" [(ngModel)]="data.has_certificates">
+
+                        <label for="has-ftp-start">{{ 'MEETING_MANAGEMENT.FIELD.DATA.HAS_FTP_START_LIST' | translate }}</label>
+                        <div class="inline">
+                            <input id="has-ftp-start" type="checkbox" [(ngModel)]="data.has_ftp_start_list">
+                            <input class="mono" [(ngModel)]="data.ftp_start_list_mask" [disabled]="!data.has_ftp_start_list"
+                                   [attr.aria-label]="'MEETING_MANAGEMENT.FIELD.DATA.FTP_MASK' | translate" [placeholder]="'MEETING_MANAGEMENT.FIELD.DATA.FTP_MASK' | translate">
+                        </div>
+
+                        <label for="has-ftp-result">{{ 'MEETING_MANAGEMENT.FIELD.DATA.HAS_FTP_RESULT_LIST' | translate }}</label>
+                        <div class="inline">
+                            <input id="has-ftp-result" type="checkbox" [(ngModel)]="data.has_ftp_result_list">
+                            <input class="mono" [(ngModel)]="data.ftp_result_list_mask" [disabled]="!data.has_ftp_result_list"
+                                   [attr.aria-label]="'MEETING_MANAGEMENT.FIELD.DATA.FTP_MASK' | translate" [placeholder]="'MEETING_MANAGEMENT.FIELD.DATA.FTP_MASK' | translate">
+                        </div>
+
+                        <label for="push-channel">{{ 'MEETING_MANAGEMENT.FIELD.DATA.PUSH_NOTIFICATION_CHANNEL' | translate }}</label>
+                        <input id="push-channel" class="mono" [(ngModel)]="data.push_notification_channel" [placeholder]="'MEETING_MANAGEMENT.PUSH_CHANNEL_HINT' | translate">
+                    </div>
+                </sr-group-box>
+            }
+            </div>
+
+            @if (meeting) {
+                <div class="column">
+                    @if (isAdmin) {
+                        <sr-group-box [boxTitle]="'MEETING_MANAGEMENT.REVIEW_BOX' | translate">
+                            <div class="form-grid">
+                                <label>{{ 'MEETING_MANAGEMENT.FIELD.APPROVAL' | translate }}</label>
+                                <div class="inline">
+                                    <span class="status-badge {{ meeting.isPending() ? 'warning' : meeting.isRejected() ? 'danger' : 'success' }}">
+                                        {{ 'MEETING_MANAGEMENT.APPROVAL.' + (meeting.approval ?? 'APPROVED') | translate }}
+                                    </span>
+                                    @if (meeting.approved_at) {
+                                        <span class="small muted">{{ meeting.approved_at | slice:0:10 }}</span>
+                                    }
+                                </div>
+                                <label for="review-note">{{ 'MEETING_MANAGEMENT.FIELD.NOTE' | translate }}</label>
+                                <input id="review-note" [(ngModel)]="reviewNote" [placeholder]="'MEETING_MANAGEMENT.NOTE_PLACEHOLDER' | translate">
+                            </div>
+                            <div class="button-row end">
+                                @if (!meeting.isRejected()) {
+                                    <button [disabled]="saving" (click)="decide('REJECTED')">
+                                        <mat-icon>block</mat-icon>
+                                        {{ (meeting.isApproved() ? 'MEETING_MANAGEMENT.REVOKE' : 'MEETING_MANAGEMENT.REJECT') | translate }}
+                                    </button>
+                                }
+                                @if (!meeting.isApproved()) {
+                                    <button [disabled]="saving" (click)="decide('APPROVED')">
+                                        <mat-icon>check</mat-icon> {{ 'MEETING_MANAGEMENT.APPROVE' | translate }}
+                                    </button>
+                                }
+                            </div>
+                        </sr-group-box>
+                    }
+
+                    <sr-group-box [boxTitle]="'MEETING_MANAGEMENT.DISPLAY_BOX' | translate">
+                        <div class="form-grid">
+                            <label for="unpublished">{{ 'MEETING_MANAGEMENT.FIELD.UNPUBLISHED' | translate }}</label>
+                            <label class="checkbox"><input id="unpublished" type="checkbox" [(ngModel)]="unpublished"> {{ 'MEETING_MANAGEMENT.UNPUBLISHED_HINT' | translate }}</label>
+
+                            <label for="tags">{{ 'MEETING_MANAGEMENT.FIELD.TAGS' | translate }}</label>
+                            <textarea id="tags" rows="2" [(ngModel)]="tagsText" [placeholder]="'MEETING_MANAGEMENT.LINES_HINT' | translate"></textarea>
+
+                            <label for="warnings">{{ 'MEETING_MANAGEMENT.FIELD.WARNINGS' | translate }}</label>
+                            <textarea id="warnings" rows="2" [(ngModel)]="warningsText" [placeholder]="'MEETING_MANAGEMENT.WARNINGS_HINT' | translate"></textarea>
+
+                            @for (field of layoutUrlFields; track field) {
+                                <label [for]="'layout-' + field">{{ 'MEETING_MANAGEMENT.FIELD.LAYOUT.' + field.toUpperCase() | translate }}</label>
+                                <input [id]="'layout-' + field" type="url" [(ngModel)]="layout[field]" placeholder="https://…">
+                            }
+
+                            @for (field of colorFields; track field) {
+                                <label [for]="'color-' + field">{{ 'MEETING_MANAGEMENT.FIELD.COLOR.' + field.toUpperCase() | translate }}</label>
+                                <div class="inline">
+                                    <input type="color" class="swatch" [ngModel]="colorPickerValue(colors[field])" (ngModelChange)="colors[field] = $event" [attr.aria-label]="'MEETING_MANAGEMENT.FIELD.COLOR.' + field.toUpperCase() | translate">
+                                    <input [id]="'color-' + field" class="mono short-text" [(ngModel)]="colors[field]" placeholder="#rrggbb">
+                                </div>
+                            }
+                        </div>
+                    </sr-group-box>
+                </div>
+
+                <sr-group-box class="span-2" flush [boxTitle]="'MEETING_MANAGEMENT.SPONSORS_BOX' | translate">
+                    <button box-actions class="ghost" (click)="addSponsor()"><mat-icon>add</mat-icon> {{ 'MEETING_MANAGEMENT.ADD_SPONSOR' | translate }}</button>
+                    @if (sponsors.length === 0) {
+                        <div class="empty-state">{{ 'MEETING_MANAGEMENT.NO_SPONSORS' | translate }}</div>
+                    } @else {
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>{{ 'MEETING_MANAGEMENT.FIELD.SPONSOR.NAME' | translate }}</th>
+                                <th>{{ 'MEETING_MANAGEMENT.FIELD.SPONSOR.IMAGE_URL' | translate }}</th>
+                                <th>{{ 'MEETING_MANAGEMENT.FIELD.SPONSOR.WEBSITE_URL' | translate }}</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                @for (sponsor of sponsors; track $index) {
+                                    <tr>
+                                        <td><input [(ngModel)]="sponsor.name" [attr.aria-label]="'MEETING_MANAGEMENT.FIELD.SPONSOR.NAME' | translate"></td>
+                                        <td><input type="url" [(ngModel)]="sponsor.image_url" placeholder="https://…" [attr.aria-label]="'MEETING_MANAGEMENT.FIELD.SPONSOR.IMAGE_URL' | translate"></td>
+                                        <td><input type="url" [(ngModel)]="sponsor.website_url" placeholder="https://…" [attr.aria-label]="'MEETING_MANAGEMENT.FIELD.SPONSOR.WEBSITE_URL' | translate"></td>
+                                        <td class="actions">
+                                            <button class="ghost icon-only" (click)="removeSponsor($index)" [attr.aria-label]="'MEETING_MANAGEMENT.DELETE' | translate"><mat-icon>delete</mat-icon></button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </sr-group-box>
+            }
         </div>
     }
 </div>

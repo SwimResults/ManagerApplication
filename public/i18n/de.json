@@ -972,7 +972,6 @@
         "MEET_ID_HINT": "3–12 Zeichen, A–Z und 0–9, später nicht änderbar",
         "NO_LOCATION": "Kein Ort (Ort der Serie)",
         "NEW_LOCATION": "+ Neuer Ort",
-        "SUBTITLES_HINT": "Ein Untertitel pro Zeile",
         "REVIEW_HINT": "Neue Veranstaltungen sind erst sichtbar, wenn ein Administrator sie freigegeben hat. Du bekommst sofort Zugriff darauf.",
         "CREATED": "Veranstaltung angelegt. Sie wartet auf die Freigabe durch einen Administrator.",
         "UNDER_REVIEW": "Diese Veranstaltung wartet auf die Freigabe und ist noch nicht öffentlich sichtbar.",
@@ -1023,7 +1022,40 @@
             "CITY": "Ort",
             "POSTAL_CODE": "PLZ",
             "LANES": "Bahnen",
-            "SUBTITLES": "Untertitel"
+            "SUBTITLES": "Untertitel",
+            "ITERATION": "Ausgabe (Nr.)",
+            "UNPUBLISHED": "Unveröffentlicht",
+            "TAGS": "Tags",
+            "WARNINGS": "Hinweise",
+            "LAYOUT": {
+                "LOGO_URL": "Logo",
+                "LOGO_SMALL_URL": "Logo (klein)",
+                "BANNER_URL": "Banner"
+            },
+            "COLOR": {
+                "PRIMARY": "Primärfarbe",
+                "SECONDARY": "Sekundärfarbe",
+                "CONTRAST": "Kontrastfarbe"
+            },
+            "DATA": {
+                "WEBSITE_URL": "Website",
+                "LIVETIMING_URL": "Livetiming",
+                "STREAM_URL": "Stream",
+                "STREAM_EMBED_URL": "Stream (Einbettung)",
+                "INSTAGRAM_URL": "Instagram",
+                "FACEBOOK_URL": "Facebook",
+                "HAS_LIVETIMING": "Livetiming",
+                "HAS_CERTIFICATES": "Urkunden",
+                "HAS_FTP_START_LIST": "Startliste per FTP",
+                "HAS_FTP_RESULT_LIST": "Ergebnisliste per FTP",
+                "FTP_MASK": "Dateimaske",
+                "PUSH_NOTIFICATION_CHANNEL": "Push-Kanal"
+            },
+            "SPONSOR": {
+                "NAME": "Name",
+                "IMAGE_URL": "Bild-URL",
+                "WEBSITE_URL": "Website"
+            }
         },
         "ERROR": {
             "SERIES": "Bitte eine Serie wählen.",
@@ -1032,7 +1064,21 @@
             "DATES": "Bitte Beginn und Ende angeben.",
             "DATE_ORDER": "Das Ende liegt vor dem Beginn.",
             "COURSE": "Bitte die Bahnlänge angeben.",
-            "LOCATION": "Der neue Ort braucht einen Namen oder eine Stadt."
-        }
+            "LOCATION": "Der neue Ort braucht einen Namen oder eine Stadt.",
+            "ITERATION": "Die Ausgabe muss eine positive ganze Zahl sein oder leer bleiben."
+        },
+        "ITERATION_HINT": "Leer = ohne Nummer",
+        "LINES_HINT": "Ein Eintrag pro Zeile",
+        "REVIEW_BOX": "Freigabe",
+        "REVOKE": "Freigabe zurückziehen",
+        "REVOKED_MESSAGE": "Freigabe zurückgezogen",
+        "DISPLAY_BOX": "Darstellung",
+        "LINKS_BOX": "Links und Livetiming",
+        "SPONSORS_BOX": "Sponsoren",
+        "ADD_SPONSOR": "Sponsor hinzufügen",
+        "NO_SPONSORS": "Keine Sponsoren.",
+        "UNPUBLISHED_HINT": "nicht in den Veranstaltungslisten der Apps anzeigen",
+        "WARNINGS_HINT": "Hinweise für die Live-Seite, ein Hinweis pro Zeile",
+        "PUSH_CHANNEL_HINT": "APNs-Broadcast-Kanal (iOS Live Activities)"
     }
 }

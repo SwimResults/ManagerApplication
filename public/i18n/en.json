@@ -968,7 +968,6 @@
         "MEET_ID_HINT": "3–12 characters, A–Z and 0–9, can't be changed later",
         "NO_LOCATION": "No location (series location)",
         "NEW_LOCATION": "+ New location",
-        "SUBTITLES_HINT": "One subtitle per line",
         "REVIEW_HINT": "New meetings are only visible once an administrator has approved them. You get access right away.",
         "CREATED": "Meeting created. It is waiting for an administrator's approval.",
         "UNDER_REVIEW": "This meeting is waiting for approval and isn't public yet.",
@@ -1019,7 +1018,40 @@
             "CITY": "City",
             "POSTAL_CODE": "Postcode",
             "LANES": "Lanes",
-            "SUBTITLES": "Subtitles"
+            "SUBTITLES": "Subtitles",
+            "ITERATION": "Edition (no.)",
+            "UNPUBLISHED": "Unpublished",
+            "TAGS": "Tags",
+            "WARNINGS": "Notices",
+            "LAYOUT": {
+                "LOGO_URL": "Logo",
+                "LOGO_SMALL_URL": "Logo (small)",
+                "BANNER_URL": "Banner"
+            },
+            "COLOR": {
+                "PRIMARY": "Primary colour",
+                "SECONDARY": "Secondary colour",
+                "CONTRAST": "Contrast colour"
+            },
+            "DATA": {
+                "WEBSITE_URL": "Website",
+                "LIVETIMING_URL": "Live timing",
+                "STREAM_URL": "Stream",
+                "STREAM_EMBED_URL": "Stream (embed)",
+                "INSTAGRAM_URL": "Instagram",
+                "FACEBOOK_URL": "Facebook",
+                "HAS_LIVETIMING": "Live timing",
+                "HAS_CERTIFICATES": "Certificates",
+                "HAS_FTP_START_LIST": "Start list via FTP",
+                "HAS_FTP_RESULT_LIST": "Result list via FTP",
+                "FTP_MASK": "File mask",
+                "PUSH_NOTIFICATION_CHANNEL": "Push channel"
+            },
+            "SPONSOR": {
+                "NAME": "Name",
+                "IMAGE_URL": "Image URL",
+                "WEBSITE_URL": "Website"
+            }
         },
         "ERROR": {
             "SERIES": "Please select a series.",
@@ -1028,7 +1060,21 @@
             "DATES": "Please enter start and end.",
             "DATE_ORDER": "The end is before the start.",
             "COURSE": "Please select the course.",
-            "LOCATION": "The new location needs a name or a city."
-        }
+            "LOCATION": "The new location needs a name or a city.",
+            "ITERATION": "The edition must be a positive whole number or empty."
+        },
+        "ITERATION_HINT": "Empty = no number",
+        "LINES_HINT": "One entry per line",
+        "REVIEW_BOX": "Approval",
+        "REVOKE": "Revoke approval",
+        "REVOKED_MESSAGE": "Approval revoked",
+        "DISPLAY_BOX": "Display",
+        "LINKS_BOX": "Links and live timing",
+        "SPONSORS_BOX": "Sponsors",
+        "ADD_SPONSOR": "Add sponsor",
+        "NO_SPONSORS": "No sponsors.",
+        "UNPUBLISHED_HINT": "don't show in the apps' meeting lists",
+        "WARNINGS_HINT": "Notices for the live page, one per line",
+        "PUSH_CHANNEL_HINT": "APNs broadcast channel (iOS Live Activities)"
     }
 }

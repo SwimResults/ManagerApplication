@@ -80,8 +80,11 @@ the result to an optional `Subject`. **Snackbars:** `ui/snack-bar.service.ts` (d
   (`openid profile offline_access`), not at roles.
 - **Meetings:** managers create meetings on `#/meetings`. The meeting-service creates the Keycloak group
   `/manager/events/<meet_id>` with the creator in it, so the app refreshes the token right after creating (the
-  `events` claim only changes with a new token). New meetings are `PENDING` until an admin approves them on the same
-  page; only approved meetings are public.
+  `events` claim only changes with a new token). New meetings are `PENDING` until an admin approves them (list or
+  edit page); only approved meetings are public. Admins can revoke an approval on the edit page (`REJECTED` + note).
+  The iteration number is optional: the form suggests the series' highest + 1 and always sends the field (`0` = none).
+  The edit page covers all editable meeting fields: data (links, live timing, FTP masks, push channel, sponsors),
+  layout (logos, banner, colours), tags, warnings, `unpublished`. The organizer id stays as stored.
 - Backend permissions (from `swimresults-api/specs/*.yaml`, `x-permission`):
   - `manager`: meeting, meeting series, event, file, incident and location writes, event certification
   - `meeting` (manager with the meeting in `events`): heat times, heat start, start estimation dates, live data/message

@@ -1,5 +1,5 @@
 import {Meeting} from '@swimresults/angular';
-import {linesToList, meetingsOfSeries, normalizeMeetId, shiftOneYear, suggestMeetId} from './meeting-form.functions';
+import {iterationValue, linesToList, meetingsOfSeries, normalizeMeetId, shiftOneYear, suggestIteration, suggestMeetId} from './meeting-form.functions';
 
 describe('meeting form functions', () => {
     it('shifts by 52 weeks and keeps the weekday', () => {
@@ -38,5 +38,21 @@ describe('meeting form functions', () => {
 
     it('splits subtitle lines', () => {
         expect(linesToList(' Kurzbahn \n\n Pokal ')).toEqual(['Kurzbahn', 'Pokal']);
+    });
+
+    it('suggests the next iteration only for numbered series', () => {
+        const m = (iteration?: number) => ({iteration}) as unknown as Meeting;
+        expect(suggestIteration([m(21), m(22), m()])).toBe(23);
+        expect(suggestIteration([m(), m(0)])).toBeNull();
+        expect(suggestIteration([])).toBeNull();
+    });
+
+    it('turns form input into an iteration (0 = none)', () => {
+        expect(iterationValue(5)).toBe(5);
+        expect(iterationValue('7')).toBe(7);
+        expect(iterationValue(null)).toBe(0);
+        expect(iterationValue('')).toBe(0);
+        expect(iterationValue(-3)).toBe(0);
+        expect(iterationValue(2.7)).toBe(2);
     });
 });

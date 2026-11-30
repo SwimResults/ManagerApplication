@@ -31,3 +31,38 @@ input.short {
 .button-row {
     margin-top: var(--space-3);
 }
+
+// right column of the edit page: review (admins) and display settings stacked
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+input.swatch {
+    width: 32px;
+    height: 24px;
+    padding: 0;
+    flex: none;
+}
+
+input.short-text {
+    width: 110px;
+    flex: none;
+}
+
+label.checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+table.data td input {
+    width: 100%;
+}
+
+td.actions {
+    width: 1%;
+    white-space: nowrap;
+}

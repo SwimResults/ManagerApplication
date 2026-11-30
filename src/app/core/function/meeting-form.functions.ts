@@ -51,3 +51,15 @@ export function meetingsOfSeries<T extends Meeting>(meetings: T[], seriesId: str
 export function linesToList(text: string): string[] {
     return (text ?? '').split('\n').map(line => line.trim()).filter(line => line.length > 0);
 }
+
+/** Next iteration of a series: highest iteration + 1, or null if no meeting of the series is numbered. */
+export function suggestIteration(seriesMeetings: Meeting[]): number | null {
+    const max = Math.max(0, ...seriesMeetings.map(m => m.iteration ?? 0));
+    return max > 0 ? max + 1 : null;
+}
+
+/** Iteration for the API: a positive whole number, or 0 for "none" (empty, 0, negative or not a number). */
+export function iterationValue(value: number | string | null | undefined): number {
+    const n = typeof value === 'string' ? Number(value.trim() || NaN) : value ?? NaN;
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
