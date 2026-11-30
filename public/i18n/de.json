@@ -512,7 +512,6 @@
         "LOGIN_TO_SELECT": "Anmelden, um eine Veranstaltung auszuwählen",
         "LOGIN": "Anmelden",
         "LOGOUT": "Abmelden",
-        "NOT_LOGGED_IN": "Nicht angemeldet",
         "NO_MEETING": "Keine Veranstaltung ausgewählt",
         "NAV": {
             "ALGE": "Live Timing ALGE (UDP)",

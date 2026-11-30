@@ -508,7 +508,6 @@
         "LOGIN_TO_SELECT": "Log in to select a meeting",
         "LOGIN": "Log in",
         "LOGOUT": "Log out",
-        "NOT_LOGGED_IN": "Not logged in",
         "NO_MEETING": "No meeting selected",
         "NAV": {
             "ALGE": "Live timing ALGE (UDP)",

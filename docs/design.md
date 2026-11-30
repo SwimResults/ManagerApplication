@@ -30,7 +30,9 @@ no decorative colour. Colour is for state (running, error, selected) and the one
   progress bar, tooltips).
 - **One primary button per area**, for the main action (Start, Import, Save). Everything else is a default button;
   toolbar or panel-title actions are `.ghost`.
-- **Status is a `.status-badge`** with a variant: `success`, `warning`, `danger`/`error`, `info`, or none (neutral).
+- **Status is a `.status-badge`**: a small flat tag (tinted background, coloured text) with a variant: `success`,
+  `warning`, `danger`/`error`, `info`, or none (neutral). No dots, no pills: they read as generic web UI.
+  Don't add a badge where the next control already says it (e.g. "not logged in" next to the login button).
   Messages under a heading are `.notice <variant>` with a `mat-icon`.
 - **Panels are `<sr-group-box boxTitle="…">`**. Put title-bar actions in it with the `box-actions` attribute,
   and use `flush` for tables or lists that run edge to edge. A coloured left edge is `--box-accent` on the host.
@@ -77,7 +79,8 @@ needs the media query in `_tokens.scss`. The window background (`themeBackground
 - **Header** (40px, `--chrome-bg`): app name, meeting `<select>` with the meeting's colour swatch, account.
 - **Activity bar** (64px): `app-icon-button` with `icon`, short `label` and `tooltip`; active route gets the accent
   bar. Grouped by view mode with `<hr>`.
-- **Status bar** (24px): meeting on the left, ALGE / OMEGA / SwimResults connection dots and version on the right.
+- **Status bar** (24px): meeting on the left, ALGE / OMEGA / SwimResults connection state and version on the right.
+  State is an icon (`check`, `close`, `warning`, `sync`), as in an IDE status bar; only problems colour the text.
 - **Panes:** the router outlet, the import pane (advanced/expert) and the live timing pane are split with
   angular-split (1px-look gutters, `[gutterSize]="5"`). Docked panes start with a `.pane-header`.
 
