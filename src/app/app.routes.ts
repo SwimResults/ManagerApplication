@@ -11,6 +11,8 @@ import {LiveTimingComTestComponent} from './content/live-timing/live-timing-com-
 import {LiveTimingOmegaComponent} from './content/live-timing/live-timing-omega/live-timing-omega.component';
 import {AutoImportViewComponent} from './content/import/auto-import-view/auto-import-view.component';
 import {LiveTimingManualComponent} from './content/live-timing/live-timing-manual/live-timing-manual.component';
+import {MeetingListComponent} from './content/meeting/meeting-list/meeting-list.component';
+import {MeetingEditComponent} from './content/meeting/meeting-edit/meeting-edit.component';
 
 export let routes: Routes;
 routes = [
@@ -35,6 +37,9 @@ routes = [
     {path: "auto-import", component: AutoImportViewComponent},
     {path: "schedule", component: EventListViewComponent},
     { path: "event/:event_number",  component: EventViewComponent },
+    {path: "meetings", component: MeetingListComponent},
+    {path: "meetings/new", component: MeetingEditComponent},
+    {path: "meetings/:id", component: MeetingEditComponent},
     {
         path: "",
         pathMatch: "full",

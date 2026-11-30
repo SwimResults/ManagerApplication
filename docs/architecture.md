@@ -44,6 +44,8 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | Push timing to SwimResults (`START` / `time` / `STOP`) | [`import.service.ts`](../src/app/core/service/import.service.ts) |
 | File (result list) auto-import / watcher | [`file-watcher.service.ts`](../src/app/core/service/file-watcher.service.ts) |
 | Selected meeting (+ theme colours) | [`current-meeting.service.ts`](../src/app/core/service/current-meeting.service.ts) |
+| Meetings in the header and on the meeting pages (`meeting/manage` for managers, else the public list) | [`meeting-list.service.ts`](../src/app/core/service/meeting-list.service.ts) |
+| Keycloak realm roles from the access token | `AuthService.roles`, [`token.functions.ts`](../src/app/core/function/token.functions.ts), `*srHasRole` |
 | simple / advanced / expert UI modes | [`view-mode.service.ts`](../src/app/core/service/view-mode.service.ts), `active-view-mode.directive.ts` |
 | Backend REST clients + API data models | [`@swimresults/angular`](https://github.com/SwimResults/swimresults-angular) (shared with the WebApplication; models based on the generated `@swimresults/api` types). Configured in [`app.config.ts`](../src/app/app.config.ts) (`SWIMRESULTS_API_CONFIG`: `environment.api_urls` + OAuth header for the import SSE stream) |
 | App-only models (ALGE/OMEGA settings, state, import config) | [`src/app/core/model/`](../src/app/core/model/) |
@@ -81,6 +83,8 @@ public/i18n/      translations actually loaded at runtime (de, en)
 | `com-test` | LiveTimingComTestComponent | raw serial port tester |
 | `import` / `auto-import` | Import / AutoImport views | upload or watch result files |
 | `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents |
+| `meetings` | MeetingListComponent (`content/meeting/`) | meetings the user manages (admins: all) with their review state; admins approve/reject pending ones |
+| `meetings/new`, `meetings/:id` | MeetingEditComponent | create a meeting (`?from=<id>` copies a previous iteration) / edit one |
 | `auth`, `auth/logout` | Auth / Logout | OAuth callbacks |
 | `""` | MainComponent | home |
 

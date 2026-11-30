@@ -7,7 +7,8 @@ import {CurrentMeetingService} from '../../core/service/current-meeting.service'
 import {AuthService} from '../../core/service/auth.service';
 import {IsAuthedDirective} from '../../core/directive/is-authed.directive';
 import {OAuthService} from 'angular-oauth2-oidc';
-import {MeetingService, MeetingImpl} from '@swimresults/angular';
+import {MeetingImpl} from '@swimresults/angular';
+import {MeetingListService} from '../../core/service/meeting-list.service';
 
 @Component({
     selector: 'app-header',
@@ -22,7 +23,7 @@ import {MeetingService, MeetingImpl} from '@swimresults/angular';
     styleUrl: './header.component.scss'
 })
 export class HeaderComponent implements OnInit {
-    private meetingService = inject(MeetingService);
+    private meetingListService = inject(MeetingListService);
     private currentMeetingService = inject(CurrentMeetingService);
     private authService = inject(AuthService)
     private oAuthService = inject(OAuthService);
@@ -42,21 +43,17 @@ export class HeaderComponent implements OnInit {
     }
 
     ngOnInit() {
-        this.meetingService.getMeetings().subscribe(meetings => {
-            this.meetings = meetings.map(m => new MeetingImpl(m));
+        // the list reloads after login and after meetings are created or edited: keep the selection by meet_id
+        this.meetingListService.meetings.subscribe(meetings => {
+            this.meetings = meetings;
 
-            let current = window.localStorage.getItem("currentMeeting");
-            if (current) {
-                console.log("searching for meeting:", current)
-                let meeting = this.meetings.find(m => m.meet_id == current);
-
-                if (meeting) {
-                    this.selectedMeeting = meeting;
-                    this.currentMeetingService.setCurrentMeeting(meeting);
-                }
+            const current = this.currentMeetingService.currentMeetingValue?.meet_id || window.localStorage.getItem("currentMeeting");
+            const meeting = current ? this.meetings.find(m => m.meet_id == current) : undefined;
+            if (meeting) {
+                this.selectedMeeting = meeting;
+                this.currentMeetingService.setCurrentMeeting(meeting);
             }
         });
-
     }
 
     meetingSelectionChange(meeting: MeetingImpl) {

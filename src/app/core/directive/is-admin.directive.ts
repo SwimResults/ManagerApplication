@@ -1,22 +1,11 @@
-import {Directive, OnInit, TemplateRef, ViewContainerRef, inject} from '@angular/core';
-import {AuthService} from "../service/auth.service";
+import {Directive} from '@angular/core';
+import {HasRoleDirective} from './has-role.directive';
 
+/** Shows the element for users with the Keycloak realm role `admin`. */
 @Directive({selector: '[srIsAdmin]'})
-export class IsAdminDirective implements OnInit {
-    private templateRef = inject<TemplateRef<any>>(TemplateRef);
-    private authService = inject(AuthService);
-    private viewContainer = inject(ViewContainerRef);
-
-    prevState?: boolean;
-
-    ngOnInit() {
-        this.authService.scopes.subscribe(scopes => {
-            if (scopes && scopes.includes("root")) {
-                this.viewContainer.clear();
-                this.viewContainer.createEmbeddedView(this.templateRef);
-            }
-        });
+export class IsAdminDirective extends HasRoleDirective {
+    constructor() {
+        super();
+        this.srHasRole = 'admin';
     }
-
-
 }

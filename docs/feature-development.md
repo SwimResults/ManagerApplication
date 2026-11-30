@@ -1,6 +1,6 @@
 # Building new features
 
-Last reviewed: 2026-11-29 (v0.3.3, `@swimresults/angular` 0.2.0)
+Last reviewed: 2026-11-30 (`@swimresults/angular` 0.3.0)
 
 Read this before adding a page, a dialog or a new backend call. Process model, IPC and live timing are covered in
 [architecture.md](architecture.md).
@@ -71,10 +71,20 @@ the result to an optional `Subject`. **Snackbars:** `ui/snack-bar.service.ts` (d
 ## Auth and permissions
 
 - Login is Keycloak PKCE ([`auth.service.ts`](../src/app/core/service/auth.service.ts)). The header lists only meetings
-  whose `meet_id` is in the ID token's `events` claim.
-- Gate UI with `*srIsAuthed="true|false"`. **`*srHasScope` and `*srIsAdmin` don't work as role checks:** they look at
-  the granted OAuth scopes (`openid profile offline_access`), not at Keycloak roles, so `srIsAdmin` (scope `root`)
-  never shows anything. Role-based UI would need to read `realm_access.roles` from the token claims.
+  whose `meet_id` is in the ID token's `events` claim, from
+  [`MeetingListService`](../src/app/core/service/meeting-list.service.ts): managers and admins get
+  `meeting/manage` (meetings under review too), everyone else the public list.
+- Gate UI with `*srIsAuthed="true|false"` and by Keycloak realm role with `*srHasRole="'admin'"` or
+  `*srHasRole="['manager', 'admin']"` (`*srIsAdmin` is short for the first). In code: `AuthService.roles` /
+  `rolesValue`, read from the access token's `realm_access.roles`. `*srHasScope` looks at the granted OAuth scopes
+  (`openid profile offline_access`), not at roles.
+- **Meetings:** managers create meetings on `#/meetings`. The meeting-service creates the Keycloak group
+  `/manager/events/<meet_id>` with the creator in it, so the app refreshes the token right after creating (the
+  `events` claim only changes with a new token). New meetings are `PENDING` until an admin approves them (list or
+  edit page); only approved meetings are public. Admins can revoke an approval on the edit page (`REJECTED` + note).
+  The iteration number is optional: the form suggests the series' highest + 1 and always sends the field (`0` = none).
+  The edit page covers all editable meeting fields: data (links, live timing, FTP masks, push channel, sponsors),
+  layout (logos, banner, colours), tags, warnings, `unpublished`. The organizer id stays as stored.
 - Backend permissions (from `swimresults-api/specs/*.yaml`, `x-permission`):
   - `manager`: meeting, meeting series, event, file, incident and location writes, event certification
   - `meeting` (manager with the meeting in `events`): heat times, heat start, start estimation dates, live data/message
@@ -93,7 +103,8 @@ localhost ports, which get **no token**. Use the gateway (`localhost:8090/<svc>/
 
 | Service | Methods |
 | --- | --- |
-| `MeetingService` | `getMeetings`, `getMeetingByMeetId`, `getIncidentsByMeeting` |
+| `MeetingService` | `getMeetings`, `getMeetingByMeetId`, `getMeetingById`, `getIncidentsByMeeting`; management: `getManageableMeetings`, `createMeeting`, `createIteration`, `updateMeeting`, `setApproval`, `deleteMeeting` |
+| `MeetingSeriesService`, `LocationService` | list, get, create |
 | `EventService` | `getEventsByMeeting`, `getEventsAsPartsByMeeting`, `getEventByMeetingAndNumber`, `updateEventCertification` |
 | `IncidentService` | `addIncident`, `updateIncident`, `deleteIncident` |
 | `FileService` | `getFileListByMeeting`, `getFileByMeetingAndName`, `getUrlFromMask`, `checkExistence` |
@@ -115,7 +126,7 @@ If the route itself is new or re-permissioned, also update `swimresults-api/spec
 
 | Planned feature | Backend routes | Library methods | Permission |
 | --- | --- | --- | --- |
-| Create/edit meetings and layout | `POST/PUT/DELETE meeting`, `meeting_series`, `location` | missing | manager |
+| Create/edit meetings: **done** (`#/meetings`); layout editing still missing | `POST/PUT/DELETE meeting`, `meeting/iteration/:id`, `meeting/approval/:id`, `meeting_series`, `location` | `MeetingService`, `MeetingSeriesService`, `LocationService` (0.3.0) | manager (`meeting` to edit, `admin` to approve) |
 | Event management | `POST/PUT/DELETE event`, `POST event/import`; age groups `POST/PUT/DELETE age_group` | certification only | manager / admin (age groups) |
 | Heat and participant management | `heat`, `start`, `registration` CRUD, `DELETE heat\|start/meet/:m/event/:e` | `updateHeatTime` only | admin (`meeting` for times) |
 | Schedule editing | `POST heat/meet/:m/events/start_estimation_date`, `POST incident/meet/:m/change_date` | missing | meeting / manager |

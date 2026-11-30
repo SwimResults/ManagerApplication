@@ -1,0 +1,104 @@
+<div class="page">
+    <header class="page-header">
+        <h1>{{ 'MEETING_MANAGEMENT.TITLE' | translate }}</h1>
+        <div class="page-actions">
+            <button class="ghost" (click)="reload()"><mat-icon>refresh</mat-icon> {{ 'MEETING_MANAGEMENT.REFRESH' | translate }}</button>
+            @if (canManage) {
+                <button routerLink="/meetings/new" class="primary"><mat-icon>add</mat-icon> {{ 'MEETING_MANAGEMENT.NEW' | translate }}</button>
+            }
+        </div>
+    </header>
+
+    @if (!canManage) {
+        <div class="notice info">
+            <mat-icon>info</mat-icon>
+            <span>{{ 'MEETING_MANAGEMENT.MANAGERS_ONLY' | translate }}</span>
+        </div>
+    } @else {
+        <ng-container *srHasRole="'admin'">
+            <sr-group-box flush [boxTitle]="'MEETING_MANAGEMENT.REVIEW_TITLE' | translate">
+                @if (pending.length === 0) {
+                    <div class="empty-state">{{ 'MEETING_MANAGEMENT.REVIEW_EMPTY' | translate }}</div>
+                } @else {
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th>{{ 'MEETING_MANAGEMENT.FIELD.NAME' | translate }}</th>
+                            <th>{{ 'MEETING_MANAGEMENT.FIELD.MEET_ID' | translate }}</th>
+                            <th>{{ 'MEETING_MANAGEMENT.FIELD.DATES' | translate }}</th>
+                            <th>{{ 'MEETING_MANAGEMENT.FIELD.NOTE' | translate }}</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                            @for (meeting of pending; track meeting._id) {
+                                <tr>
+                                    <td>{{ meeting.getFullSeriesName() }}</td>
+                                    <td class="mono">{{ meeting.meet_id }}</td>
+                                    <td class="nowrap">{{ meeting.getDateStringWithYear() }}</td>
+                                    <td><input class="note" [(ngModel)]="notes[meeting._id]" [placeholder]="'MEETING_MANAGEMENT.NOTE_PLACEHOLDER' | translate"></td>
+                                    <td class="actions">
+                                        <button [routerLink]="['/meetings', meeting._id]" class="ghost">{{ 'MEETING_MANAGEMENT.OPEN' | translate }}</button>
+                                        <button [disabled]="busyId === meeting._id" (click)="decide(meeting, 'REJECTED')">
+                                            <mat-icon>block</mat-icon> {{ 'MEETING_MANAGEMENT.REJECT' | translate }}
+                                        </button>
+                                        <button class="primary" [disabled]="busyId === meeting._id" (click)="decide(meeting, 'APPROVED')">
+                                            <mat-icon>check</mat-icon> {{ 'MEETING_MANAGEMENT.APPROVE' | translate }}
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </sr-group-box>
+        </ng-container>
+
+        <sr-group-box flush [boxTitle]="(isAdmin ? 'MEETING_MANAGEMENT.ALL_MEETINGS' : 'MEETING_MANAGEMENT.MY_MEETINGS') | translate">
+            @if (!loaded) {
+                <div class="empty-state">{{ 'MEETING_MANAGEMENT.LOADING' | translate }}</div>
+            } @else if (meetings.length === 0) {
+                <div class="empty-state">{{ 'MEETING_MANAGEMENT.EMPTY' | translate }}</div>
+            } @else {
+                <table class="data">
+                    <thead>
+                    <tr>
+                        <th>{{ 'MEETING_MANAGEMENT.FIELD.NAME' | translate }}</th>
+                        <th>{{ 'MEETING_MANAGEMENT.FIELD.MEET_ID' | translate }}</th>
+                        <th>{{ 'MEETING_MANAGEMENT.FIELD.DATES' | translate }}</th>
+                        <th>{{ 'MEETING_MANAGEMENT.FIELD.STATE' | translate }}</th>
+                        <th>{{ 'MEETING_MANAGEMENT.FIELD.APPROVAL' | translate }}</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        @for (meeting of meetings; track meeting._id) {
+                            <tr>
+                                <td>{{ meeting.getFullSeriesName() }}</td>
+                                <td class="mono">{{ meeting.meet_id }}</td>
+                                <td class="nowrap">{{ meeting.getDateStringWithYear() }}</td>
+                                <td>{{ 'MEETING_MANAGEMENT.STATE.' + meeting.state | translate }}</td>
+                                <td>
+                                    <span class="status-badge {{ approvalBadge(meeting) }}" [matTooltip]="meeting.approval_note" [matTooltipDisabled]="!meeting.approval_note">
+                                        {{ approvalKey(meeting) | translate }}
+                                    </span>
+                                </td>
+                                <td class="actions">
+                                    <button [routerLink]="['/meetings', meeting._id]" class="ghost icon-only" [matTooltip]="'MEETING_MANAGEMENT.EDIT' | translate"><mat-icon>edit</mat-icon></button>
+                                    <button routerLink="/meetings/new" [queryParams]="{from: meeting._id}" class="ghost icon-only" [matTooltip]="'MEETING_MANAGEMENT.NEXT_ITERATION' | translate"><mat-icon>content_copy</mat-icon></button>
+                                    @if (canDelete(meeting)) {
+                                        <button [class]="confirmDeleteId === meeting._id ? 'danger' : 'ghost icon-only'" [disabled]="busyId === meeting._id"
+                                                (click)="delete(meeting)" [matTooltip]="'MEETING_MANAGEMENT.DELETE' | translate">
+                                            <mat-icon>delete</mat-icon>
+                                            @if (confirmDeleteId === meeting._id) { {{ 'MEETING_MANAGEMENT.DELETE_CONFIRM' | translate }} }
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </sr-group-box>
+    }
+</div>

@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import {OAuthService, TokenResponse} from "angular-oauth2-oidc";
 import {authConfig} from "../../config/auth.config";
-import {ReplaySubject} from "rxjs";
+import {BehaviorSubject, ReplaySubject} from "rxjs";
 import {Router} from "@angular/router";
+import {realmRoles} from "../function/token.functions";
 
 @Injectable({
     providedIn: 'root'
@@ -16,6 +17,14 @@ export class AuthService {
 
     private scopesSubject = new ReplaySubject<string[]>(1);
     public scopes = this.scopesSubject.asObservable();
+
+    /** Keycloak realm roles of the current access token ([] when logged out). */
+    private rolesSubject = new BehaviorSubject<string[]>([]);
+    public roles = this.rolesSubject.asObservable();
+
+    get rolesValue(): string[] {
+        return this.rolesSubject.value;
+    }
 
     constructor() {
         this.scopesSubject.next([]);
@@ -68,12 +77,13 @@ export class AuthService {
 
     logout() {
         this.oAuthService.revokeTokenAndLogout().then(_ => {
-            this.isAuthenticatedSubject.next(false);
+            this.setAuthenticated(false);
         });
     }
 
     loadTokenData() {
         if (this.oAuthService.hasValidIdToken()) {
+            this.rolesSubject.next(realmRoles(this.oAuthService.getAccessToken()));
             this.isAuthenticatedSubject.next(true);
             this.setScopes(this.oAuthService.getGrantedScopes())
         } else {
@@ -95,6 +105,7 @@ export class AuthService {
 
 
     setAuthenticated(authed: boolean) {
+        if (!authed) this.rolesSubject.next([]);
         this.isAuthenticatedSubject.next(authed);
     }
 
