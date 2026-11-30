@@ -10,8 +10,11 @@ Read this before adding a page, a dialog or a new backend call. Process model, I
 1. **Component** in `src/app/content/<feature>/` (standalone, `sr-` selector, list its imports in `imports: [...]`).
 2. **Route** in [`app.routes.ts`](../src/app/app.routes.ts), declared **before** the `""` route.
 3. **Sidebar entry** in [`sidebar.component.html`](../src/app/layout/sidebar/sidebar.component.html):
-   `<app-icon-button icon="<material symbol>" btnRouterLink="/<path>" tooltip="…">`, wrapped in
-   `*srActiveViewMode="['advanced', 'expert']"` (or `['expert']`) when it isn't for everyone.
+   `<app-icon-button icon="<material symbol>" btnRouterLink="/<path>" tooltip="…">` in the matching `.group`
+   (timing and output · the selected meeting · meetings in general · import · tools at the bottom). Put
+   `*srActiveViewMode="['advanced', 'expert']"` (or `['expert']`) or `*srHasRole` directly on the button; a group
+   that ends up empty hides itself, and visible groups get the divider line automatically. Pages about the selected
+   meeting (like its file list) go into its group next to "Veranst."
 4. **Current meeting:** subscribe to `CurrentMeetingService.currentMeeting` (a `MeetingImpl`). It starts as `{}`,
    so check `meeting.meet_id` before calling the API. Selecting another meeting navigates to `/`.
    [`meetingSelectedGuard`](../src/app/core/guard/meeting-selected.guard.ts) exists but no route uses it yet.
@@ -78,7 +81,11 @@ the result to an optional `Subject`. **Snackbars:** `ui/snack-bar.service.ts` (d
   `*srHasRole="['manager', 'admin']"` (`*srIsAdmin` is short for the first). In code: `AuthService.roles` /
   `rolesValue`, read from the access token's `realm_access.roles`. `*srHasScope` looks at the granted OAuth scopes
   (`openid profile offline_access`), not at roles.
-- **Meetings:** managers create meetings on `#/meetings`. The meeting-service creates the Keycloak group
+- **Meetings:** "Veranst." (`#/meeting`) edits the meeting selected in the header; "Neu" (`#/new-meeting`) is the
+  guided creation (steps in `CREATE_STEPS`, `meeting-create.functions.ts`: how it works → new or continued → the
+  form, embedded as `<sr-meeting-edit [embedded]="true">` → what's next). Add later steps (conditions, payment,
+  questions that prefill fields) to that list. Only admins get the full list `#/meetings` (`adminGuard`) with its
+  plain "Neu" form (`#/meetings/new`). Managers delete their meetings under review on the edit page. The meeting-service creates the Keycloak group
   `/manager/events/<meet_id>` with the creator in it, so the app refreshes the token right after creating (the
   `events` claim only changes with a new token). New meetings are `PENDING` until an admin approves them (list or
   edit page); only approved meetings are public. Admins can revoke an approval on the edit page (`REJECTED` + note).
@@ -126,7 +133,7 @@ If the route itself is new or re-permissioned, also update `swimresults-api/spec
 
 | Planned feature | Backend routes | Library methods | Permission |
 | --- | --- | --- | --- |
-| Create/edit meetings: **done** (`#/meetings`); layout editing still missing | `POST/PUT/DELETE meeting`, `meeting/iteration/:id`, `meeting/approval/:id`, `meeting_series`, `location` | `MeetingService`, `MeetingSeriesService`, `LocationService` (0.3.0) | manager (`meeting` to edit, `admin` to approve) |
+| Create/edit meetings: **done** (`#/meeting`, `#/new-meeting`, admins `#/meetings`); layout editing still missing | `POST/PUT/DELETE meeting`, `meeting/iteration/:id`, `meeting/approval/:id`, `meeting_series`, `location` | `MeetingService`, `MeetingSeriesService`, `LocationService` (0.3.0) | manager (`meeting` to edit, `admin` to approve) |
 | Event management | `POST/PUT/DELETE event`, `POST event/import`; age groups `POST/PUT/DELETE age_group` | certification only | manager / admin (age groups) |
 | Heat and participant management | `heat`, `start`, `registration` CRUD, `DELETE heat\|start/meet/:m/event/:e` | `updateHeatTime` only | admin (`meeting` for times) |
 | Schedule editing | `POST heat/meet/:m/events/start_estimation_date`, `POST incident/meet/:m/change_date` | missing | meeting / manager |

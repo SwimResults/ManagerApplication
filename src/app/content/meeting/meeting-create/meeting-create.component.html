@@ -1,0 +1,117 @@
+<div class="page">
+    <header class="page-header">
+        <h1>{{ 'MEETING_CREATE.TITLE' | translate }}</h1>
+    </header>
+
+    @if (!canManage) {
+        <div class="notice info">
+            <mat-icon>info</mat-icon>
+            <span>{{ 'MEETING_MANAGEMENT.MANAGERS_ONLY' | translate }}</span>
+        </div>
+    } @else {
+        <ol class="steps">
+            @for (s of steps; track s; let i = $index) {
+                <li [class.active]="s === step" [class.done]="i < stepIndex">
+                    <span class="number">
+                        @if (i < stepIndex) { <mat-icon>check</mat-icon> } @else { {{ i + 1 }} }
+                    </span>
+                    {{ 'MEETING_CREATE.STEP.' + s | uppercase | translate }}
+                </li>
+            }
+        </ol>
+
+        @switch (step) {
+            @case ('intro') {
+                <sr-group-box class="narrow" [boxTitle]="'MEETING_CREATE.INTRO.TITLE' | translate">
+                    <p>{{ 'MEETING_CREATE.INTRO.TEXT' | translate }}</p>
+                    <ol class="flow">
+                        <li>{{ 'MEETING_CREATE.INTRO.FLOW_1' | translate }}</li>
+                        <li>{{ 'MEETING_CREATE.INTRO.FLOW_2' | translate }}</li>
+                        <li>{{ 'MEETING_CREATE.INTRO.FLOW_3' | translate }}</li>
+                    </ol>
+                    <div class="section-title">{{ 'MEETING_CREATE.INTRO.NEEDED' | translate }}</div>
+                    <ul class="checklist">
+                        <li><mat-icon>event</mat-icon> {{ 'MEETING_CREATE.INTRO.NEED_DATES' | translate }}</li>
+                        <li><mat-icon>pool</mat-icon> {{ 'MEETING_CREATE.INTRO.NEED_LOCATION' | translate }}</li>
+                        <li><mat-icon>badge</mat-icon> {{ 'MEETING_CREATE.INTRO.NEED_NAME' | translate }}</li>
+                    </ul>
+                    <div class="button-row end">
+                        <button class="primary" (click)="next()">{{ 'MEETING_CREATE.START' | translate }} <mat-icon>arrow_forward</mat-icon></button>
+                    </div>
+                </sr-group-box>
+            }
+            @case ('kind') {
+                <sr-group-box class="narrow" [boxTitle]="'MEETING_CREATE.KIND.TITLE' | translate">
+                    <p>{{ 'MEETING_CREATE.KIND.QUESTION' | translate }}</p>
+                    <div class="choices">
+                        <button class="choice" [class.selected]="continued === true" (click)="choose(true)">
+                            <mat-icon>history</mat-icon>
+                            <span>
+                                <strong>{{ 'MEETING_CREATE.KIND.CONTINUED' | translate }}</strong>
+                                <span class="muted">{{ 'MEETING_CREATE.KIND.CONTINUED_HINT' | translate }}</span>
+                            </span>
+                        </button>
+                        <button class="choice" [class.selected]="continued === false" (click)="choose(false)">
+                            <mat-icon>fiber_new</mat-icon>
+                            <span>
+                                <strong>{{ 'MEETING_CREATE.KIND.FIRST' | translate }}</strong>
+                                <span class="muted">{{ 'MEETING_CREATE.KIND.FIRST_HINT' | translate }}</span>
+                            </span>
+                        </button>
+                    </div>
+                    @if (continued) {
+                        <div class="form-grid">
+                            <label for="source">{{ 'MEETING_CREATE.KIND.SOURCE' | translate }}</label>
+                            <select id="source" [(ngModel)]="sourceId">
+                                <option value="" disabled>{{ 'MEETING_CREATE.KIND.SOURCE_PLACEHOLDER' | translate }}</option>
+                                @if (managed.length) {
+                                    <optgroup [label]="'MEETING_MANAGEMENT.MY_MEETINGS' | translate">
+                                        @for (m of managed; track m._id) {
+                                            <option [value]="m._id">{{ m.getFullSeriesNameWithYear() }} ({{ m.meet_id }})</option>
+                                        }
+                                    </optgroup>
+                                }
+                                @if (others.length) {
+                                    <optgroup [label]="'MEETING_CREATE.KIND.OTHER_MEETINGS' | translate">
+                                        @for (m of others; track m._id) {
+                                            <option [value]="m._id">{{ m.getFullSeriesNameWithYear() }} ({{ m.meet_id }})</option>
+                                        }
+                                    </optgroup>
+                                }
+                            </select>
+                        </div>
+                        <p class="muted small">{{ 'MEETING_CREATE.KIND.COPY_HINT' | translate }}</p>
+                    }
+                    <div class="button-row end">
+                        <button (click)="back()"><mat-icon>arrow_back</mat-icon> {{ 'MEETING_CREATE.BACK' | translate }}</button>
+                        <button class="primary" [disabled]="!canContinue" (click)="next()">{{ 'MEETING_CREATE.NEXT' | translate }} <mat-icon>arrow_forward</mat-icon></button>
+                    </div>
+                </sr-group-box>
+            }
+            @case ('details') {
+                <div class="button-row">
+                    <button class="ghost" (click)="back()"><mat-icon>arrow_back</mat-icon> {{ 'MEETING_CREATE.BACK' | translate }}</button>
+                </div>
+                <sr-meeting-edit [embedded]="true" [fromId]="continued ? sourceId : undefined" (created)="onCreated($event)"></sr-meeting-edit>
+            }
+            @case ('done') {
+                <sr-group-box class="narrow" [boxTitle]="'MEETING_CREATE.DONE.TITLE' | translate">
+                    <div class="notice success">
+                        <mat-icon>check_circle</mat-icon>
+                        <span>{{ 'MEETING_CREATE.DONE.CREATED' | translate: {id: created?.meet_id} }}</span>
+                    </div>
+                    <div class="section-title">{{ 'MEETING_CREATE.DONE.NEXT_STEPS' | translate }}</div>
+                    <ul class="checklist">
+                        <li><mat-icon>hourglass_top</mat-icon> {{ 'MEETING_CREATE.DONE.REVIEW' | translate }}</li>
+                        <li><mat-icon>edit</mat-icon> {{ 'MEETING_CREATE.DONE.EDIT' | translate }}</li>
+                        <li><mat-icon>visibility</mat-icon> {{ 'MEETING_CREATE.DONE.PUBLIC' | translate }}</li>
+                    </ul>
+                    <div class="button-row end">
+                        <button (click)="restart()">{{ 'MEETING_CREATE.DONE.ANOTHER' | translate }}</button>
+                        <button class="primary" routerLink="/meeting"><mat-icon>edit_calendar</mat-icon> {{ 'MEETING_CREATE.DONE.OPEN' | translate }}</button>
+                    </div>
+                </sr-group-box>
+            }
+        }
+    }
+</div>

@@ -4,6 +4,7 @@ import {ActivatedRoute, convertToParamMap, Router} from '@angular/router';
 import {BehaviorSubject, of} from 'rxjs';
 import {environment} from '../../../../environments/environment';
 import {AuthService} from '../../../core/service/auth.service';
+import {CurrentMeetingService} from '../../../core/service/current-meeting.service';
 import {MeetingEditComponent, NEW} from './meeting-edit.component';
 
 describe('MeetingEditComponent (create)', () => {
@@ -204,5 +205,105 @@ describe('MeetingEditComponent (edit)', () => {
     it('hides the approval box from managers', fakeAsync(() => {
         const el: HTMLElement = setup(['manager']).nativeElement;
         expect(el.textContent).not.toContain('MEETING_MANAGEMENT.REVIEW_BOX');
+    }));
+});
+
+describe('MeetingEditComponent (current meeting, embedded)', () => {
+    const url = environment.api_urls.meeting_service;
+    let http: HttpTestingController;
+    let component: MeetingEditComponent;
+    const stored = {
+        _id: 'm1', meet_id: 'BGF26', series: {_id: 's1', name_full: 'Bergfest'}, iteration: 4,
+        date_start: '2026-05-01T08:00:00Z', date_end: '2026-05-02T16:00:00Z', state: 'ANNOUNCED', approval: 'PENDING',
+    };
+
+    function setup(current: object, options: {embedded?: boolean, fromId?: string} = {}) {
+        const currentMeeting = new BehaviorSubject<object>(current);
+        TestBed.configureTestingModule({
+            imports: [MeetingEditComponent],
+            providers: [
+                {provide: AuthService, useValue: {roles: new BehaviorSubject(['manager']), rolesValue: ['manager'], refreshToken: () => Promise.resolve({})}},
+                {provide: CurrentMeetingService, useValue: {currentMeeting, currentMeetingValue: current, setCurrentMeeting: jasmine.createSpy('setCurrentMeeting')}},
+                {provide: ActivatedRoute, useValue: {
+                    snapshot: {data: {current: !options.embedded}},
+                    paramMap: of(convertToParamMap({})), queryParamMap: of(convertToParamMap({})),
+                }},
+            ],
+        });
+        http = TestBed.inject(HttpTestingController);
+        const fixture = TestBed.createComponent(MeetingEditComponent);
+        component = fixture.componentInstance;
+        component.embedded = !!options.embedded;
+        component.fromId = options.fromId;
+        fixture.detectChanges();
+        return {fixture, currentMeeting};
+    }
+
+    function flushLists() {
+        http.match(url + 'meeting/manage').forEach(r => r.flush([]));
+        http.expectOne(url + 'meeting_series').flush([{_id: 's1', name_full: 'Bergfest'}]);
+        http.expectOne(url + 'location').flush([]);
+        http.expectOne(url + 'meeting').flush([stored]);
+        flush();
+    }
+
+    it('asks to select a meeting when none is selected', fakeAsync(() => {
+        const {fixture} = setup({});
+        fixture.detectChanges();
+        expect(component.noSelection).toBeTrue();
+        expect(fixture.nativeElement.textContent).toContain('MEETING_MANAGEMENT.NO_SELECTION');
+        http.expectNone(url + 'meeting_series');
+    }));
+
+    it('edits the meeting selected in the header and follows a new selection', fakeAsync(() => {
+        const {currentMeeting} = setup({_id: 'm1', meet_id: 'BGF26'});
+        flushLists();
+        http.expectOne(url + 'meeting/m1').flush(stored);
+        flush();
+        expect(component.meeting?.meet_id).toBe('BGF26');
+        expect(component.canDelete).toBeTrue();
+
+        // the same meeting again (e.g. after saving) does not reload
+        currentMeeting.next({_id: 'm1', meet_id: 'BGF26'});
+        http.expectNone(url + 'meeting_series');
+
+        currentMeeting.next({_id: 'm9', meet_id: 'X27'});
+        flushLists();
+        http.expectOne(url + 'meeting/m9').flush({...stored, _id: 'm9', meet_id: 'X27'});
+        flush();
+        expect(component.meeting?.meet_id).toBe('X27');
+    }));
+
+    it('emits the created meeting instead of navigating when embedded', fakeAsync(() => {
+        setup({}, {embedded: true, fromId: 'm1'});
+        flushLists();
+        const navigate = spyOn(TestBed.inject(Router), 'navigate');
+        const created = jasmine.createSpy('created');
+        component.created.subscribe(created);
+        expect(component.copying).toBeTrue();
+        component.save();
+        flush();
+        http.expectOne(url + 'meeting/iteration/m1').flush({...stored, _id: 'm2', meet_id: 'BGF27'});
+        flush();
+        expect(created).toHaveBeenCalledWith(jasmine.objectContaining({meet_id: 'BGF27'}));
+        expect(navigate).not.toHaveBeenCalled();
+        http.match(() => true).forEach(r => r.flush([]));
+    }));
+
+    it('deletes a pending meeting after a second click', fakeAsync(() => {
+        setup({_id: 'm1', meet_id: 'BGF26'});
+        flushLists();
+        http.expectOne(url + 'meeting/m1').flush(stored);
+        flush();
+        const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+        component.delete();
+        http.expectNone(url + 'meeting/m1');
+        component.delete();
+        const req = http.expectOne(url + 'meeting/m1');
+        expect(req.request.method).toBe('DELETE');
+        req.flush({});
+        flush();
+        expect(navigate).toHaveBeenCalledWith('/');
+        http.match(() => true).forEach(r => r.flush([]));
     }));
 });
