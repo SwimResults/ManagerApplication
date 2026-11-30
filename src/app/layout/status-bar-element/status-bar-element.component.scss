@@ -23,16 +23,9 @@
         line-height: 14px;
     }
 
-    .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--neutral);
-        flex-shrink: 0;
-    }
-
-    &.status-success .dot { background: var(--success); }
-    &.status-info .dot { background: var(--info); }
-    &.status-warning .dot { background: var(--warning); }
-    &.status-error .dot { background: var(--danger); }
+    // colour only where something needs attention; a working connection stays calm
+    &.status-success .mat-icon { color: var(--success); }
+    &.status-warning { color: var(--warning); }
+    &.status-error { color: var(--danger); }
+    &.status-unknown { color: var(--text-faint); }
 }

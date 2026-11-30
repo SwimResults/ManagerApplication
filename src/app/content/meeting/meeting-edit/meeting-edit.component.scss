@@ -66,3 +66,8 @@ td.actions {
     width: 1%;
     white-space: nowrap;
 }
+
+// inside the guided creation, which brings its own page padding
+.page.embedded {
+    padding: 0;
+}

@@ -236,59 +236,25 @@ tbody tr:hover > td {
 
 // --- status ------------------------------------------------------------------------------
 
-// Small status label with a coloured dot: <span class="status-badge success">Verbunden</span>
+// Status as a small tag: tinted background and coloured text, no dot, no pill.
+// <span class="status-badge success">Verbunden</span>; without a variant it is neutral (off, idle, info only).
 .status-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 20px;
-    padding: 0 8px;
-    border-radius: 10px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: var(--radius-sm);
     font-size: var(--font-size-xs);
     font-weight: 600;
     white-space: nowrap;
     color: var(--text-muted);
-    background: var(--surface-sunken);
-    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--neutral) 14%, transparent);
+    font-variant-numeric: tabular-nums;
 
-    &::before {
-        content: "";
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--neutral);
-    }
-
-    @each $name in success, warning, danger, info {
+    @each $name, $token in (success: success, warning: warning, danger: danger, info: info, error: danger, warn: warning) {
         &.#{$name} {
-            color: var(--#{$name});
-            background: color-mix(in srgb, var(--#{$name}) 9%, var(--surface));
-            border-color: color-mix(in srgb, var(--#{$name}) 25%, var(--surface));
-
-            &::before {
-                background: var(--#{$name});
-            }
-        }
-    }
-
-    // old class names
-    &.error {
-        color: var(--danger);
-        background: color-mix(in srgb, var(--danger) 9%, var(--surface));
-        border-color: color-mix(in srgb, var(--danger) 25%, var(--surface));
-
-        &::before {
-            background: var(--danger);
-        }
-    }
-
-    &.warn {
-        color: var(--warning);
-        background: color-mix(in srgb, var(--warning) 9%, var(--surface));
-        border-color: color-mix(in srgb, var(--warning) 25%, var(--surface));
-
-        &::before {
-            background: var(--warning);
+            color: var(--#{$token});
+            background: color-mix(in srgb, var(--#{$token}) 12%, transparent);
         }
     }
 }

@@ -12,11 +12,29 @@ nav {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
+    min-height: 100%;
     padding: 6px 0;
 }
 
-hr {
-    margin: 6px 12px;
-    border-top-color: var(--chrome-border);
+// groups hide themselves when role or view mode leaves them empty; visible groups are separated by a line
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.group:not(:empty) ~ .group:not(:empty):not(.tools)::before {
+    content: '';
+    display: block;
+    height: 1px;
+    margin: 4px 12px;
+    background: var(--chrome-border);
+}
+
+.group.tools {
+    margin-top: auto;
 }

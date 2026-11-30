@@ -508,7 +508,6 @@
         "LOGIN_TO_SELECT": "Log in to select a meeting",
         "LOGIN": "Log in",
         "LOGOUT": "Log out",
-        "NOT_LOGGED_IN": "Not logged in",
         "NO_MEETING": "No meeting selected",
         "NAV": {
             "ALGE": "Live timing ALGE (UDP)",
@@ -521,8 +520,12 @@
             "IMPORT": "Manual import",
             "DISPLAY": "Display (projector, LED wall)",
             "DISPLAY_SHORT": "Display",
-            "MEETINGS": "Manage meetings",
-            "MEETINGS_SHORT": "Meetings"
+            "MEETINGS": "All meetings and approvals",
+            "MEETINGS_SHORT": "All",
+            "MEETING": "Edit current meeting",
+            "MEETING_SHORT": "Meeting",
+            "NEW_MEETING": "Create a meeting",
+            "NEW_MEETING_SHORT": "New"
         }
     },
     "IMPORT_STREAM": {
@@ -1075,6 +1078,53 @@
         "NO_SPONSORS": "No sponsors.",
         "UNPUBLISHED_HINT": "don't show in the apps' meeting lists",
         "WARNINGS_HINT": "Notices for the live page, one per line",
-        "PUSH_CHANNEL_HINT": "APNs broadcast channel (iOS Live Activities)"
+        "PUSH_CHANNEL_HINT": "APNs broadcast channel (iOS Live Activities)",
+        "CURRENT_TITLE": "Meeting",
+        "NO_SELECTION": "No meeting selected. Select a meeting at the top or create a new one."
+    },
+    "MEETING_CREATE": {
+        "TITLE": "Create a meeting",
+        "STEP": {
+            "INTRO": "How it works",
+            "KIND": "Type",
+            "DETAILS": "Details",
+            "DONE": "Done"
+        },
+        "START": "Let's go",
+        "NEXT": "Next",
+        "BACK": "Back",
+        "INTRO": {
+            "TITLE": "How it works",
+            "TEXT": "Create a meeting for SwimResults here. It becomes visible once SwimResults has reviewed and approved it.",
+            "FLOW_1": "You enter the basics: name, dates, course and location.",
+            "FLOW_2": "SwimResults reviews the meeting. You can already edit it in the meantime.",
+            "FLOW_3": "Once approved, it shows up in the app and on the website.",
+            "NEEDED": "What you need",
+            "NEED_DATES": "Dates (first and last day of competition)",
+            "NEED_LOCATION": "Pool and course length",
+            "NEED_NAME": "Name of the meeting and a short abbreviation"
+        },
+        "KIND": {
+            "TITLE": "New or continued?",
+            "QUESTION": "Has your meeting been on SwimResults before?",
+            "CONTINUED": "Yes, it takes place again",
+            "CONTINUED_HINT": "Name, location and settings are copied from a previous edition.",
+            "FIRST": "No, it's the first time",
+            "FIRST_HINT": "You create a new meeting series.",
+            "SOURCE": "Previous edition",
+            "SOURCE_PLACEHOLDER": "Choose a meeting …",
+            "OTHER_MEETINGS": "Other meetings",
+            "COPY_HINT": "Only the meeting itself is copied: no events, entries or files."
+        },
+        "DONE": {
+            "TITLE": "Done",
+            "CREATED": "{{id}} has been created.",
+            "NEXT_STEPS": "What happens next",
+            "REVIEW": "SwimResults reviews and approves the meeting.",
+            "EDIT": "Meanwhile you can add links, colours, sponsors and more.",
+            "PUBLIC": "Once approved, it is publicly visible.",
+            "ANOTHER": "Create another",
+            "OPEN": "Edit meeting"
+        }
     }
 }

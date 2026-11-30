@@ -512,7 +512,6 @@
         "LOGIN_TO_SELECT": "Anmelden, um eine Veranstaltung auszuwählen",
         "LOGIN": "Anmelden",
         "LOGOUT": "Abmelden",
-        "NOT_LOGGED_IN": "Nicht angemeldet",
         "NO_MEETING": "Keine Veranstaltung ausgewählt",
         "NAV": {
             "ALGE": "Live Timing ALGE (UDP)",
@@ -525,8 +524,12 @@
             "IMPORT": "Manueller Import",
             "DISPLAY": "Anzeige (Beamer, LED-Wand)",
             "DISPLAY_SHORT": "Anzeige",
-            "MEETINGS": "Veranstaltungen verwalten",
-            "MEETINGS_SHORT": "Veranst."
+            "MEETINGS": "Alle Veranstaltungen und Freigaben",
+            "MEETINGS_SHORT": "Alle",
+            "MEETING": "Aktuelle Veranstaltung bearbeiten",
+            "MEETING_SHORT": "Veranst.",
+            "NEW_MEETING": "Veranstaltung anlegen",
+            "NEW_MEETING_SHORT": "Neu"
         }
     },
     "IMPORT_STREAM": {
@@ -1079,6 +1082,53 @@
         "NO_SPONSORS": "Keine Sponsoren.",
         "UNPUBLISHED_HINT": "nicht in den Veranstaltungslisten der Apps anzeigen",
         "WARNINGS_HINT": "Hinweise für die Live-Seite, ein Hinweis pro Zeile",
-        "PUSH_CHANNEL_HINT": "APNs-Broadcast-Kanal (iOS Live Activities)"
+        "PUSH_CHANNEL_HINT": "APNs-Broadcast-Kanal (iOS Live Activities)",
+        "CURRENT_TITLE": "Veranstaltung",
+        "NO_SELECTION": "Keine Veranstaltung ausgewählt. Wähle oben eine Veranstaltung aus oder lege eine neue an."
+    },
+    "MEETING_CREATE": {
+        "TITLE": "Veranstaltung anlegen",
+        "STEP": {
+            "INTRO": "Ablauf",
+            "KIND": "Art",
+            "DETAILS": "Daten",
+            "DONE": "Fertig"
+        },
+        "START": "Los geht's",
+        "NEXT": "Weiter",
+        "BACK": "Zurück",
+        "INTRO": {
+            "TITLE": "So funktioniert's",
+            "TEXT": "Hier legst du eine Veranstaltung für SwimResults an. Sie ist erst sichtbar, wenn SwimResults sie geprüft und freigegeben hat.",
+            "FLOW_1": "Du gibst die Grunddaten ein: Name, Termin, Bahn und Ort.",
+            "FLOW_2": "SwimResults prüft die Veranstaltung. Bis dahin kannst du sie schon bearbeiten.",
+            "FLOW_3": "Nach der Freigabe erscheint sie in der App und auf der Website.",
+            "NEEDED": "Das brauchst du",
+            "NEED_DATES": "Termin (erster und letzter Wettkampftag)",
+            "NEED_LOCATION": "Schwimmhalle und Bahnlänge",
+            "NEED_NAME": "Name der Veranstaltung und eine kurze Abkürzung"
+        },
+        "KIND": {
+            "TITLE": "Neu oder Fortsetzung?",
+            "QUESTION": "Gab es deine Veranstaltung schon einmal bei SwimResults?",
+            "CONTINUED": "Ja, sie findet wieder statt",
+            "CONTINUED_HINT": "Name, Ort und Einstellungen werden von einer früheren Ausgabe übernommen.",
+            "FIRST": "Nein, zum ersten Mal",
+            "FIRST_HINT": "Du legst eine neue Veranstaltungsreihe an.",
+            "SOURCE": "Frühere Ausgabe",
+            "SOURCE_PLACEHOLDER": "Veranstaltung wählen …",
+            "OTHER_MEETINGS": "Weitere Veranstaltungen",
+            "COPY_HINT": "Übernommen wird nur die Veranstaltung selbst, keine Wettkämpfe, Meldungen oder Dateien."
+        },
+        "DONE": {
+            "TITLE": "Geschafft",
+            "CREATED": "{{id}} wurde angelegt.",
+            "NEXT_STEPS": "Wie es weitergeht",
+            "REVIEW": "SwimResults prüft die Veranstaltung und gibt sie frei.",
+            "EDIT": "Bis dahin kannst du Links, Farben, Sponsoren und mehr ergänzen.",
+            "PUBLIC": "Nach der Freigabe ist sie öffentlich sichtbar.",
+            "ANOTHER": "Weitere anlegen",
+            "OPEN": "Veranstaltung bearbeiten"
+        }
     }
 }

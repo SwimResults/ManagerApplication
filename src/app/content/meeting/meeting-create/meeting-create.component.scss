@@ -1,0 +1,132 @@
+:host {
+    display: block;
+}
+
+// step indicator
+.steps {
+    display: flex;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-faint);
+    font-size: var(--font-size-sm);
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    .number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1px solid var(--border-strong);
+        font-variant-numeric: tabular-nums;
+
+        mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    li.done {
+        color: var(--text-muted);
+
+        .number {
+            border-color: var(--success);
+            color: var(--success);
+        }
+    }
+
+    li.active {
+        color: var(--text);
+        font-weight: 600;
+
+        .number {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--text-on-accent);
+        }
+    }
+}
+
+sr-group-box.narrow {
+    max-width: 640px;
+}
+
+p {
+    margin: 0 0 var(--space-3);
+}
+
+.flow {
+    margin: 0 0 var(--space-3);
+    padding-left: var(--space-5);
+
+    li + li {
+        margin-top: var(--space-1);
+    }
+}
+
+.checklist {
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-1) 0;
+    }
+
+    mat-icon {
+        color: var(--text-muted);
+    }
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+button.choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    min-width: 0;
+    height: auto;
+    text-align: left;
+    white-space: normal;
+
+    > span {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+
+    mat-icon {
+        color: var(--text-muted);
+    }
+
+    &.selected {
+        border-color: var(--accent);
+        background: var(--accent-subtle);
+
+        mat-icon {
+            color: var(--accent);
+        }
+    }
+}
+
+.form-grid {
+    margin-bottom: var(--space-2);
+}

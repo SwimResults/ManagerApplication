@@ -13,6 +13,8 @@ import {AutoImportViewComponent} from './content/import/auto-import-view/auto-im
 import {LiveTimingManualComponent} from './content/live-timing/live-timing-manual/live-timing-manual.component';
 import {MeetingListComponent} from './content/meeting/meeting-list/meeting-list.component';
 import {MeetingEditComponent} from './content/meeting/meeting-edit/meeting-edit.component';
+import {MeetingCreateComponent} from './content/meeting/meeting-create/meeting-create.component';
+import {adminGuard} from './core/guard/admin.guard';
 
 export let routes: Routes;
 routes = [
@@ -37,7 +39,10 @@ routes = [
     {path: "auto-import", component: AutoImportViewComponent},
     {path: "schedule", component: EventListViewComponent},
     { path: "event/:event_number",  component: EventViewComponent },
-    {path: "meetings", component: MeetingListComponent},
+    // the selected meeting (header) and the guided creation for managers; the full list is the admins' tool
+    {path: "meeting", component: MeetingEditComponent, data: {current: true}},
+    {path: "new-meeting", component: MeetingCreateComponent},
+    {path: "meetings", component: MeetingListComponent, canActivate: [adminGuard]},
     {path: "meetings/new", component: MeetingEditComponent},
     {path: "meetings/:id", component: MeetingEditComponent},
     {

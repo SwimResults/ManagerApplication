@@ -19,4 +19,16 @@ export class StatusBarElementComponent {
   @Input() text: string = "";
   @Input() status?: StatusBarStatus;
   @Input() icon?: string;
+
+  /** Icon for the status when no explicit icon is given. */
+  get stateIcon(): string | undefined {
+    switch (this.status) {
+      case StatusBarStatus.SUCCESS: return 'check';
+      case StatusBarStatus.ERROR: return 'close';
+      case StatusBarStatus.WARNING: return 'warning';
+      case StatusBarStatus.INFO: return 'sync';
+      case StatusBarStatus.UNKNOWN: return 'remove';
+      default: return undefined;
+    }
+  }
 }

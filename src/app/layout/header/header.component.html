@@ -34,7 +34,6 @@
         </button>
     </ng-container>
     <ng-container *srIsAuthed="false">
-        <span class="status-badge warning">{{ 'SHELL.NOT_LOGGED_IN' | translate }}</span>
         <button class="primary" (click)="startLogin()">
             <mat-icon>login</mat-icon>
             {{ 'SHELL.LOGIN' | translate }}

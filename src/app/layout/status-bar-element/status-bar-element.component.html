@@ -1,8 +1,6 @@
 <span class="item status-{{ status ?? 'none' }}">
-    @if (icon) {
-        <mat-icon>{{ icon }}</mat-icon>
-    } @else if (status && status !== 'unknown') {
-        <span class="dot"></span>
+    @if (icon || stateIcon) {
+        <mat-icon>{{ icon ?? stateIcon }}</mat-icon>
     }
     <span class="text">{{ text }}</span>
 </span>

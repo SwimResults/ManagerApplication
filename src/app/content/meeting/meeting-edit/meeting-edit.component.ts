@@ -1,11 +1,11 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {SlicePipe} from '@angular/common';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {MatIcon} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
-import {combineLatest, firstValueFrom} from 'rxjs';
+import {combineLatest, distinctUntilChanged, firstValueFrom, map} from 'rxjs';
 import {
     Location, LocationService, Meeting, MeetingCourse, MeetingData, MeetingImpl, MeetingLayout, MeetingSeries,
     MeetingSeriesService, MeetingService, MeetingStates, MEET_ID_PATTERN, Sponsor
@@ -36,8 +36,9 @@ export const LAYOUT_URL_FIELDS = ['logo_url', 'logo_small_url', 'banner_url'] as
 export const COLOR_FIELDS = ['primary', 'secondary', 'contrast'] as const;
 
 /**
- * Create a meeting (`meetings/new`, optionally `?from=<meeting id>` to copy a previous iteration) or edit one
- * (`meetings/:id`). New meetings wait for an admin's approval; the creator gets access to them in Keycloak.
+ * Create a meeting (`meetings/new`, optionally `?from=<meeting id>` to copy a previous iteration; or embedded in the
+ * guided creation with `embedded` + `fromId`) or edit one (`meetings/:id`, or `meeting` for the meeting selected in
+ * the header). New meetings wait for an admin's approval; the creator gets access to them in Keycloak.
  * Admins approve, reject or revoke the approval here too.
  */
 @Component({
@@ -58,6 +59,12 @@ export class MeetingEditComponent implements OnInit {
     private snackBar = inject(SnackBarService);
     private destroyRef = inject(DestroyRef);
 
+    /** Part of another page (guided creation): no page header, emits `created` instead of navigating. */
+    @Input() embedded = false;
+    /** Embedded only: meeting to copy as the next iteration. */
+    @Input() fromId?: string;
+    @Output() created = new EventEmitter<MeetingImpl>();
+
     readonly NEW = NEW;
     readonly states = Object.values(MeetingStates);
     readonly dataUrlFields = DATA_URL_FIELDS;
@@ -70,6 +77,11 @@ export class MeetingEditComponent implements OnInit {
     saving = false;
     message?: Message;
     roles: string[] = [];
+    /** `meeting` route: edits the meeting selected in the header */
+    current = false;
+    /** current mode without a selected meeting */
+    noSelection = false;
+    confirmDelete = false;
 
     series: MeetingSeries[] = [];
     locations: Location[] = [];
@@ -111,6 +123,11 @@ export class MeetingEditComponent implements OnInit {
         return this.roles.includes('admin');
     }
 
+    /** Managers may delete their meetings only while they are under review; admins always. */
+    get canDelete(): boolean {
+        return !!this.meeting && (this.isAdmin || !this.meeting.isApproved());
+    }
+
     get selectedSeries(): MeetingSeries | undefined {
         return this.series.find(s => s._id === this.seriesId);
     }
@@ -134,13 +151,35 @@ export class MeetingEditComponent implements OnInit {
 
     ngOnInit() {
         this.authService.roles.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(roles => this.roles = roles);
+        if (this.embedded) {
+            this.load(null, this.fromId ?? null, false);
+            return;
+        }
+        if (this.route.snapshot?.data?.['current']) {
+            this.current = true;
+            // only a different meeting reloads the form (saving here sets the same meeting again)
+            this.currentMeetingService.currentMeeting.pipe(
+                map(meeting => meeting?._id ?? ''),
+                distinctUntilChanged(),
+                takeUntilDestroyed(this.destroyRef),
+            ).subscribe(id => this.load(id || null, null, false));
+            return;
+        }
         combineLatest([this.route.paramMap, this.route.queryParamMap])
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(([params, query]) => this.load(params.get('id'), query.get('from'), query.has('created')));
     }
 
     private async load(id: string | null, fromId: string | null, created: boolean) {
+        this.noSelection = this.current && !id;
+        if (this.noSelection) {
+            this.meeting = undefined;
+            this.message = undefined;
+            this.loading = false;
+            return;
+        }
         this.loading = true;
+        this.confirmDelete = false;
         this.message = created ? {type: 'success', key: 'MEETING_MANAGEMENT.CREATED'} : undefined;
         try {
             const [series, locations, publicMeetings] = await Promise.all([
@@ -324,7 +363,12 @@ export class MeetingEditComponent implements OnInit {
         // the new Keycloak group only shows up in the events claim of a new token
         await this.authService.refreshToken().catch(err => console.warn('[MeetingEdit] token refresh failed', err));
         this.meetingListService.reload();
-        this.currentMeetingService.setCurrentMeeting(new MeetingImpl(created));
+        const impl = new MeetingImpl(created);
+        this.currentMeetingService.setCurrentMeeting(impl);
+        if (this.embedded) {
+            this.created.emit(impl);
+            return;
+        }
         await this.router.navigate(['/meetings', created._id], {queryParams: {created: 1}});
     }
 
@@ -389,6 +433,25 @@ export class MeetingEditComponent implements OnInit {
             this.meetingListService.reload();
         } catch (err) {
             this.fail(err, 'MEETING_MANAGEMENT.SAVE_FAILED');
+        }
+        this.saving = false;
+    }
+
+    /** First click arms the button, the second deletes. */
+    async delete() {
+        if (!this.confirmDelete) {
+            this.confirmDelete = true;
+            return;
+        }
+        this.confirmDelete = false;
+        this.saving = true;
+        try {
+            await firstValueFrom(this.meetingService.deleteMeeting(this.meeting!._id));
+            this.snackBar.openAndTranslate('MEETING_MANAGEMENT.DELETED');
+            this.meetingListService.reload();
+            await this.router.navigateByUrl(this.isAdmin ? '/meetings' : '/');
+        } catch (err) {
+            this.fail(err, 'MEETING_MANAGEMENT.DELETE_FAILED');
         }
         this.saving = false;
     }

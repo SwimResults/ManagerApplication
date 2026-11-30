@@ -83,8 +83,10 @@ public/i18n/      translations actually loaded at runtime (de, en)
 | `com-test` | LiveTimingComTestComponent | raw serial port tester |
 | `import` / `auto-import` | Import / AutoImport views | upload or watch result files |
 | `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents |
-| `meetings` | MeetingListComponent (`content/meeting/`) | meetings the user manages (admins: all) with their review state; admins approve/reject pending ones |
-| `meetings/new`, `meetings/:id` | MeetingEditComponent | create a meeting (`?from=<id>` copies a previous iteration) / edit one |
+| `meeting` | MeetingEditComponent (`content/meeting/`, route data `current`) | edit the meeting selected in the header (managers' entry point) |
+| `new-meeting` | MeetingCreateComponent | guided creation: how it works, new or continued meeting, the form (embedded MeetingEditComponent), what's next |
+| `meetings` | MeetingListComponent (`adminGuard`) | admins: all meetings with their review state, approve/reject pending ones |
+| `meetings/new`, `meetings/:id` | MeetingEditComponent | create a meeting (`?from=<id>` copies a previous iteration) / edit one (admins come here from the list) |
 | `auth`, `auth/logout` | Auth / Logout | OAuth callbacks |
 | `""` | MainComponent | home |
 

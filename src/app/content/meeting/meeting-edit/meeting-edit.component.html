@@ -1,25 +1,37 @@
-<div class="page">
-    <header class="page-header">
-        <h1>
-            @if (creating) {
-                {{ 'MEETING_MANAGEMENT.NEW_TITLE' | translate }}
-            } @else {
-                {{ meeting!.getFullSeriesNameWithYear() }}
+<div class="page" [class.embedded]="embedded">
+    @if (!embedded) {
+        <header class="page-header">
+            <h1>
+                @if (noSelection) {
+                    {{ 'MEETING_MANAGEMENT.CURRENT_TITLE' | translate }}
+                } @else if (creating) {
+                    {{ 'MEETING_MANAGEMENT.NEW_TITLE' | translate }}
+                } @else {
+                    {{ meeting!.getFullSeriesNameWithYear() }}
+                }
+            </h1>
+            @if (meeting) {
+                <span class="page-subtitle mono">{{ meeting.meet_id }}</span>
+                <span class="status-badge {{ meeting.isPending() ? 'warning' : meeting.isRejected() ? 'danger' : 'success' }}">
+                    {{ 'MEETING_MANAGEMENT.APPROVAL.' + (meeting.approval ?? 'APPROVED') | translate }}
+                </span>
             }
-        </h1>
-        @if (meeting) {
-            <span class="page-subtitle mono">{{ meeting.meet_id }}</span>
-            <span class="status-badge {{ meeting.isPending() ? 'warning' : meeting.isRejected() ? 'danger' : 'success' }}">
-                {{ 'MEETING_MANAGEMENT.APPROVAL.' + (meeting.approval ?? 'APPROVED') | translate }}
-            </span>
-        }
-        <div class="page-actions">
-            <button routerLink="/meetings"><mat-icon>arrow_back</mat-icon> {{ 'MEETING_MANAGEMENT.BACK' | translate }}</button>
-            @if (!creating && !loading) {
-                <button class="primary" [disabled]="saving" (click)="save()"><mat-icon>save</mat-icon> {{ 'MEETING_MANAGEMENT.SAVE' | translate }}</button>
-            }
-        </div>
-    </header>
+            <div class="page-actions">
+                @if (!current && isAdmin) {
+                    <button routerLink="/meetings"><mat-icon>arrow_back</mat-icon> {{ 'MEETING_MANAGEMENT.BACK' | translate }}</button>
+                }
+                @if (!creating && !loading) {
+                    @if (canDelete) {
+                        <button [class]="confirmDelete ? 'danger' : 'ghost'" [disabled]="saving" (click)="delete()">
+                            <mat-icon>delete</mat-icon>
+                            {{ (confirmDelete ? 'MEETING_MANAGEMENT.DELETE_CONFIRM' : 'MEETING_MANAGEMENT.DELETE') | translate }}
+                        </button>
+                    }
+                    <button class="primary" [disabled]="saving" (click)="save()"><mat-icon>save</mat-icon> {{ 'MEETING_MANAGEMENT.SAVE' | translate }}</button>
+                }
+            </div>
+        </header>
+    }
 
     @if (message; as m) {
         <div class="notice {{ m.type }}">
@@ -31,7 +43,15 @@
         </div>
     }
 
-    @if (loading) {
+    @if (noSelection) {
+        <div class="notice info">
+            <mat-icon>info</mat-icon>
+            <span>{{ 'MEETING_MANAGEMENT.NO_SELECTION' | translate }}</span>
+        </div>
+        <div class="button-row">
+            <button class="primary" routerLink="/new-meeting"><mat-icon>add</mat-icon> {{ 'MEETING_MANAGEMENT.NEW' | translate }}</button>
+        </div>
+    } @else if (loading) {
         <div class="empty-state">{{ 'MEETING_MANAGEMENT.LOADING' | translate }}</div>
     } @else {
         <div class="page-grid">
