@@ -231,7 +231,7 @@ export class DisplayDataService implements OnDestroy {
       next: starts => {
         if (generation !== this.generation) return;
         this.starts.set(key, {
-          starts: (starts ?? []).map(toDisplayStart).filter((s): s is DisplayStart => !!s),
+          starts: (starts ?? []).map(s => toDisplayStart(s, this.translator)).filter((s): s is DisplayStart => !!s),
           plannedStart: plannedStartOf(starts ?? []),
         });
         this.rebuild();

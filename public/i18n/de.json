@@ -17,6 +17,13 @@
             "LIST_MODE_FINISH": "Zielanschlag",
             "LIST_MODE_RESULT_LIST": "Protokoll"
         },
+        "STYLE_EDITOR": {
+            "EDIT": "Lagen je Start",
+            "DONE": "Fertig",
+            "HINT": "Jeder Start kann eine eigene Lage haben (z. B. für Punkte-Wettkämpfe). Punkte werden dann mit dieser Lage berechnet. Änderungen werden sofort gespeichert.",
+            "AS_EVENT": "Wie Wettkampf",
+            "SAVE_ERROR": "Speichern fehlgeschlagen"
+        },
         "LIST": {
             "PAGE_TITLE": "Ablaufplan",
             "PART_TITLE": "Abschnitt",
@@ -616,12 +623,20 @@
             "LOGO": "Logo",
             "BLANK": "Schwarz"
         },
+        "STYLE": {
+            "FREESTYLE": "Freistil",
+            "BACKSTROKE": "Rücken",
+            "BREASTSTROKE": "Brust",
+            "BUTTERFLY": "Delfin",
+            "MEDLEY": "Lagen"
+        },
         "COLUMN": {
             "lane": "Bahn",
             "rank": "Platz",
             "name": "Name",
             "year": "Jg.",
             "team": "Verein",
+            "style": "Lage",
             "registrationTime": "Meldezeit",
             "meter": "Strecke",
             "lap": "Runde",

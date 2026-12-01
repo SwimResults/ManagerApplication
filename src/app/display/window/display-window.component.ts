@@ -72,6 +72,7 @@ export class DisplayWindowComponent {
       firstLane: Number(q.get('firstLane') ?? 1),
       phase,
       final: q.get('final') === '1' || q.get('final') === 'true',
+      styles: q.get('styles') === '1',
     });
   });
 

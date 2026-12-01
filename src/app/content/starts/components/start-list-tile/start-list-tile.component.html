@@ -74,6 +74,9 @@
                             </span>
                         </span>
                     }
+                    @if (data.style && !data.emptyLane) {
+                        <span class="status-badge info own-style">{{ 'COMMON.STYLE.' + data.style + '.NAME' | translate }}</span>
+                    }
                     @if (config && (
                         (!config.showMostSignificantTime && config.showRegistrationTime && data.hasResultType(resultTypes.REGISTRATION))
                         ||

@@ -25,7 +25,7 @@ export type HeaderItem = typeof HEADER_ITEMS[number];
 export const FOOTER_ITEMS = ['nextHeat', 'ticker', 'sponsors', 'liveUrl', 'qrCode', 'clock'] as const;
 export type FooterItem = typeof FOOTER_ITEMS[number];
 
-export const COLUMN_IDS = ['lane', 'rank', 'name', 'year', 'team', 'registrationTime', 'meter', 'lap', 'lastSplit',
+export const COLUMN_IDS = ['lane', 'rank', 'name', 'year', 'team', 'style', 'registrationTime', 'meter', 'lap', 'lastSplit',
   'finalTime', 'time', 'diffToRegistration', 'diffToLeader', 'points', 'status'] as const;
 /** 'time' = last split while running, final time when finished. */
 export type ColumnId = typeof COLUMN_IDS[number];

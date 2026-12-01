@@ -14,6 +14,8 @@ export interface DemoOptions {
   firstLane?: number;
   phase?: DemoPhase;
   final?: boolean;
+  /** Every lane swims its own style (points races). */
+  styles?: boolean;
 }
 
 const NAMES = ['Anna Müller', 'Ben Schmidt', 'Clara Weiß', 'David Krüger', 'Emma Hoffmann', 'Felix Wagner',
@@ -26,6 +28,8 @@ const TEAMS = ['SC Aue', 'Schwimmverein Zwickau e.V.', 'SV Chemnitz', 'Dresdner 
 const FINAL_TIMES = [612300, 598400, 604100, 621700, 598400, 633900, 609800, 640200, 615500, 627300, 601900, 618800];
 
 const ALGE = (seconds: number) => Math.round(seconds * 10000);
+const OWN_STYLES: [string, string][] = [['BACKSTROKE', 'Rücken'], ['BREASTSTROKE', 'Brust'], ['BUTTERFLY', 'Delfin'],
+  ['MEDLEY', 'Lagen'], ['FREESTYLE', 'Freistil']];
 
 function demoEvent(final: boolean, number = 12): DisplayEvent {
   return {
@@ -55,6 +59,7 @@ interface DemoBuild {
   raceTime: number | null;
   finished: boolean;
   dq: boolean;
+  styles?: boolean;
   timeline: DisplayModel['timeline'];
   finishedAt?: string;
 }
@@ -64,6 +69,12 @@ function buildDemo(o: DemoBuild): DisplayModel {
   // with 10+ lanes the first lane stays empty, like the outer lanes in many heats
   const starts = demoStarts(laneNumbers, NAMES, o.lanes >= 10);
   if (o.dq && starts.length > 3) starts[3] = {...starts[3], status: 'dq'};
+  if (o.styles) {
+    starts.forEach((s, i) => {
+      const [styleKey, style] = OWN_STYLES[i % OWN_STYLES.length];
+      starts[i] = {...s, styleKey, style};
+    });
+  }
 
   const heat: CurrentHeatModel = createEmptyCurrentHeat();
   heat.event = 12;
@@ -118,6 +129,7 @@ export function createDemoModel(options: DemoOptions = {}): DisplayModel {
     lanes: Math.min(12, Math.max(1, options.lanes ?? 8)),
     firstLane: options.firstLane ?? 1,
     final: !!options.final,
+    styles: !!options.styles,
     raceTime: phase === 'ready' ? null : phase === 'running' ? DEMO_RUNNING_TIME : 640200,
     finished: phase === 'finished',
     dq: phase === 'finished',
@@ -162,6 +174,7 @@ export function simulateRace(elapsedMs: number, options: Omit<DemoOptions, 'phas
     lanes,
     firstLane: options.firstLane ?? 1,
     final: !!options.final,
+    styles: !!options.styles,
     raceTime: raceElapsed < 0 ? null : finished ? slowest : Math.round(raceElapsed * 10 * SIM_SPEED),
     finished,
     dq: finished,

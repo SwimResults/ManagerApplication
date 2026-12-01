@@ -1,4 +1,4 @@
-import {PointsCourse} from './points-base-times';
+import {PointsCourse} from '../../core/points/points-base-times';
 
 // Display-ready data, built in the main window (DisplayDataService) and shared with all display windows.
 // Plain JSON (no Maps, no class instances) so it can travel over IPC unchanged.
@@ -90,9 +90,13 @@ export interface DisplayLane {
    */
   liveDiffToRegistration?: number;
   diffToLeader?: number;
-  /** World Aquatics points of the final time (or from the API, if it sends them). */
+  /** World Aquatics points of the final time (or from the API, if it sends them); uses the lane's own style. */
   points?: number;
   status?: LaneStatus;
+  /** The start's own style key, if it doesn't swim the event's style (API only). */
+  styleKey?: string;
+  /** Translated name of styleKey ("Rücken"). */
+  style?: string;
   source: {name: 'api' | 'timing' | 'none'};
 }
 

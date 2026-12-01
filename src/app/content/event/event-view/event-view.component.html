@@ -3,6 +3,14 @@
     <h1>{{ 'EVENT.PAGE.EVENT_TITLE_EVENT' | translate }} {{ eventNumber }}@if (event && event.style) {
         - {{ event.relay_distance ? event.relay_distance : event.distance }}m {{ 'COMMON.STYLE.' + event.style.name + '.NAME' | translate }} {{ event.name_extension }} {{ 'COMMON.GENDER.' + event.gender + '.NAME' | translate }}
     }</h1>
+        @if (meeting?.meet_id && starts.length > 0) {
+            <div class="page-actions">
+                <button [class.ghost]="!editStyles" (click)="toggleEditStyles()">
+                    <mat-icon>{{ editStyles ? 'done' : 'edit' }}</mat-icon>
+                    {{ (editStyles ? 'EVENT.STYLE_EDITOR.DONE' : 'EVENT.STYLE_EDITOR.EDIT') | translate }}
+                </button>
+            </div>
+        }
     </header>
 
     @if (meeting?.data; as data) {
@@ -22,6 +30,7 @@
         </div>
     }
 
+    @if (!editStyles) {
     <div class="list-mode-toggle">
         <mat-button-toggle-group [hideSingleSelectionIndicator]="true">
             <mat-button-toggle value="lanes" checked="true"
@@ -35,6 +44,7 @@
             </mat-button-toggle>
         </mat-button-toggle-group>
     </div>
+    }
 
     @if (fetchingStarts.fetching) {
         <sr-spinner></sr-spinner>
@@ -49,7 +59,21 @@
                     {{ 'EVENT.PAGE.NO_STARTS_MESSAGE' | translate }}
                 </sr-no-content>
             }
-            @if (starts.length > 0 && (listMode === 'lanes' || listMode === 'finish')) {
+            @if (editStyles && meeting?.meet_id) {
+                <div class="notice info">
+                    <mat-icon>info</mat-icon>
+                    <span>{{ 'EVENT.STYLE_EDITOR.HINT' | translate }}</span>
+                </div>
+                @for (heat of heats.keys(); track heat) {
+                    <sr-heat-style-editor class="heat-starts"
+                        [meeting]="meeting!.meet_id" [event]="+eventNumber" [heat]="heat"
+                        [eventStyle]="eventStyleKey" [starts]="heats.get(heat) ?? []"
+                        [boxTitle]="('EVENT.PAGE.HEAT' | translate) + ' ' + heat + '/' + heats.size"
+                        (changed)="onHeatChanged(heat, $event)"
+                    ></sr-heat-style-editor>
+                }
+            }
+            @if (!editStyles && starts.length > 0 && (listMode === 'lanes' || listMode === 'finish')) {
                 @for (heat of heats.keys(); track heat) {
                     <sr-panel class="heat-starts"
                               panelTitle="{{heatData.get(heat)?.is_pre_list ? ('EVENT.PAGE.START_LIST' | translate) : (('EVENT.PAGE.HEAT' | translate) + ' ' + heat + '/' + heats.size)}}"

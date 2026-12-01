@@ -1,6 +1,6 @@
 # Live display (projector, TV, LED wall)
 
-Last reviewed: 2026-11-29
+Last reviewed: 2026-12-01
 
 The display shows the running heat, results, the next heat and break screens on any number of extra windows
 (projector, TV, LED wall). Every window uses a **profile** that sets the look, the layout and the automatic flow;
@@ -30,8 +30,8 @@ services and components are thin.
 | `model/display-presets.ts` | `DEFAULT_PROFILE` ("Klassisch dunkel"), `STANDARD_SCENES`, `PRESETS` |
 | `functions/display-model.functions.ts` | `buildDisplayModel`, `buildDisplayLanes` (merge API + timing), API conversion, next-heat helpers |
 | `functions/display-sort.functions.ts` | `sortAndRank` |
-| `functions/display-points.functions.ts` | World Aquatics points: table lookup (`baseTimeTableFor`, `baseTimeOf`), `worldAquaticsPoints` |
-| `model/points-base-times.ts` | World Aquatics base times per course, season and gender |
+| `core/points/points.functions.ts` (shared) | World Aquatics points: table lookup (`baseTimeTableFor`, `baseTimeOf`), `worldAquaticsPoints`, `withStyle` (a start's own style) |
+| `core/points/points-base-times.ts` (shared) | World Aquatics base times per course, season and gender |
 | `functions/display-format.functions.ts` | names (`formatDisplayName`), times (`formatDisplayTime`), `nanosecondsToAlge` |
 | `functions/display-config.functions.ts` | `resolveProfile`, `applyFinalOverrides`, `diffProfile`, `setIn`, schema validation, `migrateDisplayConfig`, export/import |
 | `functions/display-scene.functions.ts` | `autoScene`, `currentScene`, shortcut keys |
@@ -88,10 +88,13 @@ DisplayConfigService ─────────── display:set-config ─►
   `liveDiffToRegistration = model.runningTime − registrationTime` for the live scene while `phase` is `running`
   (`table.liveDiff`), for lanes that are not finished and have a registration time. It updates with the running time
   (every 200 ms from OMEGA/manual).
+- **Own style per start:** a start can swim another style than its event (`Start.style`, set on the event page with
+  "Lagen je Start" or by start list rules). `toDisplayStart` carries it as `styleKey` + short name (`DISPLAY.STYLE.*`,
+  else `COMMON.STYLE.*.NAME`); the lane shows it in the `style` column and its points use that style.
 - **Points** (World Aquatics, formerly FINA): `buildDisplayLanes` sets `points` for finished lanes without a status:
   `P = 1000 · (B / T)³`, truncated, with T the final time in hundredths and B the base time for course
-  (the meeting's `course`, LCM/SCM; no course → no points), gender, distance and style (relays: `relay_distance` "4x50" + style, mixed gender only for
-  relays). The table is the one valid on the meeting's start date (else the newest before it, else the oldest). Only
+  (the meeting's `course`, LCM/SCM; no course → no points), gender, distance and style (the start's own style, else
+  the event's; relays: `relay_distance` "4x50" + style, mixed gender only for relays). The table is the one valid on the meeting's start date (else the newest before it, else the oldest). Only
   events from the API have points: the timing system sends no style/gender keys. Events without a base time (25 m,
   100 IM on long course, other strokes) get none; the column collapses. Points from the API (`start.points`) win.
 - **Next heat:** same event `heat + 1` while heats are left, else heat 1 of the next event (by number) that has heats.
@@ -134,7 +137,7 @@ preview and the display window draw the same. Sizes come from its own box (Resiz
    very wide screens (≥ 2.5:1, ≥ 8 lanes) get two tables side by side. Pixel mode uses whole pixels and gives leftover
    pixels to the header.
 3. **Columns** (`visibleColumns`): profile columns shown in this scene (`showIn`), minus collapsible columns with no
-   value in any row (rank, year, team, registration time, differences, points, status). Numbers have a minimum
+   value in any row (rank, year, team, own style, registration time, differences, points, status). Numbers have a minimum
    width in `em`, name and team give way. Texts that don't fit shrink down to 50 % (`fit-text.ts`), then "…".
 4. **Look:** all colours and fonts come from the profile as CSS variables on `.srd-canvas`. The display never uses the
    app's design tokens (it is not themed light/dark).
@@ -145,8 +148,9 @@ it is larger than the component style budget. Fonts are bundled for offline use:
 all OFL.
 
 **Demo route** (works in the browser, no data needed):
-`#/display?demo=<profileId>&lanes=8&scene=results&phase=finished&final=1`
-(`phase`: `ready` | `running` | `finished`; without `scene` the automatic flow decides).
+`#/display?demo=<profileId>&lanes=8&scene=results&phase=finished&final=1&styles=1`
+(`phase`: `ready` | `running` | `finished`; without `scene` the automatic flow decides; `styles=1`: every lane swims
+its own style).
 
 ## Configuration format
 
@@ -189,7 +193,7 @@ A stored profile has `id`, `name`, optional `basedOn` (preset id) and only the f
 | `header.customText`, `header.finalBadgeText` | text | –, `FINALE` |
 | `footer.visible`, `footer.height`, `footer.items` | items: `nextHeat` `ticker` `sponsors` `liveUrl` `qrCode` (shows the URL as text) `clock`; drawn only if an item has content | false, 6, `nextHeat` |
 | `footer.tickerText`, `footer.sponsors` | text, image paths/URLs (rotate every 8 s) | – |
-| `table.columns[]` | `{id, width (fr), align, visible, label?, showIn?: scene ids}`; ids: `lane` `rank` `name` `year` `team` `registrationTime` `meter` `lap` `lastSplit` `finalTime` `time` `diffToRegistration` `diffToLeader` `points` `status` | lane, rank (results), name, team, meter (live), registration time (next heat/start list), time (live/results), points (results) |
+| `table.columns[]` | `{id, width (fr), align, visible, label?, showIn?: scene ids}`; ids: `lane` `rank` `name` `year` `team` `style` `registrationTime` `meter` `lap` `lastSplit` `finalTime` `time` `diffToRegistration` `diffToLeader` `points` `status` | lane, rank (results), name, own style (only shown when a lane has one), team, meter (live), registration time (next heat/start list), time (live/results), points (results) |
 | `table.nameFormat` | `first last` `last, first` `LAST first` `f. last` `last` `first` | `first last` |
 | `table.teamFormat` | `full` `short` (SV/SC/SSV/SG, no "e.V.") `hidden` | `short` |
 | `table.emptyLanes` | `show` `dim` `hide` | `show` |
@@ -274,7 +278,7 @@ Display channels in `main.js` (all channels: [architecture.md](architecture.md#i
 
 **Add a points base time table** (World Aquatics publishes new ones each year: LCM valid 1 Jan–31 Dec, SCM
 1 Sep–31 Aug, at worldaquatics.com/swimming/points): add an entry to `BASE_TIME_TABLES` in
-`model/points-base-times.ts` with `course`, `validFrom`/`validTo` and the seconds column of the PDF. Keep the old
+`core/points/points-base-times.ts` with `course`, `validFrom`/`validTo` and the seconds column of the PDF. Keep the old
 tables, so meetings of past seasons keep their points.
 
 **Add a header or footer item:** add it to `HEADER_ITEMS` / `FOOTER_ITEMS`, render it in the `@switch` of

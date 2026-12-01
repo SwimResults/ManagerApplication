@@ -8,7 +8,7 @@ import {
 } from '../model/display-model';
 import {nanosecondsToAlge, splitFullName, timeDiff} from './display-format.functions';
 import {sortAndRank} from './display-sort.functions';
-import {baseTimeTableFor, PointsContext, pointsFor} from './display-points.functions';
+import {baseTimeTableFor, PointsContext, pointsFor, withStyle} from '../../core/points/points.functions';
 
 export const DEFAULT_FIRST_LANE = 1;
 export const DEFAULT_LANE_COUNT = 8;
@@ -26,6 +26,10 @@ export interface DisplayStart {
   points?: number;
   status?: LaneStatus;
   isRelay?: boolean;
+  /** The start's own style key (BACKSTROKE, …), if it doesn't swim the event's style. */
+  styleKey?: string;
+  /** Translated name of styleKey. */
+  style?: string;
 }
 
 /** API data for one heat. */
@@ -133,7 +137,13 @@ function statusFromDisqualification(type: string | undefined, reason: string | u
   return undefined;
 }
 
-export function toDisplayStart(raw: Start): DisplayStart | undefined {
+/** Short style name for the display ("Rücken", "Delfin"), else the full name, else the key. */
+export function styleName(styleKey: string, t?: Translator): string {
+  if (!t) return styleKey;
+  return t(`DISPLAY.STYLE.${styleKey}`, t(`COMMON.STYLE.${styleKey}.NAME`, styleKey));
+}
+
+export function toDisplayStart(raw: Start, t?: Translator): DisplayStart | undefined {
   if (!raw.lane || raw.lane <= 0 || raw.emptyLane) return undefined;
   const start = raw instanceof StartImpl ? raw : new StartImpl(raw);
   return {
@@ -142,9 +152,11 @@ export function toDisplayStart(raw: Start): DisplayStart | undefined {
     year: start.athlete_year > 0 ? start.athlete_year : undefined,
     team: start.athlete_team_name?.trim() || undefined,
     registrationTime: nanosecondsToAlge(start.getTimeMilliseconds(ResultTypes.REGISTRATION)),
-    points: (raw as {points?: number}).points || undefined,
+    points: start.points || undefined,
     status: statusFromDisqualification(start.disqualification?.type, start.disqualification?.reason),
     isRelay: !!start.is_relay,
+    styleKey: start.style || undefined,
+    style: start.style ? styleName(start.style, t) : undefined,
   };
 }
 
@@ -202,10 +214,10 @@ export interface LaneBuildOptions {
 
 /**
  * Points context of an event in a meeting: needs the meeting's course and an API event (timing events have no
- * style/gender key).
+ * gender key). Without a style key only starts with their own style get points.
  */
 export function pointsContextOf(event: DisplayEvent | undefined, meeting: DisplayMeeting | undefined): PointsContext | undefined {
-  if (!event?.styleKey || !event.genderKey || !meeting?.course) return undefined;
+  if (!event?.genderKey || !meeting?.course) return undefined;
   return {event, table: baseTimeTableFor(meeting.course, meeting.date)};
 }
 
@@ -258,8 +270,10 @@ export function buildDisplayLanes(timing: CurrentHeatModel | undefined, starts: 
       finalTime,
       finished: finalTime !== undefined,
       diffToRegistration: start?.status ? undefined : timeDiff(finalTime, start?.registrationTime),
-      points: start?.points || (start?.status ? undefined : pointsFor(finalTime, options.points)),
+      points: start?.points || (start?.status ? undefined : pointsFor(finalTime, withStyle(options.points, start?.styleKey))),
       status: start?.status,
+      styleKey: start?.styleKey,
+      style: start?.style,
       source: {name: name.from},
     };
     return lane;

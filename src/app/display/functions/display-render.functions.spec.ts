@@ -171,6 +171,15 @@ describe('display render functions', () => {
       expect(cellText(l, 'time', {...DEFAULT_PROFILE, table: {...DEFAULT_PROFILE.table, splitDisplay: 'latestWithMeter'}})).toBe('50m  28,34');
       expect(cellText(l, 'finalTime', DEFAULT_PROFILE)).toBe('');
       expect(cellText(l, 'points', DEFAULT_PROFILE)).toBe('512');
+      expect(cellText(l, 'style', DEFAULT_PROFILE)).toBe('');
+      expect(cellText({...l, style: 'Rücken'}, 'style', DEFAULT_PROFILE)).toBe('Rücken');
+    });
+
+    it('shows the style column only when a lane has its own style', () => {
+      const rows = [lane({}), lane({lane: 4})];
+      expect(visibleColumns(DEFAULT_PROFILE, 'live', rows).map(c => c.id)).not.toContain('style');
+      rows[1] = {...rows[1], styleKey: 'BACKSTROKE', style: 'Rücken'};
+      expect(visibleColumns(DEFAULT_PROFILE, 'live', rows).map(c => c.id)).toContain('style');
     });
 
     it('shows final times, differences and status', () => {

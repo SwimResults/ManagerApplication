@@ -35,6 +35,13 @@
             "LIST_MODE_FINISH": "Finish",
             "LIST_MODE_RESULT_LIST": "Result List"
         },
+        "STYLE_EDITOR": {
+            "EDIT": "Stroke per start",
+            "DONE": "Done",
+            "HINT": "Each start can have its own stroke (e.g. for points races). Points are then calculated with that stroke. Changes are saved immediately.",
+            "AS_EVENT": "As event",
+            "SAVE_ERROR": "Saving failed"
+        },
         "LIST": {
             "PAGE_TITLE": "Schedule",
             "PART_TITLE": "Part",
@@ -612,12 +619,20 @@
             "LOGO": "Logo",
             "BLANK": "Blank"
         },
+        "STYLE": {
+            "FREESTYLE": "Free",
+            "BACKSTROKE": "Back",
+            "BREASTSTROKE": "Breast",
+            "BUTTERFLY": "Fly",
+            "MEDLEY": "IM"
+        },
         "COLUMN": {
             "lane": "Lane",
             "rank": "Rank",
             "name": "Name",
             "year": "YoB",
             "team": "Club",
+            "style": "Stroke",
             "registrationTime": "Entry time",
             "meter": "Distance",
             "lap": "Lap",

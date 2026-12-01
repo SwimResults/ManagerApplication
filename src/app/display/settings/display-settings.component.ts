@@ -266,7 +266,7 @@ export class DisplaySettingsComponent implements OnDestroy {
     const id = select.value as ColumnConfig['id'];
     select.value = '';
     if (!id) return;
-    const numeric = !['name', 'team'].includes(id);
+    const numeric = !['name', 'team', 'style'].includes(id);
     this.patch(['table', 'columns'], [...this.working().table.columns,
       {id, width: numeric ? 1.5 : 3, align: numeric ? 'right' : 'left', visible: true} as ColumnConfig]);
   }
