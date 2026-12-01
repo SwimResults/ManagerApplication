@@ -84,7 +84,7 @@ public/i18n/      translations actually loaded at runtime (de, en)
 | `manual` | LiveTimingManualComponent | manual live timing: operator sends START / lane times / STOP by hand (advanced/expert) |
 | `com-test` | LiveTimingComTestComponent | raw serial port tester |
 | `import` / `auto-import` | Import / AutoImport views | upload or watch result files |
-| `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents |
+| `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents; detail: own style per start ("Lagen je Start"), start list rule section (`?prepare=<heat>` opens that proposal) |
 | `meeting` | MeetingEditComponent (`content/meeting/`, route data `current`) | edit the meeting selected in the header (managers' entry point) |
 | `new-meeting` | MeetingCreateComponent | guided creation: how it works, new or continued meeting, the form (embedded MeetingEditComponent), what's next |
 | `meetings` | MeetingListComponent (`adminGuard`) | admins: all meetings with their review state, approve/reject pending ones |

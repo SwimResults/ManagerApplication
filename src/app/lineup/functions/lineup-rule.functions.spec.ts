@@ -1,5 +1,7 @@
 import {exampleRule, LineupRound, LineupRule} from '../model/lineup-rule';
-import {createRulesFile, parseRulesFile, roundForHeat, roundsAfterHeat, ruleProblems} from './lineup-rule.functions';
+import {
+  createRulesFile, parseNumberList, parseRulesFile, retargetRules, roundForHeat, roundsAfterHeat, ruleProblems
+} from './lineup-rule.functions';
 
 const RULE: LineupRule = {id: 'r1', name: 'Battle', ...exampleRule('M26', 40, [3, 7])};
 
@@ -49,5 +51,20 @@ describe('lineup rules', () => {
     expect(parseRulesFile({format: 'swimresults-display', version: 1, profiles: []}).error).toBeDefined();
     expect(parseRulesFile({...createRulesFile(), version: 99}).error).toContain('version');
     expect(parseRulesFile(null).error).toBeDefined();
+  });
+});
+
+describe('lineup rule editor helpers', () => {
+  it('parses event lists', () => {
+    expect(parseNumberList('3, 7 12;18, 7, x, -1, 0')).toEqual([3, 7, 12, 18]);
+    expect(parseNumberList('')).toEqual([]);
+  });
+
+  it('moves imported rules to the current meeting and event', () => {
+    let n = 0;
+    const [moved] = retargetRules([RULE], 'NEW26', 55, () => `new-${++n}`);
+    expect([moved.id, moved.meeting, moved.target.event]).toEqual(['new-1', 'NEW26', 55]);
+    expect(moved.rounds).toEqual(RULE.rounds);
+    expect(RULE.meeting).toBe('M26');
   });
 });

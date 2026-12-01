@@ -1145,5 +1145,131 @@
             "ANOTHER": "Weitere anlegen",
             "OPEN": "Veranstaltung bearbeiten"
         }
+    },
+    "LINEUP": {
+        "TITLE": "Startlisten-Regel",
+        "DEFAULT_NAME": "Punkte-Battle",
+        "NONE": "Für diesen Wettkampf gibt es keine Regel. Eine Regel füllt die Läufe, z. B. mit den besten 8 nach Punkten aus früheren Wettkämpfen und Ausscheiden nach jedem Lauf. Sie schlägt nur vor; übernommen wird erst nach deiner Prüfung.",
+        "CREATE": "Regel anlegen",
+        "IMPORT": "Importieren",
+        "EXPORT": "Exportieren",
+        "EDIT": "Bearbeiten",
+        "DELETE": "Löschen",
+        "DELETE_CONFIRM": "Regel „{{name}}“ löschen?",
+        "PROPOSE": "Vorschlag",
+        "INVALID": "Die Regel ist unvollständig. Bitte bearbeiten.",
+        "SAVE_ERROR": "Die Regel konnte nicht gespeichert werden.",
+        "IMPORTED": "{{count}} Regel(n) importiert. Bitte die Quell-Wettkämpfe prüfen.",
+        "IMPORT_ERROR": "Datei konnte nicht gelesen werden: {{error}}",
+        "SCORE": {
+            "bestPoints": "Beste Punkte",
+            "sumPoints": "Punktesumme",
+            "points": "Punkte",
+            "time": "Zeit"
+        },
+        "COUNT": {
+            "all": "alle",
+            "take": "die besten",
+            "drop": "ohne die letzten"
+        },
+        "LANES": {
+            "seeded": "gesetzt (Mitte zuerst)",
+            "keep": "wie im Lauf davor",
+            "fixed": "feste Bahnen nach Platz"
+        },
+        "STYLE": {
+            "event": "Lage des Wettkampfs",
+            "fromBestEvent": "Lage der besten Strecke",
+            "keep": "wie im Lauf davor"
+        },
+        "ROUND": {
+            "HEAT": "Lauf {{heat}}",
+            "FROM_EVENTS": "aus WK {{events}}",
+            "FROM_HEAT": "aus Lauf {{heat}}",
+            "TAKE": "die besten {{n}}",
+            "DROP": "ohne die letzten {{n}}"
+        },
+        "EDITOR": {
+            "NAME": "Name",
+            "HEAT": "Lauf",
+            "SOURCE": "Quelle",
+            "SOURCE_EVENTS": "Wettkämpfe",
+            "SOURCE_HEAT": "Lauf",
+            "SCORE": "Wertung",
+            "COUNT": "Anzahl",
+            "LANES": "Bahnen",
+            "STYLE": "Lage",
+            "EVENTS_HINT": "z. B. 3, 7, 12",
+            "LANE_ORDER_HINT": "z. B. 4, 5, 3, 6",
+            "ADD_ROUND": "Lauf hinzufügen",
+            "REMOVE_ROUND": "Lauf entfernen",
+            "ROW": "Zeile {{n}}",
+            "SAVE": "Speichern",
+            "CANCEL": "Abbrechen"
+        },
+        "PROBLEM": {
+            "NAME_MISSING": "Name fehlt.",
+            "MEETING_MISSING": "Veranstaltung fehlt.",
+            "TARGET_INVALID": "Ziel-Wettkampf fehlt.",
+            "ROUNDS_MISSING": "Mindestens ein Lauf ist nötig.",
+            "HEAT_INVALID": "Laufnummer muss mindestens 1 sein.",
+            "HEAT_TWICE": "Dieser Lauf kommt doppelt vor.",
+            "SOURCE_ONE": "Quelle: Wettkämpfe angeben (oder einen Lauf).",
+            "SOURCE_EVENT_INVALID": "Ungültige Wettkampfnummer.",
+            "SOURCE_IS_TARGET": "Der Ziel-Wettkampf kann nicht Quelle sein.",
+            "SOURCE_HEAT_INVALID": "Der Quell-Lauf muss ein früherer Lauf sein.",
+            "SCORE_INVALID": "Ungültige Wertung.",
+            "SCORE_NEEDS_HEAT": "„Punkte“ und „Zeit“ gehen nur mit einem Lauf als Quelle.",
+            "SCORE_NEEDS_EVENTS": "„Beste Punkte“ und „Punktesumme“ gehen nur mit Wettkämpfen als Quelle.",
+            "COUNT_INVALID": "Ungültige Anzahl.",
+            "TAKE_AND_DROP": "Nur „die besten“ oder „ohne die letzten“, nicht beides.",
+            "LANES_INVALID": "Ungültige Bahnen.",
+            "LANES_KEEP_NEEDS_HEAT": "„Wie im Lauf davor“ geht nur mit einem Lauf als Quelle.",
+            "LANE_ORDER_INVALID": "Feste Bahnen: Bahnnummern ohne Doppelte angeben.",
+            "STYLE_INVALID": "Ungültige Lage.",
+            "STYLE_KEEP_NEEDS_HEAT": "Lage „wie im Lauf davor“ geht nur mit einem Lauf als Quelle.",
+            "STYLE_BEST_NEEDS_EVENTS": "„Lage der besten Strecke“ geht nur mit Wettkämpfen als Quelle."
+        },
+        "PROPOSAL": {
+            "NO_ROUND": "Die Regel hat keinen Eintrag für diesen Lauf.",
+            "NO_CANDIDATES": "Keine Athleten gefunden. Sind Startlisten und Ergebnisse der Quelle hochgeladen?",
+            "UNSCORED_ADVANCE": "Mindestens ein Athlet ohne Wertung (keine Zeit oder disqualifiziert) kommt weiter.",
+            "FEWER_THAN_TAKE": "Weniger Athleten als Plätze.",
+            "TOO_MANY_FOR_LANES": "Mehr Athleten als Bahnen.",
+            "LANES_MISSING": "Nicht jeder Athlet bekommt eine Bahn."
+        },
+        "PREVIEW": {
+            "TITLE": "Vorschlag für Lauf {{heat}}",
+            "RECOMPUTE": "Neu berechnen",
+            "CLOSE": "Schließen",
+            "LOADING": "Startlisten und Ergebnisse werden geladen …",
+            "ERROR": "Fehler",
+            "APPLIED": "Lauf {{heat}} wurde übernommen.",
+            "TIE": "Gleichstand an der Grenze: {{places}} von {{count}} kommen weiter. Bitte auswählen.",
+            "TIE_CHOSEN": "{{chosen}} von {{places}} gewählt",
+            "SHOW_ALL": "Alle {{count}} anzeigen",
+            "SHOW_LESS": "Weniger anzeigen",
+            "RANK": "Platz",
+            "SOURCE_EVENT": "Aus WK",
+            "STATUS": "Status",
+            "ADVANCES": "weiter",
+            "OUT": "raus",
+            "CHANGES": "Änderungen in Lauf {{heat}}",
+            "CHANGE": "Änderung",
+            "BLOCKED_RESULTS": "Starts mit Ergebnis können nicht entfernt werden.",
+            "APPLY": "Lauf {{heat}} übernehmen ({{count}} Änderungen)"
+        },
+        "CHANGE": {
+            "new": "neu",
+            "removed": "entfernt",
+            "removedWithResults": "entfernt – hat schon ein Ergebnis",
+            "moved": "Bahn {{from}} → {{to}}",
+            "restyled": "Lage geändert",
+            "unchanged": "unverändert"
+        },
+        "PROMPT": {
+            "TEXT": "WK {{event}} Lauf {{finished}} ist beendet. Lauf {{heat}} nach Startlisten-Regel vorbereiten?",
+            "ACTION": "Vorbereiten"
+        }
     }
 }

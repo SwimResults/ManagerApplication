@@ -46,6 +46,11 @@
     </div>
     }
 
+    @if (meeting?.meet_id && !editStyles) {
+        <sr-lineup-panel class="lineup-panel" [meeting]="meeting!" [event]="+eventNumber" [prepareHeat]="prepareHeat"
+                         (applied)="fetchStarts()"></sr-lineup-panel>
+    }
+
     @if (fetchingStarts.fetching) {
         <sr-spinner></sr-spinner>
     }

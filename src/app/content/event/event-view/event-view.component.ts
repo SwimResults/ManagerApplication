@@ -13,13 +13,14 @@ import {RouteService} from "../../../core/service/route.service";
 import {UserDataService} from "../../../core/service/user-data.service";
 import {CurrentMeetingService} from "../../../core/service/current-meeting.service";
 import {HeatStyleEditorComponent} from "../heat-style-editor/heat-style-editor.component";
+import {LineupPanelComponent} from "../../../lineup/ui/lineup-panel.component";
 import {EventService, FileService, StartService, MeetingImpl, MeetingEvent, AthleteRelation, Start, StartImpl, HeatImpl, StartListTileConfig, StartResults, FetchingModel} from '@swimresults/angular';
 
 @Component({
     selector: 'sr-event-view',
     templateUrl: './event-view.component.html',
     styleUrls: ['./event-view.component.scss'],
-    imports: [BtnComponent, MatIcon, MatButtonToggleGroup, MatButtonToggle, SpinnerComponent, NoContentComponent, PanelComponent, StartListComponent, TranslateModule, BtnComponent, NoContentComponent, PanelComponent, StartListComponent, HeatStyleEditorComponent]
+    imports: [BtnComponent, MatIcon, MatButtonToggleGroup, MatButtonToggle, SpinnerComponent, NoContentComponent, PanelComponent, StartListComponent, TranslateModule, BtnComponent, NoContentComponent, PanelComponent, StartListComponent, HeatStyleEditorComponent, LineupPanelComponent]
 })
 export class EventViewComponent implements OnInit, OnDestroy {
     private activatedRoute = inject(ActivatedRoute);
@@ -61,6 +62,9 @@ export class EventViewComponent implements OnInit, OnDestroy {
 
     listMode: string = "lanes";
 
+    /** Heat whose start list rule proposal should open (?prepare=<heat>, from the prompt after a finished heat). */
+    prepareHeat?: number;
+
     /** Own style per start (heat line-up editor) instead of the start lists. */
     editStyles = false;
 
@@ -86,6 +90,9 @@ export class EventViewComponent implements OnInit, OnDestroy {
             this.fileButtonData.event_number = this.eventNumber;
             this.fetchStarts();
             this.fetchEvent();
+        });
+        this.activatedRoute.queryParamMap.subscribe(q => {
+            this.prepareHeat = Number(q.get('prepare')) || undefined;
         });
     }
 
@@ -115,11 +122,15 @@ export class EventViewComponent implements OnInit, OnDestroy {
         if (this.meeting?.meet_id) {
             this.fetchingStarts.fetching = true;
             this.startService.getStartsByMeetingAndEvent(this.meeting.meet_id, this.eventNumber).subscribe(data => {
-                if (!data) {
+                if (!data || data.length === 0) {
+                    this.starts = [];
+                    this.heats.clear();
                     this.fetchingStarts.fetching = false;
                     return;
                 }
                 this.starts = data;
+                // an event without starts (e.g. the target of a start list rule) must not keep the spinner
+                this.fetchingStarts.fetching = false;
 
                 this.heats.clear();
 
