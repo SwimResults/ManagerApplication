@@ -26,7 +26,7 @@ export function promptsAfterFinish(rules: LineupRule[], meeting: string, event: 
 }
 
 /**
- * After a heat of a rule's target event finished, offers to prepare the next heat (snack bar → event page with the
+ * After a heat of a rule's target event finished, offers to prepare the next heat (snack bar → start lists page with the
  * proposal open). Nothing is applied without the operator. Main window only.
  */
 @Injectable({
@@ -57,7 +57,7 @@ export class LineupPromptService implements OnDestroy {
   private show(prompt: LineupPrompt) {
     const text = this.translate.instant('LINEUP.PROMPT.TEXT', {event: prompt.event, finished: prompt.finishedHeat, heat: prompt.heat});
     const ref = this.snackBar.open(text, this.translate.instant('LINEUP.PROMPT.ACTION'), {duration: 60_000});
-    ref.onAction().subscribe(() => void this.router.navigate(['/event', prompt.event], {queryParams: {prepare: prompt.heat}}));
+    ref.onAction().subscribe(() => void this.router.navigate(['/lineup', prompt.event], {queryParams: {prepare: prompt.heat}}));
   }
 
   ngOnDestroy() {

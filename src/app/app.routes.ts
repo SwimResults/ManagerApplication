@@ -14,6 +14,7 @@ import {LiveTimingManualComponent} from './content/live-timing/live-timing-manua
 import {MeetingListComponent} from './content/meeting/meeting-list/meeting-list.component';
 import {MeetingEditComponent} from './content/meeting/meeting-edit/meeting-edit.component';
 import {MeetingCreateComponent} from './content/meeting/meeting-create/meeting-create.component';
+import {LineupViewComponent} from './lineup/ui/lineup-view.component';
 import {adminGuard} from './core/guard/admin.guard';
 
 export let routes: Routes;
@@ -39,6 +40,9 @@ routes = [
     {path: "auto-import", component: AutoImportViewComponent},
     {path: "schedule", component: EventListViewComponent},
     { path: "event/:event_number",  component: EventViewComponent },
+    // start list rules and own style per start, per event
+    {path: "lineup", component: LineupViewComponent},
+    {path: "lineup/:event_number", component: LineupViewComponent},
     // the selected meeting (header) and the guided creation for managers; the full list is the admins' tool
     {path: "meeting", component: MeetingEditComponent, data: {current: true}},
     {path: "new-meeting", component: MeetingCreateComponent},

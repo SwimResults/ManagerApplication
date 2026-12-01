@@ -60,12 +60,12 @@ src/app/
   content/        feature pages
     live-timing/  old-view (ALGE), omega, manual, com-test, view
     import/       manual import (file/text), auto-import (file watchers), logs/progress
-    event/        schedule (event list), event detail, own style per start (heat-style-editor)
+    event/        schedule (event list), event detail, own style per start editor (used on the start lists page)
     starts/       start list components
     dialog/       heat time / incident edit dialogs
     auth/         OAuth callback + logout
   display/        live display: model, pure functions, services, renderer, display window, control, settings page (docs/display.md)
-  lineup/         start list rules: model, pure proposal functions, storage and data services (docs/lineup-rules.md)
+  lineup/         start list rules: model, pure proposal functions, storage and data services, start lists page (docs/lineup-rules.md)
   core/           services, models, directives, guards, interceptors, pipes, functions; points/ (World Aquatics points)
   layout/         shell (header, sidebar, status bar, main), reusable UI elements, windows
 public/i18n/      translations actually loaded at runtime (de, en)
@@ -84,7 +84,8 @@ public/i18n/      translations actually loaded at runtime (de, en)
 | `manual` | LiveTimingManualComponent | manual live timing: operator sends START / lane times / STOP by hand (advanced/expert) |
 | `com-test` | LiveTimingComTestComponent | raw serial port tester |
 | `import` / `auto-import` | Import / AutoImport views | upload or watch result files |
-| `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents; detail: own style per start ("Lagen je Start"), start list rule section (`?prepare=<heat>` opens that proposal) |
+| `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents; detail links to the start lists page |
+| `lineup`, `lineup/:event_number` | Start lists | event dropdown; start list rules (`?prepare=<heat>` opens that proposal) and own style per start ("Lagen je Start") |
 | `meeting` | MeetingEditComponent (`content/meeting/`, route data `current`) | edit the meeting selected in the header (managers' entry point) |
 | `new-meeting` | MeetingCreateComponent | guided creation: how it works, new or continued meeting, the form (embedded MeetingEditComponent), what's next |
 | `meetings` | MeetingListComponent (`adminGuard`) | admins: all meetings with their review state, approve/reject pending ones |
