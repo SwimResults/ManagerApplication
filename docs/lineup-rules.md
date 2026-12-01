@@ -66,6 +66,23 @@ which the server refuses).
 
 Heat rounds read the source heat's times from the API, so the finished heat's results must have been pushed first.
 
+## UI
+
+- **Event page** (`#/event/<n>`), section "Startlisten-Regel" (`ui/lineup-panel.component`): the rules whose target
+  is this event. Without one: "Regel anlegen" (template: best 8 by best points → drop 2 → drop 2; the source events
+  still have to be entered) or "Importieren". Per rule: one row per round with a summary and "Vorschlag";
+  "Bearbeiten", "Exportieren" (`.srrules`, same format as the stored file), "Löschen".
+- **Editor** (`ui/lineup-rule-editor.component`): name and one table row per round (heat, source, score, count,
+  lanes, style). Problems are listed below; saving needs a valid rule. Switching the source sets matching defaults.
+- **Proposal** (`ui/lineup-proposal.component`): loads fresh data, shows the ranking (the athletes who advance, the
+  tied ones and 3 below the cut; "Alle anzeigen" for the rest) with score, source event and style. A tie at the cut
+  shows checkboxes; "Übernehmen" stays disabled until exactly the free places are chosen. Below: the changes to the
+  heat. Removing starts that have results is blocked. "Übernehmen" sends the line-up (`setHeatLineup`) and reloads.
+- **Prompt** (`service/lineup-prompt.service`, started in `AppComponent`, main window only): when the timing system
+  finishes a heat of a target event and a round is built from that heat, a snack bar offers "Vorbereiten" →
+  `#/event/<n>?prepare=<heat>` opens that proposal. Nothing is applied automatically.
+- Imported rules are moved to the current meeting and event with new ids; check their source events.
+
 ## Storage
 
 `lineup-rules.json` in `app.getPath('userData')` via `lineup-rules:get` / `lineup-rules:set` (`main.js` checks the
@@ -87,6 +104,10 @@ rounds (warning). Rules are per meeting (`meeting` = meet_id).
 | `functions/lineup-propose.functions.ts` | `proposeLineup`, `rankCandidates`, `seedingOrder`, `pointsOfStart`, `toLineupEntries`, `diffLineup` |
 | `service/lineup-rules.service.ts` | load/save rules (IPC or localStorage), `rulesFor(meeting, event)` |
 | `service/lineup-data.service.ts` | loads the rule's events and starts and the meeting's pool for a proposal |
+| `service/lineup-prompt.service.ts` | offers the next round after a finished heat (`promptsAfterFinish`) |
+| `ui/lineup-panel.component` | event page section: rules, rounds, create/import/export/delete |
+| `ui/lineup-rule-editor.component` | rule form |
+| `ui/lineup-proposal.component` | ranking, tie choice, changes, apply |
 
 ## Known limitations
 

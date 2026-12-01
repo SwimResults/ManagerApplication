@@ -1141,5 +1141,131 @@
             "ANOTHER": "Create another",
             "OPEN": "Edit meeting"
         }
+    },
+    "LINEUP": {
+        "TITLE": "Start list rule",
+        "DEFAULT_NAME": "Points battle",
+        "NONE": "This event has no rule. A rule fills the heats, e.g. with the best 8 by points from earlier events and eliminations after each heat. It only proposes; nothing is applied until you have checked it.",
+        "CREATE": "Create rule",
+        "IMPORT": "Import",
+        "EXPORT": "Export",
+        "EDIT": "Edit",
+        "DELETE": "Delete",
+        "DELETE_CONFIRM": "Delete rule \"{{name}}\"?",
+        "PROPOSE": "Propose",
+        "INVALID": "The rule is incomplete. Please edit it.",
+        "SAVE_ERROR": "The rule could not be saved.",
+        "IMPORTED": "{{count}} rule(s) imported. Please check the source events.",
+        "IMPORT_ERROR": "Could not read the file: {{error}}",
+        "SCORE": {
+            "bestPoints": "Best points",
+            "sumPoints": "Points total",
+            "points": "Points",
+            "time": "Time"
+        },
+        "COUNT": {
+            "all": "all",
+            "take": "the best",
+            "drop": "without the last"
+        },
+        "LANES": {
+            "seeded": "seeded (middle first)",
+            "keep": "as in the previous heat",
+            "fixed": "fixed lanes by place"
+        },
+        "STYLE": {
+            "event": "event's stroke",
+            "fromBestEvent": "stroke of the best race",
+            "keep": "as in the previous heat"
+        },
+        "ROUND": {
+            "HEAT": "Heat {{heat}}",
+            "FROM_EVENTS": "from events {{events}}",
+            "FROM_HEAT": "from heat {{heat}}",
+            "TAKE": "the best {{n}}",
+            "DROP": "without the last {{n}}"
+        },
+        "EDITOR": {
+            "NAME": "Name",
+            "HEAT": "Heat",
+            "SOURCE": "Source",
+            "SOURCE_EVENTS": "Events",
+            "SOURCE_HEAT": "Heat",
+            "SCORE": "Score",
+            "COUNT": "Count",
+            "LANES": "Lanes",
+            "STYLE": "Stroke",
+            "EVENTS_HINT": "e.g. 3, 7, 12",
+            "LANE_ORDER_HINT": "e.g. 4, 5, 3, 6",
+            "ADD_ROUND": "Add heat",
+            "REMOVE_ROUND": "Remove heat",
+            "ROW": "Row {{n}}",
+            "SAVE": "Save",
+            "CANCEL": "Cancel"
+        },
+        "PROBLEM": {
+            "NAME_MISSING": "Name is missing.",
+            "MEETING_MISSING": "Meeting is missing.",
+            "TARGET_INVALID": "Target event is missing.",
+            "ROUNDS_MISSING": "At least one heat is needed.",
+            "HEAT_INVALID": "Heat number must be at least 1.",
+            "HEAT_TWICE": "This heat appears twice.",
+            "SOURCE_ONE": "Source: enter events (or a heat).",
+            "SOURCE_EVENT_INVALID": "Invalid event number.",
+            "SOURCE_IS_TARGET": "The target event can't be a source.",
+            "SOURCE_HEAT_INVALID": "The source heat must be an earlier heat.",
+            "SCORE_INVALID": "Invalid score.",
+            "SCORE_NEEDS_HEAT": "\"Points\" and \"Time\" need a heat as source.",
+            "SCORE_NEEDS_EVENTS": "\"Best points\" and \"Points total\" need events as source.",
+            "COUNT_INVALID": "Invalid count.",
+            "TAKE_AND_DROP": "Either \"the best\" or \"without the last\", not both.",
+            "LANES_INVALID": "Invalid lanes.",
+            "LANES_KEEP_NEEDS_HEAT": "\"As in the previous heat\" needs a heat as source.",
+            "LANE_ORDER_INVALID": "Fixed lanes: enter lane numbers without duplicates.",
+            "STYLE_INVALID": "Invalid stroke.",
+            "STYLE_KEEP_NEEDS_HEAT": "Stroke \"as in the previous heat\" needs a heat as source.",
+            "STYLE_BEST_NEEDS_EVENTS": "\"Stroke of the best race\" needs events as source."
+        },
+        "PROPOSAL": {
+            "NO_ROUND": "The rule has no entry for this heat.",
+            "NO_CANDIDATES": "No athletes found. Are the source start lists and results uploaded?",
+            "UNSCORED_ADVANCE": "At least one athlete without a score (no time or disqualified) advances.",
+            "FEWER_THAN_TAKE": "Fewer athletes than places.",
+            "TOO_MANY_FOR_LANES": "More athletes than lanes.",
+            "LANES_MISSING": "Not every athlete gets a lane."
+        },
+        "PREVIEW": {
+            "TITLE": "Proposal for heat {{heat}}",
+            "RECOMPUTE": "Recompute",
+            "CLOSE": "Close",
+            "LOADING": "Loading start lists and results …",
+            "ERROR": "Error",
+            "APPLIED": "Heat {{heat}} was applied.",
+            "TIE": "Tie at the cut: {{places}} of {{count}} advance. Please choose.",
+            "TIE_CHOSEN": "{{chosen}} of {{places}} chosen",
+            "SHOW_ALL": "Show all {{count}}",
+            "SHOW_LESS": "Show less",
+            "RANK": "Place",
+            "SOURCE_EVENT": "From event",
+            "STATUS": "Status",
+            "ADVANCES": "advances",
+            "OUT": "out",
+            "CHANGES": "Changes in heat {{heat}}",
+            "CHANGE": "Change",
+            "BLOCKED_RESULTS": "Starts with a result can't be removed.",
+            "APPLY": "Apply heat {{heat}} ({{count}} changes)"
+        },
+        "CHANGE": {
+            "new": "new",
+            "removed": "removed",
+            "removedWithResults": "removed – already has a result",
+            "moved": "lane {{from}} → {{to}}",
+            "restyled": "stroke changed",
+            "unchanged": "unchanged"
+        },
+        "PROMPT": {
+            "TEXT": "Event {{event}} heat {{finished}} finished. Prepare heat {{heat}} by the start list rule?",
+            "ACTION": "Prepare"
+        }
     }
 }

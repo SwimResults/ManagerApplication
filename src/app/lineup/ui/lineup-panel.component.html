@@ -1,0 +1,49 @@
+<input #importInput type="file" accept=".srrules,.json" (change)="import(importInput)">
+
+@if (message(); as m) {
+    <div class="notice {{ m.kind }}">
+        <mat-icon>{{ m.kind === 'success' ? 'check' : m.kind }}</mat-icon><span>{{ m.text }}</span>
+    </div>
+}
+
+@if (editing(); as rule) {
+    <sr-group-box [boxTitle]="'LINEUP.TITLE' | translate">
+        <sr-lineup-rule-editor [rule]="rule" (saved)="save($event)" (cancelled)="editing.set(null)"></sr-lineup-rule-editor>
+    </sr-group-box>
+} @else {
+    @for (rule of rules(); track rule.id) {
+        <sr-group-box flush [boxTitle]="('LINEUP.TITLE' | translate) + ': ' + rule.name">
+            <button box-actions class="ghost" (click)="edit(rule)"><mat-icon>edit</mat-icon> {{ 'LINEUP.EDIT' | translate }}</button>
+            <button box-actions class="ghost" (click)="export(rule)"><mat-icon>download</mat-icon> {{ 'LINEUP.EXPORT' | translate }}</button>
+            <button box-actions class="ghost" (click)="remove(rule)"><mat-icon>delete</mat-icon> {{ 'LINEUP.DELETE' | translate }}</button>
+            @if (!isValid(rule)) {
+                <div class="notice warning"><mat-icon>warning</mat-icon><span>{{ 'LINEUP.INVALID' | translate }}</span></div>
+            }
+            <ul class="rounds">
+                @for (round of rule.rounds; track round.heat) {
+                    <li>
+                        <span class="heat">{{ 'LINEUP.ROUND.HEAT' | translate: {heat: round.heat} }}</span>
+                        <span class="summary muted">{{ summary(round) }}</span>
+                        <button [class.primary]="active()?.ruleId === rule.id && active()?.heat === round.heat"
+                                [disabled]="!isValid(rule)" (click)="propose(rule, round)">
+                            <mat-icon>calculate</mat-icon> {{ 'LINEUP.PROPOSE' | translate }}
+                        </button>
+                    </li>
+                }
+            </ul>
+        </sr-group-box>
+    } @empty {
+        <sr-group-box [boxTitle]="'LINEUP.TITLE' | translate">
+            <p class="muted">{{ 'LINEUP.NONE' | translate }}</p>
+            <div class="button-row">
+                <button (click)="create()"><mat-icon>add</mat-icon> {{ 'LINEUP.CREATE' | translate }}</button>
+                <button class="ghost" (click)="importInput.click()"><mat-icon>upload</mat-icon> {{ 'LINEUP.IMPORT' | translate }}</button>
+            </div>
+        </sr-group-box>
+    }
+
+    @if (activeRule(); as rule) {
+        <sr-lineup-proposal [rule]="rule" [heat]="active()!.heat" [meeting]="meeting()"
+                            (applied)="applied.emit($event)" (closed)="active.set(null)"></sr-lineup-proposal>
+    }
+}

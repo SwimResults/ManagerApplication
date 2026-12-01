@@ -16,14 +16,15 @@ const isCount = (v: unknown) => v === undefined || (Number.isInteger(v) && (v as
 function roundProblems(rule: LineupRule, round: LineupRound, index: number, heats: Set<number>): RuleProblem[] {
   const p = (code: string): RuleProblem => ({code, round: index});
   const problems: RuleProblem[] = [];
-  const fromEvents = !!round.from?.events?.length;
+  // an empty event list still means "source = events" (to be filled in), so only SOURCE_ONE is reported
+  const fromEvents = round.from?.events !== undefined;
   const fromHeat = round.from?.heat !== undefined;
 
   if (!isPositiveInt(round.heat)) problems.push(p('HEAT_INVALID'));
   else if (heats.has(round.heat)) problems.push(p('HEAT_TWICE'));
   else heats.add(round.heat);
 
-  if (fromEvents === fromHeat) problems.push(p('SOURCE_ONE'));
+  if (fromEvents === fromHeat || (fromEvents && !round.from.events!.length)) problems.push(p('SOURCE_ONE'));
   if (fromEvents && round.from.events!.some(e => !isPositiveInt(e))) problems.push(p('SOURCE_EVENT_INVALID'));
   if (fromEvents && round.from.events!.includes(rule.target?.event)) problems.push(p('SOURCE_IS_TARGET'));
   if (fromHeat && (!isPositiveInt(round.from.heat) || round.from.heat! >= round.heat)) problems.push(p('SOURCE_HEAT_INVALID'));
@@ -132,4 +133,20 @@ export function parseRulesFile(raw: unknown): ParsedRulesFile {
     });
   });
   return {file: createRulesFile(rules), warnings};
+}
+
+// --- editor helpers ----------------------------------------------------------------------------------
+
+/** "3, 7 12;18" → [3, 7, 12, 18] (positive integers, in order, without duplicates). */
+export function parseNumberList(text: string): number[] {
+  const numbers = text.split(/[\s,;]+/).filter(Boolean).map(Number).filter(n => Number.isInteger(n) && n > 0);
+  return [...new Set(numbers)];
+}
+
+/**
+ * Rules from an imported file, moved to the given meeting and target event with new ids (a rule file from another
+ * meeting is a template; its source events must be checked in the editor).
+ */
+export function retargetRules(rules: LineupRule[], meeting: string, event: number, newId: () => string): LineupRule[] {
+  return rules.map(rule => ({...structuredClone(rule), id: newId(), meeting, target: {event}}));
 }
