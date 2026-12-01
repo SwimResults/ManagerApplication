@@ -137,7 +137,7 @@ function statusFromDisqualification(type: string | undefined, reason: string | u
   return undefined;
 }
 
-/** Short style name for the display ("Rücken", "Delfin"), else the full name, else the key. */
+/** Short style name for the display ("Rücken", "Schmetterling"), else the full name, else the key. */
 export function styleName(styleKey: string, t?: Translator): string {
   if (!t) return styleKey;
   return t(`DISPLAY.STYLE.${styleKey}`, t(`COMMON.STYLE.${styleKey}.NAME`, styleKey));

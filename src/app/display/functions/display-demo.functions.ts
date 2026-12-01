@@ -28,7 +28,7 @@ const TEAMS = ['SC Aue', 'Schwimmverein Zwickau e.V.', 'SV Chemnitz', 'Dresdner 
 const FINAL_TIMES = [612300, 598400, 604100, 621700, 598400, 633900, 609800, 640200, 615500, 627300, 601900, 618800];
 
 const ALGE = (seconds: number) => Math.round(seconds * 10000);
-const OWN_STYLES: [string, string][] = [['BACKSTROKE', 'Rücken'], ['BREASTSTROKE', 'Brust'], ['BUTTERFLY', 'Delfin'],
+const OWN_STYLES: [string, string][] = [['BACKSTROKE', 'Rücken'], ['BREASTSTROKE', 'Brust'], ['BUTTERFLY', 'Schmetterling'],
   ['MEDLEY', 'Lagen'], ['FREESTYLE', 'Freistil']];
 
 function demoEvent(final: boolean, number = 12): DisplayEvent {
