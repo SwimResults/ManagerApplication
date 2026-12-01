@@ -19,7 +19,6 @@
         },
         "STYLE_EDITOR": {
             "EDIT": "Lagen je Start",
-            "DONE": "Fertig",
             "HINT": "Jeder Start kann eine eigene Lage haben (z. B. für Punkte-Wettkämpfe). Punkte werden dann mit dieser Lage berechnet. Änderungen werden sofort gespeichert.",
             "AS_EVENT": "Wie Wettkampf",
             "SAVE_ERROR": "Speichern fehlgeschlagen"
@@ -536,7 +535,9 @@
             "MEETING": "Aktuelle Veranstaltung bearbeiten",
             "MEETING_SHORT": "Veranst.",
             "NEW_MEETING": "Veranstaltung anlegen",
-            "NEW_MEETING_SHORT": "Neu"
+            "NEW_MEETING_SHORT": "Neu",
+            "LINEUP": "Startlisten: Regeln und Lagen je Start",
+            "LINEUP_SHORT": "Startl."
         }
     },
     "IMPORT_STREAM": {
@@ -1270,6 +1271,15 @@
         "PROMPT": {
             "TEXT": "WK {{event}} Lauf {{finished}} ist beendet. Lauf {{heat}} nach Startlisten-Regel vorbereiten?",
             "ACTION": "Vorbereiten"
+        },
+        "PAGE": {
+            "TITLE": "Startlisten",
+            "OPEN": "Startlisten-Regeln und Lagen",
+            "EVENT": "Wettkampf",
+            "SELECT_EVENT": "Wettkampf wählen",
+            "NO_MEETING": "Wähle oben eine Veranstaltung aus.",
+            "NO_EVENT": "Wähle einen Wettkampf, um seine Startlisten-Regeln und die Lagen je Start zu bearbeiten.",
+            "NO_HEATS": "Dieser Wettkampf hat noch keine Läufe. Eine Regel oben kann sie anlegen."
         }
     }
 }

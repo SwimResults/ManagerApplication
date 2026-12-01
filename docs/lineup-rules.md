@@ -14,7 +14,7 @@ Design history: `docs/plans/start-lineups.md` in the SwimResults workspace repo.
 | --- | --- |
 | Own style per start (`Start.style`, empty = the event's) | start-service; shown in the display (`style` column) and start lists |
 | Set a heat's complete line-up: `PUT /start/meet/:meet_id/event/:event_id/heat/:heat_id/lineup` | start-service, `StartService.setHeatLineup` |
-| Manual style per start | event page, "Lagen je Start" (`content/event/heat-style-editor/`) |
+| Manual style per start | start lists page, "Lagen je Start" (`content/event/heat-style-editor/`) |
 | Rules, proposal, preview | `src/app/lineup/` (this doc) |
 
 The lineup route matches existing starts of the heat by athlete id, then by name + year; matched starts get the new
@@ -68,7 +68,10 @@ Heat rounds read the source heat's times from the API, so the finished heat's re
 
 ## UI
 
-- **Event page** (`#/event/<n>`), section "Startlisten-Regel" (`ui/lineup-panel.component`): the rules whose target
+- **Start lists page** (`#/lineup/<n>`, sidebar "Startl.", managers and admins; `ui/lineup-view.component`): an event
+  dropdown in the header; below it the rules of that event and "Lagen je Start" for each heat. The event page only
+  links here ("Startlisten-Regeln und Lagen"), the schedule stays read-only.
+- **Rules section** "Startlisten-Regel" (`ui/lineup-panel.component`): the rules whose target
   is this event. Without one: "Regel anlegen" (template: best 8 by best points → drop 2 → drop 2; the source events
   still have to be entered) or "Importieren". Per rule: one row per round with a summary and "Vorschlag";
   "Bearbeiten", "Exportieren" (`.srrules`, same format as the stored file), "Löschen".
@@ -80,7 +83,7 @@ Heat rounds read the source heat's times from the API, so the finished heat's re
   heat. Removing starts that have results is blocked. "Übernehmen" sends the line-up (`setHeatLineup`) and reloads.
 - **Prompt** (`service/lineup-prompt.service`, started in `AppComponent`, main window only): when the timing system
   finishes a heat of a target event and a round is built from that heat, a snack bar offers "Vorbereiten" →
-  `#/event/<n>?prepare=<heat>` opens that proposal. Nothing is applied automatically.
+  `#/lineup/<n>?prepare=<heat>` opens that proposal. Nothing is applied automatically.
 - Imported rules are moved to the current meeting and event with new ids; check their source events.
 
 ## Storage
@@ -105,7 +108,8 @@ rounds (warning). Rules are per meeting (`meeting` = meet_id).
 | `service/lineup-rules.service.ts` | load/save rules (IPC or localStorage), `rulesFor(meeting, event)` |
 | `service/lineup-data.service.ts` | loads the rule's events and starts and the meeting's pool for a proposal |
 | `service/lineup-prompt.service.ts` | offers the next round after a finished heat (`promptsAfterFinish`) |
-| `ui/lineup-panel.component` | event page section: rules, rounds, create/import/export/delete |
+| `ui/lineup-view.component` | start lists page: event dropdown, rules section, style per start per heat |
+| `ui/lineup-panel.component` | rules section: rules, rounds, create/import/export/delete |
 | `ui/lineup-rule-editor.component` | rule form |
 | `ui/lineup-proposal.component` | ranking, tie choice, changes, apply |
 

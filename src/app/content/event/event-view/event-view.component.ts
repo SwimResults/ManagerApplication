@@ -8,19 +8,17 @@ import {MatIcon} from "@angular/material/icon";
 import {MatButtonToggle, MatButtonToggleGroup} from "@angular/material/button-toggle";
 import {SpinnerComponent} from "../../../layout/element/spinner/spinner.component";
 import {TranslateModule} from "@ngx-translate/core";
-import {ActivatedRoute} from "@angular/router";
+import {ActivatedRoute, RouterLink} from "@angular/router";
 import {RouteService} from "../../../core/service/route.service";
 import {UserDataService} from "../../../core/service/user-data.service";
 import {CurrentMeetingService} from "../../../core/service/current-meeting.service";
-import {HeatStyleEditorComponent} from "../heat-style-editor/heat-style-editor.component";
-import {LineupPanelComponent} from "../../../lineup/ui/lineup-panel.component";
 import {EventService, FileService, StartService, MeetingImpl, MeetingEvent, AthleteRelation, Start, StartImpl, HeatImpl, StartListTileConfig, StartResults, FetchingModel} from '@swimresults/angular';
 
 @Component({
     selector: 'sr-event-view',
     templateUrl: './event-view.component.html',
     styleUrls: ['./event-view.component.scss'],
-    imports: [BtnComponent, MatIcon, MatButtonToggleGroup, MatButtonToggle, SpinnerComponent, NoContentComponent, PanelComponent, StartListComponent, TranslateModule, BtnComponent, NoContentComponent, PanelComponent, StartListComponent, HeatStyleEditorComponent, LineupPanelComponent]
+    imports: [BtnComponent, MatIcon, MatButtonToggleGroup, MatButtonToggle, SpinnerComponent, NoContentComponent, PanelComponent, StartListComponent, TranslateModule, BtnComponent, NoContentComponent, PanelComponent, StartListComponent, RouterLink]
 })
 export class EventViewComponent implements OnInit, OnDestroy {
     private activatedRoute = inject(ActivatedRoute);
@@ -62,12 +60,6 @@ export class EventViewComponent implements OnInit, OnDestroy {
 
     listMode: string = "lanes";
 
-    /** Heat whose start list rule proposal should open (?prepare=<heat>, from the prompt after a finished heat). */
-    prepareHeat?: number;
-
-    /** Own style per start (heat line-up editor) instead of the start lists. */
-    editStyles = false;
-
     fetchingStarts: FetchingModel = {fetching: false};
 
     constructor() {
@@ -90,9 +82,6 @@ export class EventViewComponent implements OnInit, OnDestroy {
             this.fileButtonData.event_number = this.eventNumber;
             this.fetchStarts();
             this.fetchEvent();
-        });
-        this.activatedRoute.queryParamMap.subscribe(q => {
-            this.prepareHeat = Number(q.get('prepare')) || undefined;
         });
     }
 
@@ -254,22 +243,6 @@ export class EventViewComponent implements OnInit, OnDestroy {
             })
 
         }
-    }
-
-    /** API style key of the event ('' while loading). */
-    get eventStyleKey(): string {
-        return this.event?.style?.name ?? '';
-    }
-
-    toggleEditStyles() {
-        this.editStyles = !this.editStyles;
-        if (this.editStyles && this.listMode !== 'lanes') this.changeListMode('lanes');
-    }
-
-    /** A heat's starts after a line-up change. */
-    onHeatChanged(heat: number, starts: Start[]) {
-        this.heats.set(heat, starts.map(s => new StartImpl(s)).sort((a, b) => a.lane - b.lane));
-        this.starts = [...this.starts.filter(s => s.heat_number !== heat), ...starts];
     }
 
     getUrlFromMask(mask: string) {

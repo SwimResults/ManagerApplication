@@ -37,7 +37,6 @@
         },
         "STYLE_EDITOR": {
             "EDIT": "Stroke per start",
-            "DONE": "Done",
             "HINT": "Each start can have its own stroke (e.g. for points races). Points are then calculated with that stroke. Changes are saved immediately.",
             "AS_EVENT": "As event",
             "SAVE_ERROR": "Saving failed"
@@ -532,7 +531,9 @@
             "MEETING": "Edit current meeting",
             "MEETING_SHORT": "Meeting",
             "NEW_MEETING": "Create a meeting",
-            "NEW_MEETING_SHORT": "New"
+            "NEW_MEETING_SHORT": "New",
+            "LINEUP": "Start lists: rules and style per start",
+            "LINEUP_SHORT": "Lineup"
         }
     },
     "IMPORT_STREAM": {
@@ -1266,6 +1267,15 @@
         "PROMPT": {
             "TEXT": "Event {{event}} heat {{finished}} finished. Prepare heat {{heat}} by the start list rule?",
             "ACTION": "Prepare"
+        },
+        "PAGE": {
+            "TITLE": "Start lists",
+            "OPEN": "Start list rules and styles",
+            "EVENT": "Event",
+            "SELECT_EVENT": "Select event",
+            "NO_MEETING": "Select a meeting at the top.",
+            "NO_EVENT": "Select an event to edit its start list rules and the style per start.",
+            "NO_HEATS": "This event has no heats yet. A rule above can create them."
         }
     }
 }
