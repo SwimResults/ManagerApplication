@@ -1,13 +1,10 @@
-import {baseTimeOf, baseTimeTableFor, pointsEventKey, pointsFor, worldAquaticsPoints} from './display-points.functions';
-import {BaseTimeTable} from '../model/points-base-times';
-import {buildDisplayLanes, pointsContextOf} from './display-model.functions';
-import {CurrentHeatModel} from '../../core/model/current-heat.model';
+import {baseTimeOf, baseTimeTableFor, pointsEventKey, pointsFor, withStyle, worldAquaticsPoints} from './points.functions';
+import {BaseTimeTable} from './points-base-times';
 
 const ALGE = (seconds: number) => Math.round(seconds * 10000);
-const LCM_MEETING = {id: 'M', name: 'M', course: 'LCM' as const, date: '2026-06-01T08:00:00Z'};
 const FREE_100_W = {distance: 100, styleKey: 'FREESTYLE', genderKey: 'FEMALE'};
 
-describe('display-points', () => {
+describe('points', () => {
   it('builds table keys for individual events and relays', () => {
     expect(pointsEventKey(FREE_100_W)).toBe('100 FREESTYLE');
     expect(pointsEventKey({distance: 200, relayDistance: '4x50', styleKey: 'medley'})).toBe('4x50 MEDLEY');
@@ -59,26 +56,14 @@ describe('display-points', () => {
     expect(worldAquaticsPoints(ALGE(29.75), base)).toBe(499);
   });
 
-  it('gives points only for finished lanes without a status', () => {
-    expect(pointsFor(undefined, pointsContextOf({...FREE_100_W, number: 1, style: '', isFinal: false, isPrelim: false, fullName: '', source: 'api'}, LCM_MEETING))).toBeUndefined();
-
-    const heat: CurrentHeatModel = {event: 1, heat: 1, distance: 100, laps: 2, style: '', runningTime: -1, competitors: new Map()};
-    const competitor = (lane: number, time: number) => {
-      heat.competitors.set(lane, {splits: new Map([[50, time / 2], [100, time]]), lap: 2, lapM: 100} as never);
-    };
-    competitor(1, ALGE(60));
-    competitor(2, ALGE(51.71));
-    competitor(3, ALGE(65));
-    const event = {...FREE_100_W, number: 1, style: 'Freistil', isFinal: false, isPrelim: false, fullName: '', source: 'api' as const};
-    const lanes = buildDisplayLanes(heat, [
-      {lane: 1, name: 'A'}, {lane: 2, name: 'B'}, {lane: 3, name: 'C', status: 'dq'}, {lane: 4, name: 'D'},
-    ], {firstLane: 1, laneCount: 4, nameSource: 'apiOnly', raceDistance: 100, points: pointsContextOf(event, LCM_MEETING)});
-    expect(lanes.map(l => l.points)).toEqual([640, 1000, undefined, undefined]);
-
-    // timing events have no style/gender key, meetings without a course get no points
-    expect(pointsContextOf({...event, styleKey: undefined}, LCM_MEETING)).toBeUndefined();
-    expect(pointsContextOf(event, {...LCM_MEETING, course: undefined})).toBeUndefined();
-    expect(pointsContextOf(event, undefined)).toBeUndefined();
-    expect(pointsContextOf(event, {...LCM_MEETING, course: 'SCM'})?.table?.name).toBe('SCM 2026');
+  it('uses a start\'s own style', () => {
+    const table = baseTimeTableFor('LCM', '2026-06-01');
+    const context = {event: FREE_100_W, table};
+    expect(withStyle(context, undefined)).toBe(context);
+    expect(withStyle(context, 'BACKSTROKE')?.event).toEqual({...FREE_100_W, styleKey: 'BACKSTROKE'});
+    expect(context.event.styleKey).toBe('FREESTYLE');
+    // a backstroke time scores more than the same freestyle time
+    expect(pointsFor(ALGE(65), withStyle(context, 'BACKSTROKE'))!).toBeGreaterThan(pointsFor(ALGE(65), context)!);
+    expect(withStyle(undefined, 'BACKSTROKE')).toBeUndefined();
   });
 });

@@ -65,7 +65,7 @@ export function computeCanvasBox(viewWidth: number, viewHeight: number, profile:
 
 /** Typical text length per column (characters), used to cap the font size by the available width. */
 const COLUMN_CHARS: Record<ColumnId, number> = {
-  lane: 2, rank: 3, name: 16, year: 4, team: 12, registrationTime: 7, meter: 5, lap: 3, lastSplit: 7, finalTime: 7,
+  lane: 2, rank: 3, name: 16, year: 4, team: 12, style: 8, registrationTime: 7, meter: 5, lap: 3, lastSplit: 7, finalTime: 7,
   time: 7, diffToRegistration: 6, diffToLeader: 6, points: 4, status: 3,
 };
 /** Typical text length per header item (characters), to cap the header font by the width. */
@@ -232,7 +232,7 @@ function withLiveDiff(lane: DisplayLane, runningTime: number): DisplayLane {
 }
 
 /** Columns that are dropped when no row has a value. */
-const COLLAPSIBLE: readonly ColumnId[] = ['rank', 'year', 'team', 'registrationTime', 'diffToRegistration', 'diffToLeader', 'points', 'status'];
+const COLLAPSIBLE: readonly ColumnId[] = ['rank', 'year', 'team', 'style', 'registrationTime', 'diffToRegistration', 'diffToLeader', 'points', 'status'];
 
 /** Visible columns of a scene: profile columns shown in this scene, minus empty collapsible ones. */
 export function visibleColumns(profile: DisplayProfile, sceneId: string, rows: DisplayLane[]): ColumnConfig[] {
@@ -314,6 +314,7 @@ export function cellText(lane: DisplayLane, column: ColumnId, profile: DisplayPr
     case 'rank': return lane.rank ? `${lane.rank}.` : '';
     case 'name': return formatDisplayName(lane, profile.table.nameFormat);
     case 'year': return lane.year ? `${lane.year}` : '';
+    case 'style': return lane.style ?? '';
     case 'team': {
       const team = lane.team ?? '';
       return profile.table.teamFormat === 'short' ? shortTeamName(team) : profile.table.teamFormat === 'hidden' ? '' : team;

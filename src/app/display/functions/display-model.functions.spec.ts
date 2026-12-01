@@ -4,12 +4,13 @@ import {State} from '../../core/model/state.model';
 import {createEmptyCompetitor, createEmptyCurrentHeat} from '../../core/service/timing-state.service';
 import {DisplayEvent} from '../model/display-model';
 import {
-  buildDisplayLanes, buildDisplayModel, DisplayStart, eventsAfter, nextHeatInEvent, plannedStartOf, raceDistanceOf,
-  timingDisplayEvent, toDisplayEvent, toDisplayStart, Translator
+  buildDisplayLanes, buildDisplayModel, DisplayStart, eventsAfter, nextHeatInEvent, plannedStartOf, pointsContextOf,
+  raceDistanceOf, timingDisplayEvent, toDisplayEvent, toDisplayStart, Translator
 } from './display-model.functions';
 
 const t: Translator = (key, fallback) => ({
   'COMMON.STYLE.FREESTYLE.NAME': 'Freistil',
+  'COMMON.STYLE.BACKSTROKE.NAME': 'Rücken',
   'COMMON.GENDER.FEMALE.NAME': 'weiblich',
   'DISPLAY.EVENT.FINAL': 'Finale',
 } as Record<string, string>)[key] ?? fallback;
@@ -84,8 +85,9 @@ describe('display model functions', () => {
     } as unknown as Start;
     expect(toDisplayStart(raw)).toEqual({
       lane: 4, name: 'Anna Müller', year: 2012, team: 'SC Aue', registrationTime: 623400, points: undefined,
-      status: 'dq', isRelay: false
+      status: 'dq', isRelay: false, styleKey: undefined, style: undefined
     });
+    expect(toDisplayStart({...raw, style: 'BACKSTROKE'} as Start, t)).toEqual(jasmine.objectContaining({styleKey: 'BACKSTROKE', style: 'Rücken'}));
     expect(toDisplayStart({...raw, lane: 0} as Start)).toBeUndefined();
     expect(toDisplayStart({...raw, disqualification: {type: 'DNS'}} as unknown as Start)!.status).toBe('dns');
   });
@@ -277,6 +279,52 @@ describe('display model functions', () => {
       expect(model.next!.heat.number).toBe(3);
       expect(model.next!.lanes[1].name).toBe('Ben Schmidt');
       expect(model.next!.lanes[0].empty).toBeTrue();
+    });
+  });
+
+  describe('points', () => {
+    const ALGE = (seconds: number) => Math.round(seconds * 10000);
+    const LCM_MEETING = {id: 'M', name: 'M', course: 'LCM' as const, date: '2026-06-01T08:00:00Z'};
+    const event: DisplayEvent = {number: 1, distance: 100, styleKey: 'FREESTYLE', genderKey: 'FEMALE', style: 'Freistil',
+      isFinal: false, isPrelim: false, fullName: '', source: 'api'};
+    const finished = (times: Record<number, number>) => {
+      const h: CurrentHeatModel = {event: 1, heat: 1, distance: 100, laps: 2, style: '', runningTime: -1, competitors: new Map()};
+      Object.entries(times).forEach(([lane, time]) =>
+        h.competitors.set(Number(lane), {splits: new Map([[50, time / 2], [100, time]]), lap: 2, lapM: 100} as never));
+      return h;
+    };
+
+    it('gives points only for finished lanes without a status', () => {
+      const lanes = buildDisplayLanes(finished({1: ALGE(60), 2: ALGE(51.71), 3: ALGE(65)}), [
+        {lane: 1, name: 'A'}, {lane: 2, name: 'B'}, {lane: 3, name: 'C', status: 'dq'}, {lane: 4, name: 'D'},
+      ], {firstLane: 1, laneCount: 4, nameSource: 'apiOnly', raceDistance: 100, points: pointsContextOf(event, LCM_MEETING)});
+      expect(lanes.map(l => l.points)).toEqual([640, 1000, undefined, undefined]);
+    });
+
+    it('needs a gender key and a course', () => {
+      expect(pointsContextOf({...event, genderKey: undefined}, LCM_MEETING)).toBeUndefined();
+      expect(pointsContextOf(event, {...LCM_MEETING, course: undefined})).toBeUndefined();
+      expect(pointsContextOf(event, undefined)).toBeUndefined();
+      expect(pointsContextOf(event, {...LCM_MEETING, course: 'SCM'})?.table?.name).toBe('SCM 2026');
+    });
+
+    it('scores each lane in its own style', () => {
+      const time = ALGE(65);
+      const starts: DisplayStart[] = [
+        {lane: 1, name: 'A'}, {lane: 2, name: 'B', styleKey: 'BACKSTROKE', style: 'Rücken'},
+      ];
+      const lanes = buildDisplayLanes(finished({1: time, 2: time}), starts,
+        {firstLane: 1, laneCount: 2, nameSource: 'apiOnly', raceDistance: 100, points: pointsContextOf(event, LCM_MEETING)});
+      expect(lanes[1].points!).toBeGreaterThan(lanes[0].points!);
+      expect(lanes[1].style).toBe('Rücken');
+      expect(lanes[0].style).toBeUndefined();
+
+      // an event without a style (e.g. a points battle) scores only lanes with their own style
+      const noStyle = pointsContextOf({...event, styleKey: undefined}, LCM_MEETING);
+      const mixed = buildDisplayLanes(finished({1: time, 2: time}), starts,
+        {firstLane: 1, laneCount: 2, nameSource: 'apiOnly', raceDistance: 100, points: noStyle});
+      expect(mixed[0].points).toBeUndefined();
+      expect(mixed[1].points).toBe(lanes[1].points);
     });
   });
 });

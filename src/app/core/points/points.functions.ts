@@ -1,11 +1,18 @@
 // World Aquatics (formerly FINA) points: P = 1000 · (B / T)³, truncated to an integer
-// (B = base time, T = swim time). See worldaquatics.com/swimming/points and model/points-base-times.ts.
+// (B = base time, T = swim time). See worldaquatics.com/swimming/points and points-base-times.ts.
+// Used by the live display and the start list rules. Times are ALGE units (1/10000 s).
 
-import {DisplayEvent} from '../model/display-model';
-import {BASE_TIME_TABLES, BaseTimeTable, PointsCourse, PointsGender} from '../model/points-base-times';
+import {BASE_TIME_TABLES, BaseTimeTable, PointsCourse, PointsGender} from './points-base-times';
 
 /** Event fields the points need (the API's style and gender keys, not the translated names). */
-export type PointsEvent = Pick<DisplayEvent, 'distance' | 'relayDistance' | 'styleKey' | 'genderKey'>;
+export interface PointsEvent {
+  distance: number;
+  relayDistance?: string;
+  /** API style key (FREESTYLE, …); for a start with its own style, that style. */
+  styleKey?: string;
+  /** API gender key (MALE, FEMALE, MIXED). */
+  genderKey?: string;
+}
 
 const RELAY_DISTANCE = /^\s*(\d+)\s*[x×*]\s*(\d+)/i;
 
@@ -59,6 +66,12 @@ export function worldAquaticsPoints(time: number, baseTime: number): number | un
 export interface PointsContext {
   event: PointsEvent;
   table: BaseTimeTable | undefined;
+}
+
+/** The context with a start's own style (empty = unchanged). */
+export function withStyle(context: PointsContext | undefined, styleKey: string | undefined): PointsContext | undefined {
+  if (!context || !styleKey) return context;
+  return {...context, event: {...context.event, styleKey}};
 }
 
 /** Points of a final time in an event, or undefined if there is no base time. */
