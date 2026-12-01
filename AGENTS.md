@@ -9,6 +9,7 @@ Electron + Angular 20 desktop app ("SwimResults Manager"). Pool-side timing hard
 - New pages/dialogs/API calls: recipe, UI elements, permissions, library methods, planned features: [docs/feature-development.md](docs/feature-development.md)
 - Multi-window sync (`alge:*`, `display:*` channels): [docs/ipc-communication.md](docs/ipc-communication.md)
 - Live display (projector/LED wall: model, profiles, scenes, renderer, windows, settings page): [docs/display.md](docs/display.md)
+- Start list rules (qualification/elimination heats, own style per start): [docs/lineup-rules.md](docs/lineup-rules.md)
 - OMEGA OSM6 serial protocol + real capture: [docs/protocols/omega-osm6.md](docs/protocols/omega-osm6.md)
 
 ## Where things are
@@ -18,6 +19,7 @@ Electron + Angular 20 desktop app ("SwimResults Manager"). Pool-side timing hard
 - REST clients and API models: the shared library `@swimresults/angular` (github.com/SwimResults/swimresults-angular), configured in `app.config.ts`. Only app-specific models stay in `src/app/core/model/`
 - `src/app/content/`: feature pages. `src/app/layout/`: shell + reusable UI elements
 - `src/app/display/`: the live display (logic in pure, tested `functions/`)
+- `src/app/lineup/`: start list rules (logic in pure, tested `functions/`); `src/app/core/points/`: World Aquatics points
 - `src/environments/`: API URLs / OAuth issuer (dev points partly at localhost)
 - `public/i18n/{de,en}.json`: translations in use (`src/assets/i18n` is unused)
 

@@ -1037,6 +1037,47 @@ ipcMain.handle('display:set-config', async (event, config) => {
     return {success: true};
 });
 
+// Start list rules (docs/lineup-rules.md) in lineup-rules.json (userData). The renderer validates
+// (lineup-rule.functions.ts); main only checks the envelope and persists.
+const LINEUP_RULES_FILE_NAME = 'lineup-rules.json';
+const LINEUP_RULES_FORMAT = 'swimresults-lineup-rules';
+
+function getLineupRulesPath() {
+    return path.join(app.getPath('userData'), LINEUP_RULES_FILE_NAME);
+}
+
+ipcMain.handle('lineup-rules:get', async () => {
+    try {
+        const rulesPath = getLineupRulesPath();
+        if (!fs.existsSync(rulesPath)) {
+            return null;
+        }
+        return JSON.parse(fs.readFileSync(rulesPath, 'utf-8'));
+    } catch (error) {
+        console.warn('[MainProcess] Failed to read start list rules:', error);
+        return null;
+    }
+});
+
+ipcMain.handle('lineup-rules:set', async (event, file) => {
+    if (!file || typeof file !== 'object' || file.format !== LINEUP_RULES_FORMAT ||
+        typeof file.version !== 'number' || !Array.isArray(file.rules)) {
+        return {success: false, error: 'invalid start list rules'};
+    }
+    try {
+        writeJsonAtomic(getLineupRulesPath(), file);
+    } catch (error) {
+        console.error('[MainProcess] Failed to write start list rules:', error);
+        return {success: false, error: error.message};
+    }
+    BrowserWindow.getAllWindows().forEach(window => {
+        if (window.webContents.id !== event.sender.id) {
+            window.webContents.send('lineup-rules:changed');
+        }
+    });
+    return {success: true};
+});
+
 ipcMain.handle('display:export', async (event, {envelope, defaultName}) => {
     if (!isDisplayEnvelope(envelope)) {
         return {canceled: false, error: 'invalid export'};

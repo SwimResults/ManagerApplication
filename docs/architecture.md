@@ -36,6 +36,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | Providers (hash router, i18n, OAuth, interceptors) | [`app.config.ts`](../src/app/app.config.ts) |
 | Shell vs display layout switch | [`app.component.ts`](../src/app/app.component.ts) |
 | Live display (model, profiles, scenes, renderer, windows, settings page) | [`src/app/display/`](../src/app/display/), code map in [display.md](display.md#code-map) |
+| Start list rules (propose heat line-ups: qualification, elimination, own style per start) | [`src/app/lineup/`](../src/app/lineup/), see [lineup-rules.md](lineup-rules.md) |
 | Shared timing state (heat, running state) | [`timing-state.service.ts`](../src/app/core/service/timing-state.service.ts) |
 | ALGE parsing + cross-window IPC sync | [`alge.service.ts`](../src/app/core/service/alge.service.ts) |
 | OMEGA parsing (OSM6 / UNT4) | [`omega.service.ts`](../src/app/core/service/omega.service.ts) |
@@ -59,12 +60,13 @@ src/app/
   content/        feature pages
     live-timing/  old-view (ALGE), omega, manual, com-test, view
     import/       manual import (file/text), auto-import (file watchers), logs/progress
-    event/        schedule (event list) and event detail
+    event/        schedule (event list), event detail, own style per start (heat-style-editor)
     starts/       start list components
     dialog/       heat time / incident edit dialogs
     auth/         OAuth callback + logout
   display/        live display: model, pure functions, services, renderer, display window, control, settings page (docs/display.md)
-  core/           services, models, directives, guards, interceptors, pipes, functions
+  lineup/         start list rules: model, pure proposal functions, storage and data services (docs/lineup-rules.md)
+  core/           services, models, directives, guards, interceptors, pipes, functions; points/ (World Aquatics points)
   layout/         shell (header, sidebar, status bar, main), reusable UI elements, windows
 public/i18n/      translations actually loaded at runtime (de, en)
 ```
@@ -118,9 +120,9 @@ edited on `#/display-setup`. Everything about it: [display.md](display.md).
 
 | Kind | Channels |
 | --- | --- |
-| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
+| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `lineup-rules:get`, `lineup-rules:set`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
 | `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `display:update-model` (deduped by `version`) |
-| main → renderer | `alge:state-changed:<type>`, `display:model-changed`, `display:config-changed` and `display:scene-changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error`, `omega-settings:changed`, `serial-out:status`, `omega-output:settings-changed` |
+| main → renderer | `alge:state-changed:<type>`, `display:model-changed`, `display:config-changed` and `display:scene-changed` and `lineup-rules:changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error`, `omega-settings:changed`, `serial-out:status`, `omega-output:settings-changed` |
 
 When you add a channel, update both sides and this table.
 
