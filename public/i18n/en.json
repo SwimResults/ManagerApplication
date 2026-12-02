@@ -1276,6 +1276,34 @@
             "NO_MEETING": "Select a meeting at the top.",
             "NO_EVENT": "Select an event to edit its start list rules and the style per start.",
             "NO_HEATS": "This event has no heats yet. A rule above can create them."
+        },
+        "SYNC_WHAT": "start list rules"
+    },
+    "SETTINGS_SYNC": {
+        "STATUS": {
+            "SYNCED": "Synced",
+            "SYNCING": "Syncing …",
+            "LOCAL_ONLY": "Local only",
+            "OFFLINE": "Offline",
+            "CONFLICT": "Conflict",
+            "ERROR": "Sync error"
+        },
+        "HINT": {
+            "SYNCED": "Saved on the server. Changes by other organisers are loaded every minute.",
+            "SYNCING": "Syncing with the server.",
+            "LOCAL_ONLY": "Saved on this PC only: not logged in, or your account does not manage this meeting.",
+            "OFFLINE": "Server not reachable. Changes stay on this PC and are uploaded later.",
+            "CONFLICT": "Changed here and on the server. Choose below which version applies.",
+            "ERROR": "Sync failed. Changes stay on this PC."
+        },
+        "UPDATED_BY_ME": "Last changed on the server: {{time}} (with your account)",
+        "UPDATED_BY_OTHER": "Last changed on the server: {{time}} (by another account)",
+        "LAST_SYNC": "Last sync: {{time}}",
+        "PENDING": "Local changes not uploaded yet.",
+        "CONFLICT": {
+            "TEXT": "The {{what}} were changed on this PC and on the server (server: {{time}}).",
+            "TAKE_SERVER": "Load server version",
+            "KEEP_MINE": "Keep my version"
         }
     }
 }

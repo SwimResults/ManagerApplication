@@ -1280,6 +1280,34 @@
             "NO_MEETING": "Wähle oben eine Veranstaltung aus.",
             "NO_EVENT": "Wähle einen Wettkampf, um seine Startlisten-Regeln und die Lagen je Start zu bearbeiten.",
             "NO_HEATS": "Dieser Wettkampf hat noch keine Läufe. Eine Regel oben kann sie anlegen."
+        },
+        "SYNC_WHAT": "Startlisten-Regeln"
+    },
+    "SETTINGS_SYNC": {
+        "STATUS": {
+            "SYNCED": "Synchronisiert",
+            "SYNCING": "Synchronisiere …",
+            "LOCAL_ONLY": "Nur lokal",
+            "OFFLINE": "Offline",
+            "CONFLICT": "Konflikt",
+            "ERROR": "Sync-Fehler"
+        },
+        "HINT": {
+            "SYNCED": "Auf dem Server gespeichert. Änderungen anderer Organisatoren werden jede Minute geladen.",
+            "SYNCING": "Abgleich mit dem Server läuft.",
+            "LOCAL_ONLY": "Nur auf diesem PC gespeichert: nicht angemeldet, oder dein Konto verwaltet diese Veranstaltung nicht.",
+            "OFFLINE": "Server nicht erreichbar. Änderungen bleiben auf diesem PC und werden später hochgeladen.",
+            "CONFLICT": "Hier und auf dem Server geändert. Entscheide unten, welche Version gilt.",
+            "ERROR": "Abgleich fehlgeschlagen. Änderungen bleiben auf diesem PC."
+        },
+        "UPDATED_BY_ME": "Zuletzt auf dem Server geändert: {{time}} (mit deinem Konto)",
+        "UPDATED_BY_OTHER": "Zuletzt auf dem Server geändert: {{time}} (von einem anderen Konto)",
+        "LAST_SYNC": "Letzter Abgleich: {{time}}",
+        "PENDING": "Lokale Änderungen noch nicht hochgeladen.",
+        "CONFLICT": {
+            "TEXT": "Die {{what}} wurden auf diesem PC und auf dem Server geändert (Server: {{time}}).",
+            "TAKE_SERVER": "Server-Version laden",
+            "KEEP_MINE": "Meine Version behalten"
         }
     }
 }

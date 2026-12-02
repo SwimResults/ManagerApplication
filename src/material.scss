@@ -40,6 +40,13 @@
     --mat-tooltip-supporting-text-size: var(--font-size-xs);
 }
 
+// matTooltipClass="sr-multiline-tooltip": "\n" in the text starts a new line
+.sr-multiline-tooltip .mdc-tooltip__surface {
+    white-space: pre-line;
+    text-align: left;
+    max-width: 320px;
+}
+
 .mat-mdc-snack-bar-container {
     --mat-snack-bar-container-shape: 6px;
     --mat-snack-bar-container-color: var(--text);

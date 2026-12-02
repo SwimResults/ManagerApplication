@@ -46,6 +46,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | File (result list) auto-import / watcher | [`file-watcher.service.ts`](../src/app/core/service/file-watcher.service.ts) |
 | Selected meeting (+ theme colours) | [`current-meeting.service.ts`](../src/app/core/service/current-meeting.service.ts) |
 | Meetings in the header and on the meeting pages (`meeting/manage` for managers, else the public list) | [`meeting-list.service.ts`](../src/app/core/service/meeting-list.service.ts) |
+| Meeting settings synced with meeting-service (start list rules) | [`core/settings-sync/`](../src/app/core/settings-sync/), see [Meeting settings sync](#meeting-settings-sync) |
 | Keycloak realm roles from the access token | `AuthService.roles`, [`token.functions.ts`](../src/app/core/function/token.functions.ts), `*srHasRole` |
 | simple / advanced / expert UI modes | [`view-mode.service.ts`](../src/app/core/service/view-mode.service.ts), `active-view-mode.directive.ts` |
 | Backend REST clients + API data models | [`@swimresults/angular`](https://github.com/SwimResults/swimresults-angular) (shared with the WebApplication; models based on the generated `@swimresults/api` types). Configured in [`app.config.ts`](../src/app/app.config.ts) (`SWIMRESULTS_API_CONFIG`: `environment.api_urls` + OAuth header for the import SSE stream) |
@@ -66,7 +67,8 @@ src/app/
     auth/         OAuth callback + logout
   display/        live display: model, pure functions, services, renderer, display window, control, settings page (docs/display.md)
   lineup/         start list rules: model, pure proposal functions, storage and data services, start lists page (docs/lineup-rules.md)
-  core/           services, models, directives, guards, interceptors, pipes, functions; points/ (World Aquatics points)
+  core/           services, models, directives, guards, interceptors, pipes, functions; points/ (World Aquatics points);
+                  settings-sync/ (meeting settings on the server)
   layout/         shell (header, sidebar, status bar, main), reusable UI elements, windows
 public/i18n/      translations actually loaded at runtime (de, en)
 ```
@@ -116,6 +118,35 @@ compute their scene (live → results → next heat, breaks) themselves; only ma
 edited on `#/display-setup`. Everything about it: [display.md](display.md).
 
 **Timing state in other windows:** the renderer sends `alge:update-*` to main. Main stores the value and broadcasts `alge:state-changed:*`, and every window re-reads with `alge:get-*`. Details: [ipc-communication.md](ipc-communication.md).
+
+## Meeting settings sync
+
+Settings that belong to a meeting (so far: start list rules, kind `lineup-rules`) are stored locally **and** on
+meeting-service (`/meeting/meet/{meet_id}/settings/{kind}`, versioned documents, readable and writable by admins and
+the meeting's managers), so the organisers can change them on another PC.
+
+- **Local first:** the owning service (e.g. `LineupRulesService`) keeps the data in its local file as before, plus a
+  `sync` map per meet_id: `{serverVersion, dirty, lastSyncedAt}`. A local save sets `dirty` and emits `localChanges`.
+- **`MeetingSettingsSyncService`** (main window only, started in `AppComponent`) syncs every registered
+  `SyncableKind` of the current meeting: on meeting change, login, page open (`syncNow()`), every 60 s and 0.5 s after
+  a local save. One run: `list()` (versions only), then per kind `decide()`
+  ([`settings-sync.functions.ts`](../src/app/core/settings-sync/settings-sync.functions.ts)):
+  | local | server | action |
+  | --- | --- | --- |
+  | not dirty | same version / none | nothing |
+  | dirty (or data never synced) | same version / none | upload (`PUT` with the server's version) |
+  | not dirty | other version | download |
+  | dirty | other version | conflict, unless the server data equals the local data |
+- **Conflicts** are never resolved silently: the page shows `sr-settings-sync-conflict` with "Server-Version laden"
+  (replace local data) and "Meine Version behalten" (`PUT` with the server's version). A `PUT` answered with 409
+  goes the same way.
+- **Status** per kind: `synced`, `syncing`, `local-only` (not logged in, or 401/403: no retries until login or meeting
+  change), `offline` (status 0), `conflict`, `error`. `sr-settings-sync-status` shows it as a badge; the tooltip has
+  the server change time, whether it was this account, the last sync and pending local changes.
+- Display windows never call the API; they read the local files (`*:changed` IPC as before).
+
+To add a kind: implement `SyncableKind` in the owning service, register it in `AppComponent`, and put the status
+badge and conflict notice on its page.
 
 ## IPC channels (`main.js`)
 

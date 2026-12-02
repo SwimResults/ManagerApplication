@@ -13,6 +13,8 @@ import {filter, Subscription} from 'rxjs';
 import {ActiveViewModeDirective} from './core/directive/active-view-mode.directive';
 import {DisplayDataService, isDisplayUrl} from './display/service/display-data.service';
 import {LineupPromptService} from './lineup/service/lineup-prompt.service';
+import {LineupRulesService} from './lineup/service/lineup-rules.service';
+import {MeetingSettingsSyncService} from './core/settings-sync/meeting-settings-sync.service';
 
 @Component({
   selector: 'app-root',
@@ -25,6 +27,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private displayData = inject(DisplayDataService);
   private lineupPrompt = inject(LineupPromptService);
+  private lineupRules = inject(LineupRulesService);
+  private settingsSync = inject(MeetingSettingsSyncService);
 
   isDisplayMode = false;
   private navigationSubscription?: Subscription;
@@ -40,6 +44,9 @@ export class AppComponent implements OnInit, OnDestroy {
     this.displayData.start();
     // Offers to prepare the next heat of a start list rule; also main window only.
     this.lineupPrompt.start();
+    // Syncs the meeting's settings (start list rules) with the server; main window only.
+    this.settingsSync.register(this.lineupRules);
+    this.settingsSync.start();
 
     console.log('[AppComponent] ngOnInit - Current router URL:', this.router.url);
 

@@ -1,6 +1,8 @@
 // Start list rules (docs/lineup-rules.md): a declarative description of how the heats of a target event are filled.
 // A rule only proposes a line-up; the operator reviews it and applies it through StartService.setHeatLineup.
 
+import type {SyncState} from '../../core/settings-sync/settings-sync.functions';
+
 export const LINEUP_RULES_FORMAT = 'swimresults-lineup-rules';
 export const LINEUP_RULES_VERSION = 1;
 
@@ -54,6 +56,8 @@ export interface LineupRulesFile {
   format: typeof LINEUP_RULES_FORMAT;
   version: number;
   rules: LineupRule[];
+  /** Server sync state per meet_id (only in the local file, not in exports and not on the server). */
+  sync?: Record<string, SyncState>;
 }
 
 /** The customer format this was built for: top 8 by best points, then two heats that drop 2 each, lanes kept. */

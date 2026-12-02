@@ -98,6 +98,14 @@ envelope, writes atomically and sends `lineup-rules:changed` to the other window
 `parseRulesFile()` checks format and version, keeps only known fields and drops rules without id, meeting, target or
 rounds (warning). Rules are per meeting (`meeting` = meet_id).
 
+**On the server:** each meeting's rules are also stored on meeting-service as settings kind `lineup-rules`, with data
+`{"format": "swimresults-lineup-rules", "version": 1, "rules": [ /* only this meeting's rules */ ]}`, and synced
+automatically when logged in with access to the meeting (see
+[architecture.md, Meeting settings sync](architecture.md#meeting-settings-sync)). The local file additionally keeps
+`"sync": {"<meet_id>": {"serverVersion": 3, "dirty": false, "lastSyncedAt": "…"}}`; exports (`.srrules`) and the
+server data don't contain it. A download replaces only that meeting's rules. The Startlisten page shows the sync
+state next to the event dropdown and, on a conflict, lets the operator choose the server's or the local version.
+
 ## Code map
 
 | File | Contents |
@@ -105,7 +113,7 @@ rounds (warning). Rules are per meeting (`meeting` = meet_id).
 | `model/lineup-rule.ts` | `LineupRule`, `LineupRound`, allowed values, file format, `exampleRule()` |
 | `functions/lineup-rule.functions.ts` | `ruleProblems`, `roundForHeat`, `roundsAfterHeat`, `parseRulesFile` |
 | `functions/lineup-propose.functions.ts` | `proposeLineup`, `rankCandidates`, `seedingOrder`, `pointsOfStart`, `toLineupEntries`, `diffLineup` |
-| `service/lineup-rules.service.ts` | load/save rules (IPC or localStorage), `rulesFor(meeting, event)` |
+| `service/lineup-rules.service.ts` | load/save rules (IPC or localStorage), `rulesFor(meeting, event)`; sync kind `lineup-rules` |
 | `service/lineup-data.service.ts` | loads the rule's events and starts and the meeting's pool for a proposal |
 | `service/lineup-prompt.service.ts` | offers the next round after a finished heat (`promptsAfterFinish`) |
 | `ui/lineup-view.component` | start lists page: event dropdown, rules section, style per start per heat |

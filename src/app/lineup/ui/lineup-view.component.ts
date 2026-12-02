@@ -10,6 +10,10 @@ import {GroupBoxComponent} from '../../layout/group-box/group-box.component';
 import {SpinnerComponent} from '../../layout/element/spinner/spinner.component';
 import {HeatStyleEditorComponent} from '../../content/event/heat-style-editor/heat-style-editor.component';
 import {LineupPanelComponent} from './lineup-panel.component';
+import {MeetingSettingsSyncService} from '../../core/settings-sync/meeting-settings-sync.service';
+import {SettingsSyncStatusComponent} from '../../core/settings-sync/settings-sync-status.component';
+import {SettingsSyncConflictComponent} from '../../core/settings-sync/settings-sync-conflict.component';
+import {LINEUP_RULES_KIND} from '../service/lineup-rules.service';
 
 /** Starts of an event by heat (heats > 0, lanes ascending, heats ascending). */
 export function startsByHeat(starts: Start[]): Map<number, StartImpl[]> {
@@ -29,7 +33,8 @@ export function startsByHeat(starts: Start[]): Map<number, StartImpl[]> {
  */
 @Component({
   selector: 'sr-lineup-view',
-  imports: [FormsModule, TranslateModule, MatIcon, GroupBoxComponent, SpinnerComponent, HeatStyleEditorComponent, LineupPanelComponent],
+  imports: [FormsModule, TranslateModule, MatIcon, GroupBoxComponent, SpinnerComponent, HeatStyleEditorComponent, LineupPanelComponent,
+    SettingsSyncStatusComponent, SettingsSyncConflictComponent],
   templateUrl: './lineup-view.component.html',
   styles: `
     .page-actions select { min-width: 22em; }
@@ -44,6 +49,9 @@ export class LineupViewComponent implements OnInit {
   private currentMeeting = inject(CurrentMeetingService);
   private destroyRef = inject(DestroyRef);
   private translate = inject(TranslateService);
+  private settingsSync = inject(MeetingSettingsSyncService);
+
+  readonly rulesKind = LINEUP_RULES_KIND;
 
   meeting?: MeetingImpl;
   events: MeetingEvent[] = [];
@@ -54,6 +62,7 @@ export class LineupViewComponent implements OnInit {
   loadingStarts = false;
 
   ngOnInit() {
+    void this.settingsSync.syncNow();
     this.currentMeeting.currentMeeting.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(meeting => {
       const changed = meeting?.meet_id !== this.meeting?.meet_id;
       this.meeting = meeting;

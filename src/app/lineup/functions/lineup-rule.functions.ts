@@ -3,6 +3,7 @@
 import {
   LANE_MODES, LINEUP_RULES_FORMAT, LINEUP_RULES_VERSION, LineupRound, LineupRule, LineupRulesFile, SCORE_KEYS, STYLE_MODES
 } from '../model/lineup-rule';
+import {cleanSyncStates} from '../../core/settings-sync/settings-sync.functions';
 
 /** A problem of a rule; `round` is the index in `rule.rounds`. `code` is the i18n key below LINEUP.PROBLEM. */
 export interface RuleProblem {
@@ -132,7 +133,10 @@ export function parseRulesFile(raw: unknown): ParsedRulesFile {
       rounds: (rule['rounds'] as Record<string, unknown>[]).filter(x => x && typeof x === 'object').map(cleanRound),
     });
   });
-  return {file: createRulesFile(rules), warnings};
+  const file = createRulesFile(rules);
+  const sync = cleanSyncStates(value.sync);
+  if (Object.keys(sync).length) file.sync = sync;
+  return {file, warnings};
 }
 
 // --- editor helpers ----------------------------------------------------------------------------------
