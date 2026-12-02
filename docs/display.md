@@ -155,17 +155,47 @@ its own style).
 ## Configuration format
 
 Stored by `main.js` in `display-config.json` in `app.getPath('userData')` (browser: `localStorage.displayConfig`).
+Since file version 2 the **profiles belong to the meeting** and are synced with the server; which window runs on
+which screen stays on the PC ([`display-store.functions.ts`](../src/app/display/functions/display-store.functions.ts)):
 
 ```jsonc
 {
   "format": "swimresults-display",
-  "version": 1,
-  "profiles": [ /* StoredProfile[]: user profiles only, presets are built in */ ],
-  "defaultProfileId": "preset-classic-dark",   // a user profile or a preset
-  "nameSource": "timingFirst",                  // timingFirst | apiFirst | apiOnly | timingOnly (all displays)
+  "version": 2,
+  "meetings": {
+    "BMSWS24": {                                  // a profile set per meet_id
+      "profiles": [ /* StoredProfile[]: user profiles only, presets are built in */ ],
+      "defaultProfileId": "preset-classic-dark",  // a user profile or a preset
+      "nameSource": "timingFirst"                 // timingFirst | apiFirst | apiOnly | timingOnly (all displays)
+    }
+  },
+  "sync": {"BMSWS24": {"serverVersion": 3, "dirty": false, "lastSyncedAt": "…"}},
+  "currentMeeting": "BMSWS24",                    // written by the main window; display windows follow it
+  "unassigned": { /* profile set from before version 2, see below */ },
   "windows": [ {"screenId": 2779098405, "profileId": "p-…", "fullscreen": true} ]  // last profile per screen
 }
 ```
+
+- **Effective config:** `DisplayConfigService.config`/`configValue` stay a single `DisplayConfig`
+  (`{format, version: 1, profiles, defaultProfileId, nameSource, windows}`): the current meeting's profile set plus the
+  PC's windows. Renderer, settings page and windows work with it as before; `save()` writes the set back to the
+  current meeting (and marks it for upload) and the windows to the PC.
+- **Meeting change:** `followCurrentMeeting()` (main window, started in `AppComponent`) writes `currentMeeting`; the
+  other windows re-read the file on `display:config-changed`. Without a selected meeting the last one's profiles are
+  shown. A window whose `profileId` is not in the current meeting renders the meeting's default profile (the
+  assignment keeps its id and works again after switching back).
+- **Server:** settings kind `display` with data `{format, version: 1, profiles, defaultProfileId, nameSource}` (the
+  `.srdisplay` profile set, without windows), see
+  [architecture.md, Meeting settings sync](architecture.md#meeting-settings-sync). Before an upload, local image paths
+  (`file://`, absolute) are embedded as data URLs (`display:embed-images`, same as the export, ≤ 2 MB each; larger
+  ones stay paths and are listed in the sync badge's tooltip). The Anzeige page shows the sync badge, the conflict
+  notice and, without a selected meeting, a hint that profiles belong to a meeting.
+- **Migration from version 1** (one profile set per PC): the profiles become `unassigned`, the windows stay. A meeting
+  without own profiles shows them; they become its profiles when it is uploaded (the server had none for it) or
+  changed (then `unassigned` is cleared). If the server already has profiles for that meeting, the server wins and
+  the Anzeige page offers "Alte Profile exportieren" (afterwards `unassigned` is removed).
+- `.srdisplay` export and import keep the version 1 profile-set format; an import adds the profiles to the current
+  meeting.
 
 A stored profile has `id`, `name`, optional `basedOn` (preset id) and only the fields that differ.
 `resolveProfile()` = `DEFAULT_PROFILE` ← preset ← stored fields (objects merge, arrays replace; `scenes` merge by
@@ -249,6 +279,7 @@ Display channels in `main.js` (all channels: [architecture.md](architecture.md#i
 | `display:get-model` / `display:model-changed` | handle / main → renderer | read the model / "model changed" (not to the sender) |
 | `display:get-config` / `display:set-config` / `display:config-changed` | handle / handle / main → renderer | read / write `display-config.json` / "config changed" |
 | `display:export` / `display:import` | handle | save / open dialog for `.srdisplay` |
+| `display:embed-images` | handle | local image paths in a profile set → data URLs (before the server upload) |
 | `display:set-scene` / `display:get-scenes` / `display:scene-changed` | handle / handle / main → renderer | pin or release (`scene: null`) a scene per profile |
 | `window:create-display` | handle | `{profileId, screenId, fullscreen, title, pixel}` → opens a display window |
 | `display:list-screens` / `display:screens-changed` | handle / main → renderer | screens (id, label, bounds, scale, primary); changes when one is plugged in or removed |
@@ -262,7 +293,7 @@ Display channels in `main.js` (all channels: [architecture.md](architecture.md#i
   fullscreen, no new space). **Pixel window** (profile with `canvas.pixel.enabled`): frameless, always on top, exactly
   the pixel size at `x/y` of the screen; it loads `?pixelWindow=1` and draws at 0,0.
 - Suggested screen: a secondary screen without a display, else any secondary screen, else the main screen. The last
-  profile and fullscreen setting per screen are kept in `config.windows`; "Zuletzt verwendete öffnen" reopens them.
+  profile and fullscreen setting per screen are kept in `config.windows` (per PC, for all meetings); "Zuletzt verwendete öffnen" reopens them.
 - Display windows close with the main window (no model without it). The pointer hides after 2 s without movement.
 - Switching a window to another profile navigates its hash; to or from a pixel profile the window is reopened.
 

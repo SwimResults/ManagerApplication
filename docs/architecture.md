@@ -46,7 +46,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | File (result list) auto-import / watcher | [`file-watcher.service.ts`](../src/app/core/service/file-watcher.service.ts) |
 | Selected meeting (+ theme colours) | [`current-meeting.service.ts`](../src/app/core/service/current-meeting.service.ts) |
 | Meetings in the header and on the meeting pages (`meeting/manage` for managers, else the public list) | [`meeting-list.service.ts`](../src/app/core/service/meeting-list.service.ts) |
-| Meeting settings synced with meeting-service (start list rules) | [`core/settings-sync/`](../src/app/core/settings-sync/), see [Meeting settings sync](#meeting-settings-sync) |
+| Meeting settings synced with meeting-service (start list rules, display profiles) | [`core/settings-sync/`](../src/app/core/settings-sync/), see [Meeting settings sync](#meeting-settings-sync) |
 | Keycloak realm roles from the access token | `AuthService.roles`, [`token.functions.ts`](../src/app/core/function/token.functions.ts), `*srHasRole` |
 | simple / advanced / expert UI modes | [`view-mode.service.ts`](../src/app/core/service/view-mode.service.ts), `active-view-mode.directive.ts` |
 | Backend REST clients + API data models | [`@swimresults/angular`](https://github.com/SwimResults/swimresults-angular) (shared with the WebApplication; models based on the generated `@swimresults/api` types). Configured in [`app.config.ts`](../src/app/app.config.ts) (`SWIMRESULTS_API_CONFIG`: `environment.api_urls` + OAuth header for the import SSE stream) |
@@ -121,7 +121,8 @@ edited on `#/display-setup`. Everything about it: [display.md](display.md).
 
 ## Meeting settings sync
 
-Settings that belong to a meeting (so far: start list rules, kind `lineup-rules`) are stored locally **and** on
+Settings that belong to a meeting (start list rules, kind `lineup-rules`; display profiles, kind `display`, see
+[display.md, Configuration format](display.md#configuration-format)) are stored locally **and** on
 meeting-service (`/meeting/meet/{meet_id}/settings/{kind}`, versioned documents, readable and writable by admins and
 the meeting's managers), so the organisers can change them on another PC.
 
@@ -143,6 +144,8 @@ the meeting's managers), so the organisers can change them on another PC.
 - **Status** per kind: `synced`, `syncing`, `local-only` (not logged in, or 401/403: no retries until login or meeting
   change), `offline` (status 0), `conflict`, `error`. `sr-settings-sync-status` shows it as a badge; the tooltip has
   the server change time, whether it was this account, the last sync and pending local changes.
+- A kind may implement `prepareUpload` to change what is sent (the display kind embeds local images); its warnings
+  show in the badge's tooltip.
 - Display windows never call the API; they read the local files (`*:changed` IPC as before).
 
 To add a kind: implement `SyncableKind` in the owning service, register it in `AppComponent`, and put the status
@@ -152,7 +155,7 @@ badge and conflict notice on its page.
 
 | Kind | Channels |
 | --- | --- |
-| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `lineup-rules:get`, `lineup-rules:set`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
+| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `display:embed-images`, `lineup-rules:get`, `lineup-rules:set`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
 | `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `display:update-model` (deduped by `version`) |
 | main → renderer | `alge:state-changed:<type>`, `display:model-changed`, `display:config-changed` and `display:scene-changed` and `lineup-rules:changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error`, `omega-settings:changed`, `serial-out:status`, `omega-output:settings-changed` |
 

@@ -5,7 +5,11 @@ import {MatIcon} from '@angular/material/icon';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {GroupBoxComponent} from '../../layout/group-box/group-box.component';
 import {ElectronService} from '../../core/service/electron.service';
-import {DisplayConfigService} from '../service/display-config.service';
+import {DISPLAY_SETTINGS_KIND, DisplayConfigService} from '../service/display-config.service';
+import {MeetingSettingsSyncService} from '../../core/settings-sync/meeting-settings-sync.service';
+import {SettingsSyncStatusComponent} from '../../core/settings-sync/settings-sync-status.component';
+import {SettingsSyncConflictComponent} from '../../core/settings-sync/settings-sync-conflict.component';
+import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {DisplayControlComponent} from '../control/display-control.component';
 import {DisplayPreviewComponent} from './display-preview.component';
 import {ColorFieldComponent} from './fields/color-field.component';
@@ -45,6 +49,7 @@ const SAMPLE_NAME = {name: 'Anna Lena Müller', firstName: 'Anna Lena', lastName
 @Component({
   selector: 'sr-display-settings',
   imports: [FormsModule, MatIcon, TranslatePipe, GroupBoxComponent, DisplayControlComponent, DisplayPreviewComponent,
+    SettingsSyncStatusComponent, SettingsSyncConflictComponent,
     ColorFieldComponent, FillFieldComponent, ItemListComponent],
   templateUrl: './display-settings.component.html',
   styleUrl: './display-settings.component.scss',
@@ -58,6 +63,10 @@ export class DisplaySettingsComponent implements OnDestroy {
   private fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   config = toSignal(this.configService.config, {initialValue: this.configService.configValue});
+  readonly displayKind = DISPLAY_SETTINGS_KIND;
+  /** Selected meeting; profiles belong to it. */
+  meeting = toSignal(inject(CurrentMeetingService).currentMeeting);
+  oldProfilesOffered = toSignal(this.configService.oldProfilesOffered, {initialValue: false});
   private selected = signal<string | null>(null);
   tab = signal<SettingsTab>('general');
   message = signal<Message | null>(null);
@@ -97,6 +106,7 @@ export class DisplaySettingsComponent implements OnDestroy {
   readonly standardSceneIds = STANDARD_SCENES.map(s => s.id);
 
   constructor() {
+    void inject(MeetingSettingsSyncService).syncNow();
     // follow the stored profile: on selection change, and on external changes (undo, other window) while not editing
     effect(() => {
       const stored = this.stored();
@@ -217,6 +227,13 @@ export class DisplaySettingsComponent implements OnDestroy {
     const result = all
       ? await this.configService.exportProfiles(undefined, 'anzeigen')
       : await this.configService.exportProfiles([this.stored().id], this.stored().name);
+    if (result.canceled) return;
+    if (result.error) this.message.set({type: 'danger', key: 'DISPLAY.SETTINGS.EXPORT_FAILED', params: {error: result.error}});
+    else this.message.set({type: 'success', key: 'DISPLAY.SETTINGS.EXPORTED', params: {file: result.filePath ?? ''}, details: result.warnings});
+  }
+
+  async exportOldProfiles() {
+    const result = await this.configService.exportOldProfiles();
     if (result.canceled) return;
     if (result.error) this.message.set({type: 'danger', key: 'DISPLAY.SETTINGS.EXPORT_FAILED', params: {error: result.error}});
     else this.message.set({type: 'success', key: 'DISPLAY.SETTINGS.EXPORTED', params: {file: result.filePath ?? ''}, details: result.warnings});

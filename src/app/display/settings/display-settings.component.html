@@ -3,6 +3,7 @@
     <header class="page-header">
         <h1>{{ 'DISPLAY.SETTINGS.TITLE' | translate }}</h1>
         <div class="page-actions">
+            <sr-settings-sync-status [kind]="displayKind"/>
             <select class="profile-select" [ngModel]="stored().id" (ngModelChange)="select($event)" [attr.aria-label]="'DISPLAY.CONTROL.PROFILE' | translate">
                 @for (profile of profiles(); track profile.id) {
                     <option [ngValue]="profile.id">
@@ -23,6 +24,23 @@
             <input #fileInput type="file" accept=".srdisplay,.json" hidden (change)="importFile(fileInput)">
         </div>
     </header>
+
+    @if (!meeting()?.meet_id) {
+        <div class="notice info">
+            <mat-icon>info</mat-icon>
+            <span>{{ 'DISPLAY.SETTINGS.NO_MEETING' | translate }}</span>
+        </div>
+    } @else {
+        <sr-settings-sync-conflict [kind]="displayKind" [what]="'DISPLAY.SETTINGS.SYNC_WHAT' | translate"/>
+    }
+
+    @if (oldProfilesOffered()) {
+        <div class="notice info">
+            <mat-icon>inventory_2</mat-icon>
+            <span>{{ 'DISPLAY.SETTINGS.OLD_PROFILES' | translate }}</span>
+            <button (click)="exportOldProfiles()"><mat-icon>download</mat-icon> {{ 'DISPLAY.SETTINGS.OLD_PROFILES_EXPORT' | translate }}</button>
+        </div>
+    }
 
     @if (message(); as m) {
         <div class="notice {{ m.type }}">
