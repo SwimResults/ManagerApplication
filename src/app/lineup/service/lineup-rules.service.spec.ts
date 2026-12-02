@@ -67,3 +67,57 @@ describe('LineupRulesService (Electron)', () => {
     expect(service.rulesValue.map(r => r.id)).toEqual(['x']);
   });
 });
+
+describe('LineupRulesService (sync kind)', () => {
+  let service: LineupRulesService;
+
+  beforeEach(async () => {
+    window.localStorage.removeItem(LINEUP_RULES_STORAGE_KEY);
+    service = TestBed.inject(LineupRulesService);
+    await service.whenLoaded();
+  });
+
+  afterEach(() => window.localStorage.removeItem(LINEUP_RULES_STORAGE_KEY));
+
+  it('marks the changed meeting dirty and keeps the state in the file', async () => {
+    const changed: string[] = [];
+    service.localChanges.subscribe(m => changed.push(m));
+    await service.saveRule(rule('a', 'M26'));
+    await service.saveRule(rule('b', 'OTHER'));
+    expect(changed).toEqual(['M26', 'OTHER']);
+
+    const local = service.getLocal('M26');
+    expect(local.hasData).toBeTrue();
+    expect(local.state).toEqual({serverVersion: 0, dirty: true});
+    expect(local.data.rules.map(r => r.id)).toEqual(['a']);
+    expect((local.data as unknown as Record<string, unknown>)['sync']).toBeUndefined();
+
+    await service.markSynced('M26', 1, local.data);
+    await service.load();
+    expect(service.getLocal('M26').state).toEqual(jasmine.objectContaining({serverVersion: 1, dirty: false}));
+    expect(service.getLocal('OTHER').state?.dirty).toBeTrue();
+  });
+
+  it('stays dirty if the rules changed after the upload started', async () => {
+    await service.saveRule(rule('a', 'M26'));
+    const uploaded = service.getLocal('M26').data;
+    await service.saveRule({...rule('a', 'M26'), name: 'changed'});
+    await service.markSynced('M26', 1, uploaded);
+    expect(service.getLocal('M26').state).toEqual(jasmine.objectContaining({serverVersion: 1, dirty: true}));
+  });
+
+  it('replaces only the meeting\'s rules with the server\'s', async () => {
+    await service.saveRule(rule('a', 'M26'));
+    await service.saveRule(rule('b', 'OTHER'));
+    const server = {format: 'swimresults-lineup-rules', version: 1, rules: [rule('x', 'ELSEWHERE')]};
+
+    expect(service.sameAsLocal('M26', server)).toBeFalse();
+    await service.applyServer('M26', server, 4);
+    expect(service.rulesValue.map(r => `${r.id}@${r.meeting}`)).toEqual(['b@OTHER', 'x@M26']);
+    expect(service.getLocal('M26').state).toEqual(jasmine.objectContaining({serverVersion: 4, dirty: false}));
+    expect(service.sameAsLocal('M26', server)).toBeTrue();
+
+    await expectAsync(service.applyServer('M26', {format: 'other'}, 5)).toBeRejected();
+    expect(service.rulesValue.length).toBe(2);
+  });
+});
