@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {DisplaySettingsComponent} from './display-settings.component';
-import {DISPLAY_CONFIG_STORAGE_KEY, DisplayConfigService} from '../service/display-config.service';
+import {DISPLAY_CONFIG_STORAGE_KEY, DISPLAY_LAST_PROFILE_KEY, DisplayConfigService} from '../service/display-config.service';
 import {DEFAULT_PRESET_ID} from '../model/display-presets';
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -12,6 +12,7 @@ describe('DisplaySettingsComponent', () => {
 
   beforeEach(async () => {
     window.localStorage.removeItem(DISPLAY_CONFIG_STORAGE_KEY);
+    window.localStorage.removeItem(DISPLAY_LAST_PROFILE_KEY);
     config = TestBed.inject(DisplayConfigService);
     await config.whenLoaded();
     fixture = TestBed.createComponent(DisplaySettingsComponent);
@@ -22,6 +23,15 @@ describe('DisplaySettingsComponent', () => {
   afterEach(() => {
     fixture.destroy();
     window.localStorage.removeItem(DISPLAY_CONFIG_STORAGE_KEY);
+    window.localStorage.removeItem(DISPLAY_LAST_PROFILE_KEY);
+  });
+
+  it('opens with the profile used last time', () => {
+    component.select('preset-final');
+    fixture.destroy();
+    fixture = TestBed.createComponent(DisplaySettingsComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.stored().id).toBe('preset-final');
   });
 
   it('shows the default preset read-only', () => {

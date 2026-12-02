@@ -18,6 +18,8 @@ import {isDisplayWindow} from './display-data.service';
 
 export const DISPLAY_CONFIG_STORAGE_KEY = 'displayConfig';
 export const DISPLAY_SETTINGS_KIND = 'display';
+/** Last used profile per meeting on this PC (localStorage): {<meet_id or ''>: profileId}. */
+export const DISPLAY_LAST_PROFILE_KEY = 'displayLastProfile';
 
 export interface DisplayExportResult {
   canceled: boolean;
@@ -141,6 +143,34 @@ export class DisplayConfigService implements SyncableKind<DisplaySyncData> {
     const ok = await this.persistStore(store);
     if (setChanged && meetId) this.localChangesSubject.next(meetId);
     return ok;
+  }
+
+  // --- last used profile (per PC and meeting) ---------------------------------------------------------------
+
+  /** The profile last selected or opened for the current meeting on this PC, if it still exists. */
+  lastProfileId(): string | undefined {
+    const id = this.readLastProfiles()[this.store.currentMeeting ?? ''];
+    return id && findProfile(this.configValue, id) ? id : undefined;
+  }
+
+  /** Remembers a profile as the last used one of the current meeting (dropdowns, opened windows). */
+  rememberProfile(id: string): void {
+    const last = this.readLastProfiles();
+    last[this.store.currentMeeting ?? ''] = id;
+    try {
+      window.localStorage.setItem(DISPLAY_LAST_PROFILE_KEY, JSON.stringify(last));
+    } catch (error) {
+      console.warn('[DisplayConfigService] Remembering the profile failed:', error);
+    }
+  }
+
+  private readLastProfiles(): Record<string, string> {
+    try {
+      const value = JSON.parse(window.localStorage.getItem(DISPLAY_LAST_PROFILE_KEY) ?? '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch {
+      return {};
+    }
   }
 
   // --- profiles ---------------------------------------------------------------------------------------------
