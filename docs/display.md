@@ -294,6 +294,10 @@ Display channels in `main.js` (all channels: [architecture.md](architecture.md#i
   the pixel size at `x/y` of the screen; it loads `?pixelWindow=1` and draws at 0,0.
 - Suggested screen: a secondary screen without a display, else any secondary screen, else the main screen. The last
   profile and fullscreen setting per screen are kept in `config.windows` (per PC, for all meetings); "Zuletzt verwendete öffnen" reopens them.
+- The Anzeige page and the display control (`sr-display-control`) open with the **last used profile** of the meeting
+  on this PC (last selected in either dropdown or opened as a window; `localStorage.displayLastProfile`,
+  `{<meet_id>: profileId}`, via `DisplayConfigService.lastProfileId()` / `rememberProfile()`). If it no longer
+  exists, they fall back to the meeting's default profile.
 - Display windows close with the main window (no model without it). The pointer hides after 2 s without movement.
 - Switching a window to another profile navigates its hash; to or from a pixel profile the window is reopened.
 

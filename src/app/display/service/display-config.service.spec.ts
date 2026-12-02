@@ -3,7 +3,7 @@ import {BehaviorSubject} from 'rxjs';
 import {MeetingImpl} from '@swimresults/angular';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {decide} from '../../core/settings-sync/settings-sync.functions';
-import {DISPLAY_CONFIG_STORAGE_KEY, DisplayConfigService} from './display-config.service';
+import {DISPLAY_CONFIG_STORAGE_KEY, DISPLAY_LAST_PROFILE_KEY, DisplayConfigService} from './display-config.service';
 import {DEFAULT_PRESET_ID} from '../model/display-presets';
 import {DISPLAY_CONFIG_FORMAT, DISPLAY_CONFIG_VERSION} from '../model/display-profile';
 
@@ -175,6 +175,24 @@ describe('DisplayConfigService (profiles per meeting)', () => {
     expect(stored().unassigned).toBeUndefined();
     expect(stored().meetings.A26.profiles[0].name).toBe('Renamed');
     expect(service.getLocal('A26').state?.dirty).toBeTrue();
+  });
+
+  it('remembers the last used profile per meeting', async () => {
+    window.localStorage.removeItem(DISPLAY_LAST_PROFILE_KEY);
+    await start();
+    await select('A26');
+    await service.saveProfile(profile('pa'));
+    expect(service.lastProfileId()).toBeUndefined();
+    service.rememberProfile('pa');
+    expect(service.lastProfileId()).toBe('pa');
+    await select('B26');
+    expect(service.lastProfileId()).toBeUndefined(); // B26 has no profile "pa" and nothing remembered
+    service.rememberProfile('preset-final');
+    await select('A26');
+    expect(service.lastProfileId()).toBe('pa');
+    await service.deleteProfile('pa');
+    expect(service.lastProfileId()).toBeUndefined(); // deleted profiles are not offered
+    window.localStorage.removeItem(DISPLAY_LAST_PROFILE_KEY);
   });
 
   it('compares and rejects server data', async () => {

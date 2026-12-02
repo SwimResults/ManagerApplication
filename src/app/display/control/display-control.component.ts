@@ -38,7 +38,8 @@ export class DisplayControlComponent {
   private model = toSignal(inject(DisplayModelService).model, {initialValue: inject(DisplayModelService).modelValue});
   private overrides = toSignal(this.sceneService.overrides, {initialValue: this.sceneService.overridesValue});
   private now = signal(new Date());
-  private selectedId = signal<string | null>(null);
+  /** Starts with the profile last used on this PC for the meeting (unless the host passes one). */
+  private selectedId = signal<string | null>(this.configService.lastProfileId() ?? null);
 
   readonly isElectron = this.electron.isElectron;
 
@@ -71,7 +72,9 @@ export class DisplayControlComponent {
   profiles = computed(() => allProfiles(this.config()).map(p => ({id: p.id, name: p.name})));
   profileId = computed(() => {
     const selected = this.selectedId();
-    return selected && this.profiles().some(p => p.id === selected) ? selected : this.config().defaultProfileId;
+    if (selected && this.profiles().some(p => p.id === selected)) return selected;
+    // e.g. another meeting selected: its last used profile, else its default
+    return this.configService.lastProfileId() ?? this.config().defaultProfileId;
   });
   profile = computed(() => {
     this.config();
@@ -100,6 +103,7 @@ export class DisplayControlComponent {
 
   selectProfile(id: string) {
     this.selectedId.set(id);
+    this.configService.rememberProfile(id);
   }
 
   select(sceneId: string) {
@@ -126,6 +130,7 @@ export class DisplayControlComponent {
   }
 
   openDisplay() {
+    this.configService.rememberProfile(this.profile().id);
     void this.windowService.open({profileId: this.profile().id, screenId: this.screenId(), fullscreen: this.fullscreen()});
   }
 

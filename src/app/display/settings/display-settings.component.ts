@@ -67,7 +67,8 @@ export class DisplaySettingsComponent implements OnDestroy {
   /** Selected meeting; profiles belong to it. */
   meeting = toSignal(inject(CurrentMeetingService).currentMeeting);
   oldProfilesOffered = toSignal(this.configService.oldProfilesOffered, {initialValue: false});
-  private selected = signal<string | null>(null);
+  /** Opens with the profile last used on this PC for the meeting. */
+  private selected = signal<string | null>(this.configService.lastProfileId() ?? null);
   tab = signal<SettingsTab>('general');
   message = signal<Message | null>(null);
   confirmDelete = signal(false);
@@ -76,7 +77,9 @@ export class DisplaySettingsComponent implements OnDestroy {
   profiles = computed(() => allProfiles(this.config()));
   profileId = computed(() => {
     const id = this.selected();
-    return id && findProfile(this.config(), id) ? id : this.config().defaultProfileId;
+    if (id && findProfile(this.config(), id)) return id;
+    // e.g. another meeting selected: its last used profile, else its default
+    return this.configService.lastProfileId() ?? this.config().defaultProfileId;
   });
   stored = computed(() => findProfile(this.config(), this.profileId()) ?? findProfile(this.config(), DEFAULT_PRESET_ID)!);
   isPreset = computed(() => isPresetId(this.stored().id));
@@ -185,6 +188,7 @@ export class DisplaySettingsComponent implements OnDestroy {
       this.commit();
     }
     this.selected.set(id);
+    this.configService.rememberProfile(id);
     this.message.set(null);
   }
 

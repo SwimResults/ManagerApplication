@@ -2,18 +2,40 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {DisplayControlComponent} from './display-control.component';
 import {DisplaySceneService} from '../service/display-scene.service';
 import {DEFAULT_PRESET_ID} from '../model/display-presets';
+import {DISPLAY_LAST_PROFILE_KEY} from '../service/display-config.service';
 
 describe('DisplayControlComponent', () => {
   let fixture: ComponentFixture<DisplayControlComponent>;
   let scenes: DisplaySceneService;
 
   beforeEach(() => {
+    window.localStorage.removeItem(DISPLAY_LAST_PROFILE_KEY);
     fixture = TestBed.createComponent(DisplayControlComponent);
     scenes = TestBed.inject(DisplaySceneService);
     fixture.detectChanges();
   });
 
-  afterEach(() => scenes.setAuto(DEFAULT_PRESET_ID));
+  afterEach(() => {
+    scenes.setAuto(DEFAULT_PRESET_ID);
+    window.localStorage.removeItem(DISPLAY_LAST_PROFILE_KEY);
+  });
+
+  it('starts with the profile used last time, and remembers selections and opened displays', async () => {
+    fixture.componentInstance.selectProfile('preset-final');
+    fixture.destroy();
+    fixture = TestBed.createComponent(DisplayControlComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.profileId()).toBe('preset-final');
+
+    spyOn(window, 'open');
+    fixture.componentInstance.selectProfile(DEFAULT_PRESET_ID);
+    fixture.componentInstance.openDisplay();
+    await new Promise(resolve => setTimeout(resolve));
+    fixture.destroy();
+    fixture = TestBed.createComponent(DisplayControlComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.profileId()).toBe(DEFAULT_PRESET_ID);
+  });
 
   const buttons = () => Array.from(fixture.nativeElement.querySelectorAll('button.scene')) as HTMLButtonElement[];
 
