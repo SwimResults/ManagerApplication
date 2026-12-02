@@ -929,7 +929,7 @@ ipcMain.handle('app:get-version', async () => {
 // === NEW REQUEST-RESPONSE PATTERN FOR STATE ===
 // Renderers query the state instead of constantly receiving broadcasts
 
-// Display configuration (docs/plans/display.md): profiles etc. in display-config.json (userData).
+// Display configuration (docs/display.md): profile sets per meeting etc. in display-config.json (userData).
 // The renderer validates and migrates (display-config.functions.ts); main only checks the envelope and persists.
 const DISPLAY_CONFIG_FILE_NAME = 'display-config.json';
 const DISPLAY_CONFIG_FORMAT = 'swimresults-display';
@@ -944,9 +944,11 @@ function getDisplayConfigPath() {
     return path.join(app.getPath('userData'), DISPLAY_CONFIG_FILE_NAME);
 }
 
+/** A profile set (export, old config file) with `profiles`, or the config file since version 2 with `meetings`. */
 function isDisplayEnvelope(value) {
     return !!value && typeof value === 'object' && value.format === DISPLAY_CONFIG_FORMAT &&
-        typeof value.version === 'number' && Array.isArray(value.profiles);
+        typeof value.version === 'number' &&
+        (Array.isArray(value.profiles) || (!!value.meetings && typeof value.meetings === 'object' && !Array.isArray(value.meetings)));
 }
 
 /** Write via a temp file so a crash never leaves a half-written config. */
@@ -1005,6 +1007,16 @@ function embedLocalImages(value, warnings) {
         return value;
     }
 }
+
+// Before a display profile set is uploaded to the server (settings kind `display`): local images as data URLs.
+ipcMain.handle('display:embed-images', async (event, value) => {
+    const warnings = [];
+    try {
+        return {value: embedLocalImages(value, warnings), warnings};
+    } catch (error) {
+        return {value, warnings: [`images not embedded: ${error.message}`]};
+    }
+});
 
 ipcMain.handle('display:get-config', async () => {
     try {

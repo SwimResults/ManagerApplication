@@ -50,6 +50,7 @@ export class SettingsSyncStatusComponent {
     }
     if (s.lastSyncedAt) lines.push(t('LAST_SYNC', {time: this.time(s.lastSyncedAt)}));
     if (s.pending && s.status !== 'syncing') lines.push(t('PENDING'));
+    if (s.warnings?.length) lines.push(t('WARNINGS'), ...s.warnings.map(w => '• ' + w));
     if (s.message) lines.push(s.message);
     return lines.join('\n');
   });

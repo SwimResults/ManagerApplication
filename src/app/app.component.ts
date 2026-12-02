@@ -15,6 +15,7 @@ import {DisplayDataService, isDisplayUrl} from './display/service/display-data.s
 import {LineupPromptService} from './lineup/service/lineup-prompt.service';
 import {LineupRulesService} from './lineup/service/lineup-rules.service';
 import {MeetingSettingsSyncService} from './core/settings-sync/meeting-settings-sync.service';
+import {DisplayConfigService} from './display/service/display-config.service';
 
 @Component({
   selector: 'app-root',
@@ -29,6 +30,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private lineupPrompt = inject(LineupPromptService);
   private lineupRules = inject(LineupRulesService);
   private settingsSync = inject(MeetingSettingsSyncService);
+  private displayConfig = inject(DisplayConfigService);
 
   isDisplayMode = false;
   private navigationSubscription?: Subscription;
@@ -44,8 +46,11 @@ export class AppComponent implements OnInit, OnDestroy {
     this.displayData.start();
     // Offers to prepare the next heat of a start list rule; also main window only.
     this.lineupPrompt.start();
-    // Syncs the meeting's settings (start list rules) with the server; main window only.
+    // Display profiles follow the selected meeting; main window only (display windows read it from the file).
+    this.displayConfig.followCurrentMeeting();
+    // Syncs the meeting's settings (start list rules, display profiles) with the server; main window only.
     this.settingsSync.register(this.lineupRules);
+    this.settingsSync.register(this.displayConfig);
     this.settingsSync.start();
 
     console.log('[AppComponent] ngOnInit - Current router URL:', this.router.url);

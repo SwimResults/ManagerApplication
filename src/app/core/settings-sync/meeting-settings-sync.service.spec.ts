@@ -178,6 +178,19 @@ describe('MeetingSettingsSyncService', () => {
     expect(kind.state['M26'].dirty).toBeFalse();
   });
 
+  it('sends prepared data, keeps comparing the local data, and reports the warnings', async () => {
+    const prepared = kind as FakeKind & {prepareUpload: SyncableKind<Data>['prepareUpload']};
+    prepared.prepareUpload = async (_m, data) => ({data: {items: data.items.map(i => i * 10)}, warnings: ['big.png: not embedded']});
+    kind.edit('M26', [1]);
+    await service.syncNow();
+    expect(api.puts).toEqual([{version: 0, data: {items: [10]}}]);
+    expect(kind.state['M26'].dirty).toBeFalse(); // compared with the local data, not the prepared one
+    expect(status().warnings).toEqual(['big.png: not embedded']);
+    await service.syncNow(); // nothing to do: the warnings stay visible
+    expect(api.puts.length).toBe(1);
+    expect(status().warnings).toEqual(['big.png: not embedded']);
+  });
+
   it('stays local-only when not logged in', async () => {
     authenticated.next(false);
     kind.edit('M26', [1]);

@@ -933,7 +933,11 @@
                 "results": "Res.",
                 "nextHeat": "Next",
                 "startList": "Start"
-            }
+            },
+            "NO_MEETING": "Display profiles belong to the meeting. Select a meeting above so they are saved on the server and shared with the other organisers.",
+            "SYNC_WHAT": "display profiles",
+            "OLD_PROFILES": "The profiles stored on this PC before profiles were saved per meeting belong to no meeting, because this meeting already has profiles on the server. Export them to import them when needed; afterwards they are removed from this PC.",
+            "OLD_PROFILES_EXPORT": "Export old profiles"
         },
         "WINDOWS": {
             "SCREEN": "Screen",
@@ -1304,6 +1308,7 @@
             "TEXT": "The {{what}} were changed on this PC and on the server (server: {{time}}).",
             "TAKE_SERVER": "Load server version",
             "KEEP_MINE": "Keep my version"
-        }
+        },
+        "WARNINGS": "Notes from the last upload:"
     }
 }

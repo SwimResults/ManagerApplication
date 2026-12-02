@@ -937,7 +937,11 @@
                 "results": "Erg.",
                 "nextHeat": "Nächster",
                 "startList": "Start"
-            }
+            },
+            "NO_MEETING": "Die Anzeige-Profile gehören zur Veranstaltung. Wähle oben eine Veranstaltung, damit sie auf dem Server gespeichert und mit den anderen Organisatoren geteilt werden.",
+            "SYNC_WHAT": "Anzeige-Profile",
+            "OLD_PROFILES": "Die Profile, die vor dem Speichern je Veranstaltung auf diesem PC lagen, gehören zu keiner Veranstaltung, weil diese Veranstaltung schon Profile auf dem Server hat. Exportiere sie, um sie bei Bedarf zu importieren; danach werden sie von diesem PC entfernt.",
+            "OLD_PROFILES_EXPORT": "Alte Profile exportieren"
         },
         "WINDOWS": {
             "SCREEN": "Bildschirm",
@@ -1308,6 +1312,7 @@
             "TEXT": "Die {{what}} wurden auf diesem PC und auf dem Server geändert (Server: {{time}}).",
             "TAKE_SERVER": "Server-Version laden",
             "KEEP_MINE": "Meine Version behalten"
-        }
+        },
+        "WARNINGS": "Hinweise beim letzten Hochladen:"
     }
 }

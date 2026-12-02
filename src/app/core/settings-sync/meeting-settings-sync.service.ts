@@ -27,6 +27,8 @@ export interface SyncableKind<T = unknown> {
   applyServer(meetId: string, data: unknown, version: number): Promise<void>;
   /** Records a successful upload of `uploaded` as `version`; stays dirty if the local data changed meanwhile. */
   markSynced(meetId: string, version: number, uploaded: T): Promise<void>;
+  /** Optional: turns local data into what is sent (e.g. embeds local images); warnings appear in the status. */
+  prepareUpload?(meetId: string, data: T): Promise<{data: unknown; warnings: string[]}>;
 }
 
 /**
@@ -48,6 +50,8 @@ export interface KindSyncStatus {
   /** Server document of a conflict. */
   server?: MeetingSettings;
   message?: string;
+  /** Warnings of the last upload (e.g. images not embedded). */
+  warnings?: string[];
 }
 
 export const SETTINGS_POLL_MS = 60_000;
@@ -196,7 +200,7 @@ export class MeetingSettingsSyncService {
         }
         this.setStatus(kind.kind, {
           status: 'synced', meeting: meetId, lastSyncedAt: local.state?.lastSyncedAt ?? previous.lastSyncedAt,
-          pending: false, ...this.serverInfo(info),
+          pending: false, warnings: previous.meeting === meetId ? previous.warnings : undefined, ...this.serverInfo(info),
         });
         return;
       case 'upload':
@@ -231,10 +235,11 @@ export class MeetingSettingsSyncService {
 
   private async upload(kind: SyncableKind, meetId: string, version: number): Promise<void> {
     const data = kind.getLocal(meetId).data;
+    const prepared = kind.prepareUpload ? await kind.prepareUpload(meetId, data) : {data, warnings: []};
     try {
-      const stored = await firstValueFrom(this.api.put(meetId, kind.kind, version, data));
+      const stored = await firstValueFrom(this.api.put(meetId, kind.kind, version, prepared.data));
       await kind.markSynced(meetId, stored.version, data);
-      this.setSynced(kind.kind, meetId, stored);
+      this.setSynced(kind.kind, meetId, stored, prepared.warnings);
     } catch (error) {
       if (!(error instanceof MeetingSettingsConflict)) throw error;
       await this.downloadOrConflict(kind, meetId, error.current);
@@ -264,12 +269,12 @@ export class MeetingSettingsSyncService {
     this.setStatus(kind.kind, {status: 'local-only', meeting: meetId || undefined, pending: meetId ? this.pending(kind, meetId) : false});
   }
 
-  private setSynced(kindName: string, meetId: string, server: MeetingSettings): void {
+  private setSynced(kindName: string, meetId: string, server: MeetingSettings, warnings?: string[]): void {
     const kind = this.kinds.get(kindName)!;
     const local = kind.getLocal(meetId);
     this.setStatus(kindName, {
       status: 'synced', meeting: meetId, lastSyncedAt: local.state?.lastSyncedAt, pending: !!local.state?.dirty,
-      ...this.serverInfo(server),
+      warnings: warnings?.length ? warnings : undefined, ...this.serverInfo(server),
     });
   }
 
