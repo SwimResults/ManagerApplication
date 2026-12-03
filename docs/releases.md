@@ -59,9 +59,9 @@ except on `master`.
 
 | Secrets set | Result | What users see |
 |---|---|---|
-| none (today) | ad-hoc signature (`postPackage` hook) | macOS blocks the first start: System Settings → Privacy & Security → "Open Anyway" (once). The release text says so. |
+| none | ad-hoc signature (`postPackage` hook) | macOS blocks the first start: System Settings → Privacy & Security → "Open Anyway" (once). The release text says so. |
 | `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD` | signed with the Developer ID, hardened runtime | still blocked on download (not notarized) |
-| plus `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` | signed **and notarized** (ticket stapled) | opens normally |
+| plus `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` (**set**, since 2026-12-03) | signed **and notarized** (ticket stapled) | opens normally |
 
 Setting up signing (once, needs the Apple Developer account; only the Account Holder can create a Developer ID
 certificate):
@@ -74,6 +74,9 @@ certificate):
    `APPLE_API_KEY_ID`, the Issuer ID (above the list) → `APPLE_API_ISSUER`.
 3. Secrets go in GitHub → repository Settings → Secrets and variables → Actions. Never in a file in the repo.
 4. The next build signs and notarizes; the job "Check macOS signature" runs `spctl --assess` and `stapler validate`.
+
+Notes: a wrong certificate type ("Apple Development") fails the build with a clear error. GitHub's macOS (arm64) runners
+are sometimes short on capacity; a job that waited 15 minutes is cancelled with "not acquired by Runner": just re-run it.
 
 Locally: `APPLE_SIGN_IDENTITY="Developer ID Application: …" npm run make-mac` signs with a certificate from your
 keychain; without it the app is signed ad hoc. The app has no own icon yet (Electron's default on both platforms).
