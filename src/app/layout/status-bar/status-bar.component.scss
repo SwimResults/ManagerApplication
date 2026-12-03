@@ -16,3 +16,11 @@
     align-items: stretch;
     min-width: 0;
 }
+
+// the version opens the release notes
+.clickable {
+    cursor: pointer;
+
+    &:hover { background: var(--hover); color: var(--text); }
+    &:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+}

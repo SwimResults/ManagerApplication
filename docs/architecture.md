@@ -47,6 +47,7 @@ Last reviewed: 2026-11-25 (v0.3.3)
 | Selected meeting (+ theme colours) | [`current-meeting.service.ts`](../src/app/core/service/current-meeting.service.ts) |
 | Meetings in the header and on the meeting pages (`meeting/manage` for managers, else the public list) | [`meeting-list.service.ts`](../src/app/core/service/meeting-list.service.ts) |
 | Meeting settings synced with meeting-service (start list rules, display profiles) | [`core/settings-sync/`](../src/app/core/settings-sync/), see [Meeting settings sync](#meeting-settings-sync) |
+| Release notes: shown once per new version on start, history from the status bar version ([`public/release-notes.json`](../public/release-notes.json), format in [plans/releases.md](plans/releases.md)) | [`core/release-notes/`](../src/app/core/release-notes/), dialog [`release-notes-dialog`](../src/app/content/dialog/release-notes/) |
 | Keycloak realm roles from the access token | `AuthService.roles`, [`token.functions.ts`](../src/app/core/function/token.functions.ts), `*srHasRole` |
 | simple / advanced / expert UI modes | [`view-mode.service.ts`](../src/app/core/service/view-mode.service.ts), `active-view-mode.directive.ts` |
 | Backend REST clients + API data models | [`@swimresults/angular`](https://github.com/SwimResults/swimresults-angular) (shared with the WebApplication; models based on the generated `@swimresults/api` types). Configured in [`app.config.ts`](../src/app/app.config.ts) (`SWIMRESULTS_API_CONFIG`: `environment.api_urls` + OAuth header for the import SSE stream) |
@@ -63,12 +64,12 @@ src/app/
     import/       manual import (file/text), auto-import (file watchers), logs/progress
     event/        schedule (event list), event detail, own style per start editor (used on the start lists page)
     starts/       start list components
-    dialog/       heat time / incident edit dialogs
+    dialog/       heat time / incident edit dialogs, release notes
     auth/         OAuth callback + logout
   display/        live display: model, pure functions, services, renderer, display window, control, settings page (docs/display.md)
   lineup/         start list rules: model, pure proposal functions, storage and data services, start lists page (docs/lineup-rules.md)
   core/           services, models, directives, guards, interceptors, pipes, functions; points/ (World Aquatics points);
-                  settings-sync/ (meeting settings on the server)
+                  settings-sync/ (meeting settings on the server); release-notes/
   layout/         shell (header, sidebar, status bar, main), reusable UI elements, windows
 public/i18n/      translations actually loaded at runtime (de, en)
 ```

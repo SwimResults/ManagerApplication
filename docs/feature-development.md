@@ -71,6 +71,10 @@ unused copies of the WebApplication's elements and haven't been restyled.
 [`DialogService`](../src/app/core/service/dialog/dialog.service.ts), which passes the current meeting in and hands
 the result to an optional `Subject`. **Snackbars:** `ui/snack-bar.service.ts` (default duration 2.5 s).
 
+**Release notes:** a change users notice adds an item (German and English) to the `next` entry of
+[`public/release-notes.json`](../public/release-notes.json); check with `npm run release-notes:check`. Format and
+rules: [plans/releases.md](plans/releases.md).
+
 ## Auth and permissions
 
 - Login is Keycloak PKCE ([`auth.service.ts`](../src/app/core/service/auth.service.ts)). The header lists only meetings

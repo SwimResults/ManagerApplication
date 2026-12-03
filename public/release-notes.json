@@ -59,6 +59,11 @@
           "en": "Start list rules and display profiles are synced with the server per meeting, so several computers use the same settings. A badge shows the state; if both sides changed, you choose which version applies."
         },
         {
+          "type": "new",
+          "de": "Versionshinweise: Nach einem Update zeigt die App einmal, was neu ist. Über die Versionsnummer unten rechts lassen sie sich jederzeit wieder öffnen.",
+          "en": "Release notes: after an update the app shows once what is new. Open them again any time from the version number at the bottom right."
+        },
+        {
           "type": "improved",
           "de": "Neues Aussehen wie ein Desktop-Programm, mit dunklem Modus nach der Systemeinstellung und einer übersichtlich gruppierten Seitenleiste.",
           "en": "A new desktop-style look, with dark mode following the system setting and a sidebar grouped by task."

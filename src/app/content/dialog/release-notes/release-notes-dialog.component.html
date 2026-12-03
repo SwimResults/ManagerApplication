@@ -1,0 +1,53 @@
+<h1 mat-dialog-title>{{ (data.mode === 'new' ? 'RELEASE_NOTES.WHATS_NEW' : 'RELEASE_NOTES.TITLE') | translate }}</h1>
+<mat-dialog-content>
+    @for (entry of entries; track entry.version) {
+        <section class="release">
+            <h2>
+                @if (entry.isNext) {
+                    {{ 'RELEASE_NOTES.NEXT' | translate }}
+                    @if (devVersion) {
+                        <span class="status-badge info">{{ devVersion }}</span>
+                    }
+                } @else {
+                    {{ 'RELEASE_NOTES.VERSION' | translate: {version: entry.version} }}
+                }
+                @if (entry.date) {
+                    <span class="date faint">{{ entry.date }}</span>
+                }
+            </h2>
+            @if (entry.summary) {
+                <p class="summary">{{ entry.summary }}</p>
+            }
+            @for (group of entry.groups; track group.type) {
+                @if (group.type === 'important') {
+                    <div class="notice warning">
+                        <mat-icon>warning</mat-icon>
+                        <div>
+                            <strong>{{ 'RELEASE_NOTES.TYPE.IMPORTANT' | translate }}</strong>
+                            <ul>
+                                @for (text of group.texts; track $index) {
+                                    <li>{{ text }}</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                } @else {
+                    <h3>{{ 'RELEASE_NOTES.TYPE.' + group.type.toUpperCase() | translate }}</h3>
+                    <ul>
+                        @for (text of group.texts; track $index) {
+                            <li>{{ text }}</li>
+                        }
+                    </ul>
+                }
+            }
+        </section>
+    } @empty {
+        <p class="muted">{{ 'RELEASE_NOTES.EMPTY' | translate }}</p>
+    }
+</mat-dialog-content>
+<mat-dialog-actions>
+    @if (data.mode === 'new') {
+        <span class="hint faint small">{{ 'RELEASE_NOTES.REOPEN_HINT' | translate }}</span>
+    }
+    <button class="primary" (click)="dialogRef.close()">{{ 'RELEASE_NOTES.CLOSE' | translate }}</button>
+</mat-dialog-actions>

@@ -1,6 +1,6 @@
 # Plan: versioned releases and bilingual release notes
 
-Status: **in progress** (step 1 done, 2026-12-03) · Created 2026-12-03 · Repo: ManagerApplication (no backend change)
+Status: **in progress** (steps 1–2 done, 2026-12-03) · Created 2026-12-03 · Repo: ManagerApplication (no backend change)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md), [../design.md](../design.md),
 [../feature-development.md](../feature-development.md) (dialogs).
@@ -158,8 +158,20 @@ Planned:
 merged PRs #1–#18 and the commits on `develop` since `master`; grouped, user-facing, de + en). `scripts/release-notes.js`
 (`check`, `render`) and `npm run release-notes:check`. No CI change yet.
 
-### Step 2 — In the app
+### Step 2 — In the app ✅ (2026-12-03)
 
+Done: `core/release-notes/release-notes.functions.ts` (`parseAppVersion`, `seenKey`, `notesToShow`, `historyEntries`,
+`groupItems`, `textIn`, `formatReleaseDate`, `parseReleaseNotes`), `ReleaseNotesService` (`showOnStart()` from
+`AppComponent`, `openHistory()`), `ReleaseNotesDialogComponent` via `DialogService.openReleaseNotes()`, the status bar
+version (icon `campaign`) opens the history, `RELEASE_NOTES.*` i18n. Deviations:
+- Releases are shown newest first; a broken or missing file shows nothing and marks nothing as seen.
+- The seen key is written when the dialog is closed (closing the app with the dialog open shows it again).
+- No separate about/settings entry: the app has no such page; the status bar version is the only entry point.
+- In the browser (`ng serve`) the version is unknown: nothing is shown on start, the version element is hidden.
+- `important` items are shown as a warning notice at the top of a version.
+- The feature's own release note item was added to `next` (the rule from step 4 applied already).
+
+Planned:
 Pure functions + specs, `ReleaseNotesService`, dialog, show-once on start, status bar click, i18n keys. Docs:
 `docs/architecture.md` (code map), `docs/feature-development.md` (release notes rule, link to this plan).
 
