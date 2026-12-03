@@ -5,7 +5,9 @@ module.exports = {
   packagerConfig: {
     asar: true,
   name: "SwimResultsManager",
-  executableName: "SwimResultsManager"
+  executableName: "SwimResultsManager",
+  // app icon (SwimResults logo): Forge adds .ico (Windows) / .icns (macOS); source and how to regenerate: electron/icons/README.md
+  icon: 'electron/icons/icon',
     /*osxSign: {
       identity: process.env.APPLE_SIGN_ID,
     },
@@ -21,7 +23,9 @@ module.exports = {
   makers: [
     {
       name: '@electron-forge/maker-squirrel',
-      config: {},
+      config: {
+        setupIcon: 'electron/icons/icon.ico',
+      },
     },
     {
       name: '@electron-forge/maker-zip',

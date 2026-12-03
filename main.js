@@ -12,6 +12,8 @@ try {
 }
 
 const HTTP_PORT = 3000
+// window/taskbar icon on Windows and Linux (macOS uses the bundle's .icns)
+const APP_ICON = path.join(__dirname, 'electron', 'icons', 'icon.png')
 
 // === SHARED STATE STORE IN MAIN PROCESS ===
 // This is the single source of truth for all renderer processes
@@ -887,7 +889,7 @@ function createWindow() {
         minWidth: 960,
         minHeight: 600,
         backgroundColor: themeBackgroundColor(),
-        icon: `file://${__dirname}/dist/assets/logo.png`,
+        icon: APP_ICON,
         webPreferences: {
             nodeIntegration: true,
             contextIsolation: false,
@@ -1351,7 +1353,7 @@ function createDisplayWindow(options = {}) {
     const pixel = options.pixel && options.pixel.width > 0 && options.pixel.height > 0 ? options.pixel : null;
     const common = {
         backgroundColor: '#000000', // the display is drawn on black
-        icon: `file://${__dirname}/dist/assets/logo.png`,
+        icon: APP_ICON,
         title: options.title || 'SwimResults Anzeige',
         show: false,
         webPreferences: {
