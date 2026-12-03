@@ -15,6 +15,8 @@ module.exports = {
     asar: true,
     name: 'SwimResultsManager',
     executableName: 'SwimResultsManager',
+    // app icon (SwimResults logo): Forge adds .ico (Windows) / .icns (macOS); source and how to regenerate: electron/icons/README.md
+    icon: 'electron/icons/icon',
     appBundleId: 'de.swimresults.manager',
     appCategoryType: 'public.app-category.sports',
     // only what runs: main.js, electron/, the Angular build and node_modules (the renderer also uses window.require)
@@ -22,6 +24,8 @@ module.exports = {
       /^\/(src|docs|scripts|public|\.angular|\.github|\.vscode|\.idea|dist-release)(\/|$)/,
       /^\/dist\/(?!swim-results-manager(\/|$))/,
       /^\/(tsconfig[^/]*\.json|angular\.json|AGENTS\.md|CLAUDE\.md|README\.md|LICENSE|\.editorconfig|\.gitignore)$/,
+      // signing material lying around locally must never end up in the app
+      /\.(p12|p8|cer|certSigningRequest|mobileprovision|keychain-db)$/i,
     ],
     // universal macOS app (Intel + Apple Silicon): serialport's prebuild is already x64+arm64, identical in both halves
     osxUniversal: {
@@ -52,12 +56,14 @@ module.exports = {
   makers: [
     {
       name: '@electron-forge/maker-squirrel',
-      config: {},
+      config: {
+        setupIcon: 'electron/icons/icon.ico',
+      },
     },
     {
       name: '@electron-forge/maker-dmg',
       platforms: ['darwin'],
-      config: {format: 'ULFO'},
+      config: {format: 'ULFO', icon: 'electron/icons/icon.icns'},
     },
     {
       name: '@electron-forge/maker-deb',

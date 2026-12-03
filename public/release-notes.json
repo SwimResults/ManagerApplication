@@ -84,6 +84,11 @@
           "en": "When adding breaks, ceremonies and other schedule items, the times are prefilled more sensibly."
         },
         {
+          "type": "improved",
+          "de": "Die App hat jetzt das SwimResults-Logo als Symbol (Fenster, Taskleiste, Dock, Installer).",
+          "en": "The app now has the SwimResults logo as its icon (window, taskbar, Dock, installer)."
+        },
+        {
           "type": "fixed",
           "de": "Zeiten unter einer Sekunde wurden als „NaN“ angezeigt.",
           "en": "Times under one second were shown as “NaN”."
