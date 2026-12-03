@@ -9,6 +9,7 @@ import {OmegaService} from '../../core/service/omega.service';
 import {ElectronService} from '../../core/service/electron.service';
 import {MeetingImpl} from '@swimresults/angular';
 import {TranslatePipe} from '@ngx-translate/core';
+import {ReleaseNotesService} from '../../core/release-notes/release-notes.service';
 
 @Component({
     selector: 'app-status-bar',
@@ -25,6 +26,7 @@ export class StatusBarComponent implements OnDestroy {
     private importService = inject(ImportService)
     private currentMeetingService = inject(CurrentMeetingService)
     private electronService = inject(ElectronService)
+    private releaseNotes = inject(ReleaseNotesService)
 
     algeStateSubscription: Subscription;
     omegaStateSubscription: Subscription;
@@ -92,6 +94,10 @@ export class StatusBarComponent implements OnDestroy {
             default:
                 return StatusBarStatus.UNKNOWN;
         }
+    }
+
+    openReleaseNotes() {
+        void this.releaseNotes.openHistory();
     }
 
     private async loadAppVersion() {

@@ -16,6 +16,7 @@ import {LineupPromptService} from './lineup/service/lineup-prompt.service';
 import {LineupRulesService} from './lineup/service/lineup-rules.service';
 import {MeetingSettingsSyncService} from './core/settings-sync/meeting-settings-sync.service';
 import {DisplayConfigService} from './display/service/display-config.service';
+import {ReleaseNotesService} from './core/release-notes/release-notes.service';
 
 @Component({
   selector: 'app-root',
@@ -31,6 +32,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private lineupRules = inject(LineupRulesService);
   private settingsSync = inject(MeetingSettingsSyncService);
   private displayConfig = inject(DisplayConfigService);
+  private releaseNotes = inject(ReleaseNotesService);
 
   isDisplayMode = false;
   private navigationSubscription?: Subscription;
@@ -52,6 +54,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.settingsSync.register(this.lineupRules);
     this.settingsSync.register(this.displayConfig);
     this.settingsSync.start();
+    // Shows the release notes of a new version once; main window only.
+    void this.releaseNotes.showOnStart();
 
     console.log('[AppComponent] ngOnInit - Current router URL:', this.router.url);
 

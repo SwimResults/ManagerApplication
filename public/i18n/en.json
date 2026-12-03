@@ -1310,5 +1310,21 @@
             "KEEP_MINE": "Keep my version"
         },
         "WARNINGS": "Notes from the last upload:"
+    },
+    "RELEASE_NOTES": {
+        "TITLE": "Release notes",
+        "WHATS_NEW": "What's new in this version",
+        "VERSION": "Version {{version}}",
+        "NEXT": "Upcoming version",
+        "TYPE": {
+            "IMPORTANT": "Important",
+            "NEW": "New",
+            "IMPROVED": "Improved",
+            "FIXED": "Fixed"
+        },
+        "EMPTY": "No release notes available.",
+        "REOPEN_HINT": "Open them again any time from the version number at the bottom right.",
+        "CLOSE": "Close",
+        "OPEN": "Show release notes"
     }
 }

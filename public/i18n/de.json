@@ -1314,5 +1314,21 @@
             "KEEP_MINE": "Meine Version behalten"
         },
         "WARNINGS": "Hinweise beim letzten Hochladen:"
+    },
+    "RELEASE_NOTES": {
+        "TITLE": "Versionshinweise",
+        "WHATS_NEW": "Neu in dieser Version",
+        "VERSION": "Version {{version}}",
+        "NEXT": "Kommende Version",
+        "TYPE": {
+            "IMPORTANT": "Wichtig",
+            "NEW": "Neu",
+            "IMPROVED": "Verbessert",
+            "FIXED": "Behoben"
+        },
+        "EMPTY": "Keine Versionshinweise vorhanden.",
+        "REOPEN_HINT": "Jederzeit wieder über die Versionsnummer unten rechts.",
+        "CLOSE": "Schließen",
+        "OPEN": "Versionshinweise anzeigen"
     }
 }
