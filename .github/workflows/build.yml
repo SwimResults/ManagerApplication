@@ -1,51 +1,125 @@
 name: Build/release
 
+# Versions, tags and releases: docs/plans/releases.md
+#   master  → release vX.Y.Z (once per package.json version), tag created here
+#   develop → prerelease "dev", updated in place, version X.Y.Z-devN set in the job only
+#   other   → build + tests, workflow artifact for 7 days
 on:
   push:
     branches:
-      - '**'     # any branch
-    tags:
-      - 'v*'     # e.g., v1.0.0
+      - '**'
   workflow_dispatch:
 
-jobs:
-  release:
-    runs-on: ${{ matrix.os }}
+permissions:
+  contents: write   # create/move tags and releases
 
-    strategy:
-      matrix:
-        os: [windows-2022]
+concurrency:
+  group: build-${{ github.ref }}
+  # a newer push supersedes a running dev/feature build; master builds always finish
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  build:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tags and history for the dev version number
 
-      - name: Install Node.js, NPM and Yarn
+      - name: Install Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 23
 
+      - name: Determine version
+        id: version
+        run: node scripts/ci-version.js
+
+      - name: Check release notes
+        run: |
+          if [ "${{ steps.version.outputs.kind }}" = release ] && [ "${{ steps.version.outputs.release }}" = true ]; then
+            node scripts/release-notes.js check --release "${{ steps.version.outputs.version }}"
+          else
+            node scripts/release-notes.js check
+          fi
+
+      - name: Set version ${{ steps.version.outputs.version }}
+        run: npm version "${{ steps.version.outputs.version }}" --no-git-tag-version --allow-same-version
+
       - name: Install dependencies
         run: npm install
+
+      - name: Tests
+        run: |
+          npm run test:scripts
+          npm run test:ci
 
       - name: Build Angular app
         run: npm run build
 
-      - name: NPM MAKE
+      - name: Make Windows installer
         run: npm run make-win32
 
-      - name: Upload build artifacts
+      - name: Collect installer
+        id: files
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          setup=$(find out/make -name '*Setup.exe' | head -n 1)
+          [ -n "$setup" ] || { echo "::error::no Setup.exe in out/make"; exit 1; }
+          mkdir -p dist-release
+          cp "$setup" "dist-release/SwimResultsManager-$version-Setup.exe"
+          if [ "${{ steps.version.outputs.kind }}" = dev ]; then
+            cp "$setup" dist-release/SwimResultsManager-dev-Setup.exe
+          else
+            cp "$setup" dist-release/SwimResultsManager-Setup.exe
+          fi
+          ls -l dist-release
+
+      - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: swim-results-manager-win32-build
-          path: out/make
+          name: SwimResultsManager-${{ steps.version.outputs.version }}-win32
+          path: dist-release/SwimResultsManager-${{ steps.version.outputs.version }}-Setup.exe
+          retention-days: 7
 
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
-        with:
-          files: |
-            out/make/**/*.exe
-            out/make/**/*.zip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish dev release
+        if: steps.version.outputs.kind == 'dev'
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          node scripts/release-notes.js render next --dev "$version" "$GITHUB_SHA" > release-body.md
+          git tag -f dev "$GITHUB_SHA"
+          git push -f origin refs/tags/dev
+          if gh release view dev > /dev/null 2>&1; then
+            gh release view dev --json assets -q '.assets[].name' | while read -r asset; do
+              gh release delete-asset dev "$asset" -y
+            done
+            gh release edit dev --title "Dev build $version" --notes-file release-body.md --prerelease --latest=false
+          else
+            gh release create dev --verify-tag --prerelease --latest=false --title "Dev build $version" --notes-file release-body.md
+          fi
+          gh release upload dev dist-release/*.exe --clobber
+          echo "Dev release updated: $version" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish release
+        if: steps.version.outputs.kind == 'release' && steps.version.outputs.release == 'true'
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          node scripts/release-notes.js render "$version" > release-body.md
+          git tag "v$version" "$GITHUB_SHA"
+          git push origin "refs/tags/v$version"
+          gh release create "v$version" --verify-tag --latest --title "SwimResults Manager $version" --notes-file release-body.md dist-release/*.exe
+          echo "Released v$version" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Release already exists
+        if: steps.version.outputs.kind == 'release' && steps.version.outputs.release != 'true'
+        run: |
+          msg="v${{ steps.version.outputs.version }} is already released; bump the version in package.json to publish a new release."
+          echo "::warning::$msg"
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
