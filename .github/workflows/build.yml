@@ -110,8 +110,14 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain" login.keychain-db
           rm "$RUNNER_TEMP/certificate.p12"
-          identity=$(security find-identity -v -p codesigning "$keychain" | grep -o '"Developer ID Application[^"]*"' | head -n 1 | tr -d '"')
-          [ -n "$identity" ] || { echo "::error::MACOS_CERTIFICATE has no 'Developer ID Application' identity"; exit 1; }
+          identities=$(security find-identity -v -p codesigning "$keychain" || true)
+          identity=$(echo "$identities" | grep -o '"Developer ID Application[^"]*"' | head -n 1 | tr -d '"' || true)
+          if [ -z "$identity" ]; then
+            # only the certificate types, not names or team IDs (the logs of a public repo are public)
+            found=$(echo "$identities" | grep -o '"[^:"]*:' | tr -d '":' | sort -u | paste -sd ', ' - || true)
+            echo "::error::MACOS_CERTIFICATE has no 'Developer ID Application' certificate (found: ${found:-none}). An 'Apple Development' certificate can't sign apps for download; see docs/releases.md#macos."
+            exit 1
+          fi
           echo "APPLE_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
           if [ -n "$APPLE_API_KEY_P8" ]; then
             echo "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
