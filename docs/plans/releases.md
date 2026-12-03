@@ -212,3 +212,14 @@ how to release); plan status → implemented.
 Release PR `develop` → `master`: `next` → `1.0.0` (or the decided version), date, summary, `package.json` bump. After
 the merge: `v1.0.0` tag and release exist, notes in both languages, stable "latest" link works logged out, the app
 shows the notes once. Then `develop` continues with a new `next` entry from the next user-visible PR.
+
+### Addendum — macOS build (2026-12-03)
+
+Asked for before the first release: a downloadable macOS build (no App Store). Done: universal `.dmg` (Intel + Apple
+Silicon) built in parallel to Windows; the workflow is now `check` → `build` (Windows, macOS) → `publish`, so both
+installers land in the same release. Signing is automatic: ad hoc without secrets (users confirm once in Privacy &
+Security, the release text says how), Developer ID + notarization once the Apple secrets exist. Details and the setup
+steps: [../releases.md](../releases.md#macos). Problems solved on the way: per-arch `serialport` rebuild (skipped,
+universal prebuild), per-arch ad-hoc re-signing by the fuses plugin (off, signed once after the merge), and the whole
+project folder in `app.asar` (2 GB locally; now an ignore list, 77 MB).
+

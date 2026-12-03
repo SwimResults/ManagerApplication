@@ -64,6 +64,11 @@
           "en": "Release notes: after an update the app shows once what is new. Open them again any time from the version number at the bottom right."
         },
         {
+          "type": "new",
+          "de": "Die App gibt es jetzt auch für macOS (Intel und Apple Silicon) als .dmg zum Herunterladen.",
+          "en": "The app is now also available for macOS (Intel and Apple Silicon) as a .dmg download."
+        },
+        {
           "type": "improved",
           "de": "Neues Aussehen wie ein Desktop-Programm, mit dunklem Modus nach der Systemeinstellung und einer übersichtlich gruppierten Seitenleiste.",
           "en": "A new desktop-style look, with dark mode following the system setting and a sidebar grouped by task."
