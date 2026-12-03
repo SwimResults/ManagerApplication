@@ -1,6 +1,6 @@
 name: Build/release
 
-# Versions, tags and releases: docs/plans/releases.md
+# Versions, tags and releases: docs/releases.md
 #   master  → release vX.Y.Z (once per package.json version), tag created here
 #   develop → prerelease "dev", updated in place, version X.Y.Z-devN set in the job only
 #   other   → build + tests, workflow artifact for 7 days

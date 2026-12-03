@@ -4,6 +4,13 @@ Desktop app for **swimming meet organisers and result services** to run their me
 
 ![screenshot](https://github.com/user-attachments/assets/13c5fbe9-b6d9-4037-9507-238536c92bc8)
 
+## Download
+
+Windows installer, no GitHub login needed:
+
+- **Latest release:** [SwimResultsManager-Setup.exe](https://github.com/SwimResults/ManagerApplication/releases/latest/download/SwimResultsManager-Setup.exe) · [all releases and notes](https://github.com/SwimResults/ManagerApplication/releases)
+- **Dev build** (`develop`, not for meetings): [SwimResultsManager-dev-Setup.exe](https://github.com/SwimResults/ManagerApplication/releases/download/dev/SwimResultsManager-dev-Setup.exe)
+
 ## What it does
 
 **Implemented**
@@ -35,7 +42,7 @@ Desktop app for **swimming meet organisers and result services** to run their me
 | Hardware I/O | `node:dgram` (ALGE UDP), `serialport` 13 (OMEGA serial) |
 | Local server | Express 5 on `127.0.0.1:3000` serves the built Angular app inside Electron |
 | Tests | Karma + Jasmine |
-| CI | GitHub Actions ([build.yml](.github/workflows/build.yml)): Windows build on every push; `v*` tags publish a GitHub Release |
+| CI | GitHub Actions ([build.yml](.github/workflows/build.yml)): Windows build and tests on every push; `develop` updates the `dev` prerelease, `master` publishes `vX.Y.Z` with release notes ([docs/releases.md](docs/releases.md)) |
 
 Backend: the SwimResults microservices (meeting, athlete, start, import, user), configured in [`src/environments/`](src/environments/).
 
