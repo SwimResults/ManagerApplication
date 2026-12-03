@@ -3,7 +3,7 @@
 // Format and rules: docs/releases.md. No dependencies, so CI can run it before `npm install`.
 //
 //   node scripts/release-notes.js check [--release <version>]
-//   node scripts/release-notes.js render <version|next> [--dev <devVersion> <sha>]
+//   node scripts/release-notes.js render <version|next> [--dev <devVersion> <sha>] [--mac-unsigned]
 
 const fs = require('fs');
 const path = require('path');
@@ -80,7 +80,7 @@ function renderLang(entry, lang, label) {
 }
 
 /** Markdown body of the GitHub release for `version` ("next" for dev builds). */
-function render(data, version, dev) {
+function render(data, version, dev, options = {}) {
   const entry = data.releases.find((r) => r.version === version);
   const lines = [];
   if (dev) {
@@ -93,10 +93,14 @@ function render(data, version, dev) {
     const label = (l) => version === 'next' ? NEXT_TITLE[l] : `${TITLE[l]} ${version}`;
     for (const l of LANGS) lines.push(...renderLang(entry, l, label(l)));
   }
-  const setup = dev
-    ? `${REPO}/releases/download/dev/SwimResultsManager-dev-Setup.exe`
-    : `${REPO}/releases/latest/download/SwimResultsManager-Setup.exe`;
-  lines.push('---', '', `Download (Windows): ${setup}`);
+  const base = dev ? `${REPO}/releases/download/dev/SwimResultsManager-dev` : `${REPO}/releases/latest/download/SwimResultsManager`;
+  lines.push('---', '',
+    `- Windows: ${base}-Setup.exe`,
+    `- macOS (Intel + Apple Silicon): ${base}-mac.dmg`);
+  if (options.macUnsigned) {
+    lines.push('', '> macOS: not notarized yet. On first start: System Settings → Privacy & Security → "Open Anyway".',
+      '> macOS: noch nicht notarisiert. Beim ersten Start: Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“.');
+  }
   return lines.join('\n') + '\n';
 }
 
@@ -124,10 +128,10 @@ function main(argv) {
   if (cmd === 'render' && args[0]) {
     const i = args.indexOf('--dev');
     const dev = i >= 0 ? {version: args[i + 1], sha: args[i + 2] || ''} : undefined;
-    process.stdout.write(render(load(), args[0], dev));
+    process.stdout.write(render(load(), args[0], dev, {macUnsigned: args.includes('--mac-unsigned')}));
     return 0;
   }
-  console.error('usage: release-notes.js check [--release <version>] | render <version|next> [--dev <devVersion> <sha>]');
+  console.error('usage: release-notes.js check [--release <version>] | render <version|next> [--dev <devVersion> <sha>] [--mac-unsigned]');
   return 2;
 }
 

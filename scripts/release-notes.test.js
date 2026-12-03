@@ -40,6 +40,13 @@ test('render: both languages, sections in fixed order, stable download link', ()
   assert.ok(md.indexOf('### Important') < md.indexOf('### Fixed'));
   assert.ok(md.includes('- Behoben A') && md.includes('Summary'));
   assert.ok(md.includes('/releases/latest/download/SwimResultsManager-Setup.exe'));
+  assert.ok(md.includes('/releases/latest/download/SwimResultsManager-mac.dmg'));
+  assert.ok(!md.includes('Open Anyway'));
+});
+
+test('render: hint for unsigned macOS builds', () => {
+  const md = render({releases: [entry('1.0.0')]}, '1.0.0', undefined, {macUnsigned: true});
+  assert.ok(md.includes('Open Anyway') && md.includes('Dennoch öffnen'));
 });
 
 test('render dev: header with version and short sha, dev download link', () => {
@@ -47,6 +54,7 @@ test('render dev: header with version and short sha, dev download link', () => {
   assert.ok(md.includes('`1.0.0-dev5` (`abcdef1`)'));
   assert.ok(md.includes('## Upcoming version') && md.includes('## Kommende Version'));
   assert.ok(md.includes('/releases/download/dev/SwimResultsManager-dev-Setup.exe'));
+  assert.ok(md.includes('/releases/download/dev/SwimResultsManager-dev-mac.dmg'));
 });
 
 test('render without an entry says so', () => {

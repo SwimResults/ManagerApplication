@@ -8,11 +8,14 @@ Releases are public; no GitHub login needed.
 
 | What | Link |
 |---|---|
-| Latest release (Windows installer) | https://github.com/SwimResults/ManagerApplication/releases/latest/download/SwimResultsManager-Setup.exe |
-| Current dev build (`develop`, not for meetings) | https://github.com/SwimResults/ManagerApplication/releases/download/dev/SwimResultsManager-dev-Setup.exe |
+| Latest release, Windows | https://github.com/SwimResults/ManagerApplication/releases/latest/download/SwimResultsManager-Setup.exe |
+| Latest release, macOS (Intel + Apple Silicon) | https://github.com/SwimResults/ManagerApplication/releases/latest/download/SwimResultsManager-mac.dmg |
+| Dev build (`develop`, not for meetings), Windows | https://github.com/SwimResults/ManagerApplication/releases/download/dev/SwimResultsManager-dev-Setup.exe |
+| Dev build, macOS | https://github.com/SwimResults/ManagerApplication/releases/download/dev/SwimResultsManager-dev-mac.dmg |
 | All releases | https://github.com/SwimResults/ManagerApplication/releases |
 
-Each release also has the installer under its versioned name, `SwimResultsManager-<version>-Setup.exe`.
+Each release also has the installers under their versioned names, `SwimResultsManager-<version>-Setup.exe` and
+`SwimResultsManager-<version>-mac.dmg`.
 
 ## Versions
 
@@ -27,8 +30,12 @@ Each release also has the installer under its versioned name, `SwimResultsManage
 
 ## What CI does (`.github/workflows/build.yml`)
 
-Every push: version (`scripts/ci-version.js`), release notes check, `npm run test:scripts`, `npm run test:ci`, build,
-Windows installer, workflow artifact (installer only, 7 days, needs a login).
+Every push, three jobs:
+1. `check` (Linux): version (`scripts/ci-version.js`), release notes check, `npm run test:scripts`.
+2. `build`, in parallel on Windows (`npm run test:ci`, `make-win32` → Squirrel `Setup.exe`) and macOS (`make-mac` →
+   universal `.dmg`, see [macOS](#macos)); each uploads its installer as a workflow artifact (7 days, needs a login).
+3. `publish` (Linux, `develop` and new `master` versions only): collects both installers and updates the release, so
+   the two builds never write to the same release at once.
 
 | Branch | Publishes |
 |---|---|
@@ -38,6 +45,38 @@ Windows installer, workflow artifact (installer only, 7 days, needs a login).
 
 CI never commits; it only creates `vX.Y.Z` and moves `dev`. A newer push cancels a running build of the same branch,
 except on `master`.
+
+## macOS
+
+`npm run make-mac` (macOS only) builds one universal app for Intel and Apple Silicon and packs it into a `.dmg`
+([`forge.config.js`](../forge.config.js)). What makes it work:
+- `serialport` is not rebuilt on macOS (`rebuildConfig`): its N-API prebuild is already x64+arm64, and a per-arch rebuild
+  produces different files that can't be merged. `osxUniversal.x64ArchFiles` allows that one identical file.
+- The fuses plugin doesn't re-sign per arch (`resetAdHocDarwinSignature: false`); the merged app is signed once.
+- `packagerConfig.ignore` keeps sources, caches and docs out of `app.asar` (on Windows too).
+
+**Signing**, chosen automatically in CI:
+
+| Secrets set | Result | What users see |
+|---|---|---|
+| none (today) | ad-hoc signature (`postPackage` hook) | macOS blocks the first start: System Settings → Privacy & Security → "Open Anyway" (once). The release text says so. |
+| `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD` | signed with the Developer ID, hardened runtime | still blocked on download (not notarized) |
+| plus `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` | signed **and notarized** (ticket stapled) | opens normally |
+
+Setting up signing (once, needs the Apple Developer account; only the Account Holder can create a Developer ID
+certificate):
+1. **Certificate:** in Xcode → Settings → Accounts → (team) → Manage Certificates → "+" → **Developer ID
+   Application** (or developer.apple.com → Certificates). In Keychain Access export it *with its private key* as
+   `.p12` with a password. Then `base64 -i DeveloperID.p12 | pbcopy` → repository secret `MACOS_CERTIFICATE`;
+   the password → `MACOS_CERTIFICATE_PASSWORD`.
+2. **Notarization key:** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys →
+   "+" (access: Developer). Download the `.p8` once; its full text → `APPLE_API_KEY_P8`, the Key ID →
+   `APPLE_API_KEY_ID`, the Issuer ID (above the list) → `APPLE_API_ISSUER`.
+3. Secrets go in GitHub → repository Settings → Secrets and variables → Actions. Never in a file in the repo.
+4. The next build signs and notarizes; the job "Check macOS signature" runs `spctl --assess` and `stapler validate`.
+
+Locally: `APPLE_SIGN_IDENTITY="Developer ID Application: …" npm run make-mac` signs with a certificate from your
+keychain; without it the app is signed ad hoc. The app has no own icon yet (Electron's default on both platforms).
 
 ## Release notes
 
