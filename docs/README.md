@@ -8,7 +8,8 @@
 | [ipc-communication.md](ipc-communication.md) | touching multi-window sync / `alge:*` and `display:*` channels |
 | [display.md](display.md) | live display (projector, TV, LED wall): concepts, data flow, scenes, rendering, config format, presets, IPC, how to add columns/scenes/fields |
 | [plans/display.md](plans/display.md) | the display's implementation plan (implemented): decisions and deviations per step |
-| [plans/releases.md](plans/releases.md) | releases plan (planned): versions, tags, dev/master publishing, bilingual release notes on GitHub and in the app |
+| [releases.md](releases.md) | versions, CI releases (`dev` from `develop`, `vX.Y.Z` from `master`), download links, release notes format and writing rules, how to release |
+| [plans/releases.md](plans/releases.md) | the releases plan (implemented): decisions and deviations per step |
 | [protocols/omega-osm6.md](protocols/omega-osm6.md) | OMEGA serial parsing (`omega.service.ts`), serial framing in `main.js` |
 | [protocols/samples/osm6-example-heat.txt](protocols/samples/osm6-example-heat.txt) | a real labelled OSM6 capture of one heat, for testing the parser |
 

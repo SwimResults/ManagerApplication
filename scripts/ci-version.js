@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// CI: which version a build gets and whether it is published. Rules: docs/plans/releases.md ("Versioning").
+// CI: which version a build gets and whether it is published. Rules: docs/releases.md ("Versions").
 //
 //   master   → package.json version; release = true unless tag v<version> already exists
 //   develop  → <base>-dev<N>: base = package.json version, or the next minor if v<version> is already released;

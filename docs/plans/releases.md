@@ -1,6 +1,7 @@
 # Plan: versioned releases and bilingual release notes
 
-Status: **in progress** (steps 1–2 done, step 3 in review, 2026-12-03) · Created 2026-12-03 · Repo: ManagerApplication (no backend change)
+Status: **in progress** (steps 1–4 done, 2026-12-03; step 5 = first release). Current behaviour and reference:
+[../releases.md](../releases.md) · Created 2026-12-03 · Repo: ManagerApplication (no backend change)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md), [../design.md](../design.md),
 [../feature-development.md](../feature-development.md) (dialogs).
@@ -175,7 +176,7 @@ Planned:
 Pure functions + specs, `ReleaseNotesService`, dialog, show-once on start, status bar click, i18n keys. Docs:
 `docs/architecture.md` (code map), `docs/feature-development.md` (release notes rule, link to this plan).
 
-### Step 3 — CI workflow (in review)
+### Step 3 — CI workflow ✅ (2026-12-03)
 
 Done: `.github/workflows/build.yml` rewritten; version decision in `scripts/ci-version.js` (pure `decide()`, tested in
 `test:scripts`), so it can be tried locally: `node scripts/ci-version.js develop`. Deviations:
@@ -185,16 +186,24 @@ Done: `.github/workflows/build.yml` rewritten; version decision in `scripts/ci-v
   (`0.3.3-dev2xx`); this ends with step 5.
 - Only the Squirrel `Setup.exe` is published (no `.nupkg`/`RELEASES`: there are no automatic updates).
 - The workflow artifact holds only the installer (166 MB instead of 310 MB) for 7 days on every branch.
-- Checked: feature-branch run (version, notes check, 385 tests on Windows, installer collected, no release).
-  Pending: the `dev` release after the merge into `develop`.
+- Checked: feature-branch run (version, notes check, 385 tests on Windows, installer collected, no release), and the
+  first `develop` run: prerelease "Dev build 0.3.3-dev209", tag `dev` on the merge commit, both installers
+  (166 MB), download without login (HTTP 200), notes rendered. The in-place update is checked with the next push to
+  `develop` (merge of step 4).
 
 Planned:
 Rewrite `build.yml` as designed (test, version, build, `dev` release on `develop`, `vX.Y.Z` release on `master`,
 stable asset names, 7-day artifacts for other branches). Verify on `develop`: `dev` release appears, app shows
 `…-devN`, download works logged out, second push replaces the assets instead of adding a release.
 
-### Step 4 — Rule and docs
+### Step 4 — Rule and docs ✅ (2026-12-03)
 
+Done: `docs/releases.md` (downloads, versions, CI, notes format and writing rules, app behaviour, how to release,
+hotfix); `AGENTS.md` (read-on-demand link, release notes rule, branch rule corrected: feature PRs target `develop`,
+`develop` → `master` only as a release PR); README download section and CI row; code/doc pointers moved from this plan
+to `docs/releases.md`.
+
+Planned:
 `AGENTS.md` rule "Writing the notes" + release procedure; `docs/releases.md` (current behaviour: versions, tags, links,
 how to release); plan status → implemented.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Release notes (public/release-notes.json): validate and render the GitHub release body.
-// Format and rules: docs/plans/releases.md. No dependencies, so CI can run it before `npm install`.
+// Format and rules: docs/releases.md. No dependencies, so CI can run it before `npm install`.
 //
 //   node scripts/release-notes.js check [--release <version>]
 //   node scripts/release-notes.js render <version|next> [--dev <devVersion> <sha>]

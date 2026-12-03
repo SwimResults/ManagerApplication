@@ -1,5 +1,5 @@
 // Release notes (public/release-notes.json): which notes to show for which app version. Pure and tested.
-// File format and rules: docs/plans/releases.md; the file is validated by scripts/release-notes.js check.
+// File format and rules: docs/releases.md; the file is validated by scripts/release-notes.js check.
 
 export type ReleaseNoteLang = 'de' | 'en';
 export type ReleaseNoteType = 'important' | 'new' | 'improved' | 'fixed';

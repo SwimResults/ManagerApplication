@@ -73,7 +73,7 @@ the result to an optional `Subject`. **Snackbars:** `ui/snack-bar.service.ts` (d
 
 **Release notes:** a change users notice adds an item (German and English) to the `next` entry of
 [`public/release-notes.json`](../public/release-notes.json); check with `npm run release-notes:check`. Format and
-rules: [plans/releases.md](plans/releases.md).
+rules: [releases.md](releases.md).
 
 ## Auth and permissions
 
