@@ -1,6 +1,6 @@
 # Plan: versioned releases and bilingual release notes
 
-Status: **planned** · Created 2026-12-03 · Repo: ManagerApplication (no backend change)
+Status: **in progress** (step 1 done, 2026-12-03) · Created 2026-12-03 · Repo: ManagerApplication (no backend change)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md), [../design.md](../design.md),
 [../feature-development.md](../feature-development.md) (dialogs).
@@ -146,8 +146,14 @@ for the GitHub release body. German and English sit **side by side per item**, s
 
 Each step is one PR into `develop` (branch `feature/release-<n>-…`), builds and passes `npm run test:ci`.
 
-### Step 1 — Release notes data and script
+### Step 1 — Release notes data and script ✅ (2026-12-03)
 
+Done: `public/release-notes.json` with the `next` entry (changes since 0.3.3, July 2026: the incident dialog and PRs
+#1–#18; 0.3.x builds were already in use at meetings, so earlier work is not listed). `scripts/release-notes.js`
+(`check`, `render`), `npm run release-notes:check`, `npm run test:scripts` (Node test runner, 7 tests). The file is
+copied to the build output like `public/i18n`.
+
+Planned:
 `public/release-notes.json` with the `next` entry: the agent writes the notes for everything since 0.3.3 (from the
 merged PRs #1–#18 and the commits on `develop` since `master`; grouped, user-facing, de + en). `scripts/release-notes.js`
 (`check`, `render`) and `npm run release-notes:check`. No CI change yet.

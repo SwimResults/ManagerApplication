@@ -1,0 +1,89 @@
+{
+  "releases": [
+    {
+      "version": "next",
+      "date": null,
+      "summary": {
+        "de": "Neue Live-Anzeige für Beamer und LED-Wand, manuelle Zeitnahme, Startlisten-Regeln für Vor- und Ausscheidungsläufe, Veranstaltungen anlegen und verwalten, und Einstellungen, die je Veranstaltung mit dem Server abgeglichen werden.",
+        "en": "A new live display for projectors and LED walls, manual timing, start list rules for qualification and elimination heats, creating and managing meetings, and settings that are synced with the server per meeting."
+      },
+      "items": [
+        {
+          "type": "important",
+          "de": "Anzeige-Profile gehören jetzt zu einer Veranstaltung und werden mit dem Server abgeglichen. Bisherige Profile werden für Veranstaltungen ohne eigene Profile übernommen. Hat der Server schon Profile, gelten diese, und die alten Profile lassen sich auf der Seite Anzeige exportieren.",
+          "en": "Display profiles now belong to a meeting and are synced with the server. Existing profiles are taken over for meetings without their own profiles. If the server already has profiles, those apply, and the old profiles can be exported on the Display page."
+        },
+        {
+          "type": "new",
+          "de": "Live-Anzeige für Beamer, Fernseher und LED-Wand: Profile mit Spalten, Farben und Schriften, Szenen (Live, Ergebnis, nächster Lauf, Pause, Logo, eigene Texte), automatischer Szenenwechsel, mehrere Fenster und Bildschirme, Vorlagen und Export/Import (.srdisplay).",
+          "en": "Live display for projectors, TVs and LED walls: profiles with columns, colours and fonts, scenes (live, results, next heat, break, logo, own texts), automatic scene changes, several windows and screens, presets and export/import (.srdisplay)."
+        },
+        {
+          "type": "new",
+          "de": "Seite Anzeige: Profile bearbeiten mit Live-Vorschau, Anzeigen öffnen und den Bildschirmen zuordnen.",
+          "en": "Display page: edit profiles with a live preview, open displays and assign them to screens."
+        },
+        {
+          "type": "new",
+          "de": "Meldezeit-Wettbewerb: Wer am nächsten an seiner Meldezeit schwimmt, gewinnt. Die Anzeige zeigt die Differenz zur Meldezeit schon während des Laufs; dazu gibt es eine eigene Vorlage.",
+          "en": "Target-time races: whoever swims closest to their registration time wins. The display shows the difference to the registration time while the heat is running; there is a preset for it."
+        },
+        {
+          "type": "new",
+          "de": "World-Aquatics-Punkte in der Anzeige, berechnet aus der Endzeit und der Bahnlänge der Veranstaltung.",
+          "en": "World Aquatics points on the display, calculated from the final time and the meeting's pool length."
+        },
+        {
+          "type": "new",
+          "de": "Manuelle Zeitnahme: Lauf auswählen, starten, Zeiten je Bahn stoppen oder eintippen und an SwimResults senden, ohne ALGE- oder OMEGA-Anlage. Auf Wunsch werden die Daten zusätzlich als OMEGA OSM6 über eine serielle Schnittstelle ausgegeben.",
+          "en": "Manual timing: select a heat, start it, stop or type the times per lane and send them to SwimResults, without ALGE or OMEGA hardware. Optionally the data is also sent as OMEGA OSM6 over a serial port."
+        },
+        {
+          "type": "new",
+          "de": "Startlisten-Regeln für Vor-, Zwischen- und Ausscheidungsläufe: Die App schlägt die Startliste vor (Punkte oder Zeit, Bahnen, Lagen), zeigt Gleichstände an der Grenze zur Auswahl und bietet nach einem beendeten Lauf an, den nächsten vorzubereiten. Übernommen wird nur nach Bestätigung.",
+          "en": "Start list rules for qualification, semi-final and elimination heats: the app proposes the start list (points or time, lanes, styles), shows ties at the cut for you to resolve, and offers to prepare the next heat after a finished one. Nothing is applied without confirmation."
+        },
+        {
+          "type": "new",
+          "de": "Eigene Lage je Start (z. B. für Lagen-Ausscheidungen): auf der Seite Startlisten einstellbar, in Startlisten und Anzeige sichtbar, Punkte werden für die geschwommene Lage berechnet.",
+          "en": "Own style per start (e.g. for medley eliminations): set on the Start lists page, shown in start lists and on the display, points are calculated for the style swum."
+        },
+        {
+          "type": "new",
+          "de": "Veranstaltungen anlegen (geführt, auch als neue Ausgabe einer bisherigen Veranstaltung) und die ausgewählte Veranstaltung bearbeiten. Neue Veranstaltungen werden von einem Admin geprüft.",
+          "en": "Create meetings (guided, also as the next edition of an earlier meeting) and edit the selected meeting. New meetings are reviewed by an admin."
+        },
+        {
+          "type": "new",
+          "de": "Startlisten-Regeln und Anzeige-Profile werden je Veranstaltung mit dem Server abgeglichen, sodass mehrere Rechner dieselben Einstellungen nutzen. Ein Symbol zeigt den Stand; bei unterschiedlichen Änderungen entscheidest du, welche Version gilt.",
+          "en": "Start list rules and display profiles are synced with the server per meeting, so several computers use the same settings. A badge shows the state; if both sides changed, you choose which version applies."
+        },
+        {
+          "type": "improved",
+          "de": "Neues Aussehen wie ein Desktop-Programm, mit dunklem Modus nach der Systemeinstellung und einer übersichtlich gruppierten Seitenleiste.",
+          "en": "A new desktop-style look, with dark mode following the system setting and a sidebar grouped by task."
+        },
+        {
+          "type": "improved",
+          "de": "Anzeige-Seite und Anzeige-Steuerung öffnen mit dem zuletzt benutzten Profil.",
+          "en": "The Display page and the display control open with the last used profile."
+        },
+        {
+          "type": "improved",
+          "de": "Beim Eintragen von Pausen, Siegerehrungen und anderen Programmpunkten im Zeitplan sind die Zeiten sinnvoller vorbelegt.",
+          "en": "When adding breaks, ceremonies and other schedule items, the times are prefilled more sensibly."
+        },
+        {
+          "type": "fixed",
+          "de": "Zeiten unter einer Sekunde wurden als „NaN“ angezeigt.",
+          "en": "Times under one second were shown as “NaN”."
+        },
+        {
+          "type": "fixed",
+          "de": "Die Wettkampf-Seite lud bei Wettkämpfen ohne Starts endlos.",
+          "en": "The event page kept loading for events without starts."
+        }
+      ]
+    }
+  ]
+}

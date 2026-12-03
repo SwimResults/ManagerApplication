@@ -21,7 +21,9 @@
         "electron-build-local": "ng build --base-href ./ --configuration development && electron .",
         "package": "electron-forge package",
         "make": "electron-forge make",
-        "make-win32": "electron-forge make --platform win32"
+        "make-win32": "electron-forge make --platform win32",
+        "release-notes:check": "node scripts/release-notes.js check",
+        "test:scripts": "node --test scripts/release-notes.test.js"
     },
     "private": true,
     "dependencies": {
