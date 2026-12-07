@@ -1,6 +1,6 @@
 # Live display (projector, TV, LED wall)
 
-Last reviewed: 2026-12-01
+Last reviewed: 2026-12-07
 
 The display shows the running heat, results, the next heat and break screens on any number of extra windows
 (projector, TV, LED wall). Every window uses a **profile** that sets the look, the layout and the automatic flow;
@@ -36,6 +36,7 @@ services and components are thin.
 | `functions/display-config.functions.ts` | `resolveProfile`, `applyFinalOverrides`, `diffProfile`, `setIn`, schema validation, `migrateDisplayConfig`, export/import |
 | `functions/display-scene.functions.ts` | `autoScene`, `currentScene`, shortcut keys |
 | `functions/display-render.functions.ts` | canvas box, layout metrics, rows/columns per scene, cell texts, fills, fonts, countdown |
+| `functions/display-store.functions.ts` | the local file `display-config.json` (version 2): profile sets per meeting, sync state, windows; `parseDisplayStore` (incl. migration from version 1), effective config of a meeting |
 | `functions/display-window.functions.ts` | suggested screen, remembered assignment per screen |
 | `functions/display-demo.functions.ts` | demo heat (`createDemoModel`) and time-lapse race (`simulateRace`) |
 | `service/display-data.service.ts` | builds the model in the main window (timing, finish snapshot, API, live status) |
@@ -247,8 +248,10 @@ everything else is cleaned (`PROFILE_SCHEMA` in `display-config.functions.ts`): 
 dropped and reported as warnings, profiles without id/name or with a preset/duplicate id are dropped. `main.js` only
 checks the envelope and writes atomically (temp file + rename).
 
-**Versions:** raise `DISPLAY_CONFIG_VERSION` and add a migration `DISPLAY_MIGRATIONS[oldVersion]` (raw object in,
-raw object out). Older files are migrated step by step on load and import.
+**Versions:** there are two. The **profile set** (`.srdisplay` export, server data) has `DISPLAY_CONFIG_VERSION` (1):
+raise it and add a migration `DISPLAY_MIGRATIONS[oldVersion]` (raw object in, raw object out); older sets are migrated
+step by step on load, import and download. The **local file** has `DISPLAY_STORE_VERSION` (2, in
+`display-store.functions.ts`); `parseDisplayStore()` converts older files (version 1 → `unassigned`, see above).
 
 **Export/import:** `.srdisplay` = `{format, version, exportedAt, profiles}` (one or all profiles; exporting a preset
 writes a profile `basedOn` it). On export, `main.js` embeds local image files (absolute paths or `file://`) as data
@@ -357,5 +360,5 @@ that every preset resolves to a valid, complete profile with the standard scenes
 - The `qrCode` footer item shows the live URL as text (no QR library).
 - The settings preview zooms pixel profiles with a CSS transform (smooth, not blocky); the real window is 1:1.
 - Points: only the 2026 base times (SCM 2026/27, LCM 2026) are built in; other seasons use the nearest table.
-  Meetings need `course` (meeting-service); no app edits meetings yet, so set it via `PUT /meeting/v1/meeting`.
+  Meetings need `course` (meeting-service); set it on the meeting page in this app (`#/meeting`, "Bahnlänge").
 - Pins and the editor's undo history are not persisted.
