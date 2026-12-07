@@ -11,6 +11,7 @@
 | [releases.md](releases.md) | versions, CI releases (`dev` from `develop`, `vX.Y.Z` from `master`), download links, release notes format and writing rules, how to release |
 | [plans/releases.md](plans/releases.md) | the releases plan (implemented): decisions and deviations per step |
 | [protocols/omega-osm6.md](protocols/omega-osm6.md) | OMEGA serial parsing (`omega.service.ts`), serial framing in `main.js` |
+| [screenshots/](screenshots/) | images used in the project README (taken in dark mode, expert view, 1600×1000 window) |
 | [protocols/samples/osm6-example-heat.txt](protocols/samples/osm6-example-heat.txt) | a real labelled OSM6 capture of one heat, for testing the parser |
 
 Project overview and tech stack: [../README.md](../README.md). Agent quick start: [../AGENTS.md](../AGENTS.md).
