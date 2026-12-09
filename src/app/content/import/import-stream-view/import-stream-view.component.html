@@ -1,0 +1,21 @@
+<div class="pane-header">
+    <span class="pane-title">Import</span>
+    <span class="status-badge {{ isConnected ? 'success' : '' }}">
+        {{ (isConnected ? 'IMPORT_STREAM.CONNECTED' : 'IMPORT_STREAM.DISCONNECTED') | translate }}
+    </span>
+    <span class="spacer"></span>
+    @if (logs.length > 0) {
+        <button class="ghost" (click)="clearLogs()">{{ 'IMPORT_STREAM.CLEAR_LOG' | translate }}</button>
+    }
+    <button (click)="isConnected ? closeStream() : openStream()">
+        {{ (isConnected ? 'IMPORT_STREAM.CLOSE' : 'IMPORT_STREAM.OPEN') | translate }}
+    </button>
+</div>
+
+@if (streamId) {
+    <div class="stream-id mono faint">Stream {{ streamId }}</div>
+}
+
+<sr-import-progress [progress]="currentProgress"></sr-import-progress>
+
+<sr-import-log [logs]="logs"></sr-import-log>

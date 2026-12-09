@@ -1,0 +1,232 @@
+// Page layout vocabulary shared by all feature pages.
+//
+// <div class="page">
+//   <header class="page-header"><h1>Title</h1><div class="page-actions">…</div></header>
+//   <div class="page-grid"> <sr-group-box>…</sr-group-box> <sr-group-box class="span-2">…</sr-group-box> </div>
+// </div>
+
+.page {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 28px;
+
+    h1 {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .page-subtitle {
+        color: var(--text-muted);
+    }
+
+    .page-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+}
+
+.page-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    align-items: start;
+
+    > .span-2 {
+        grid-column: 1 / -1;
+    }
+
+    @media (max-width: 860px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+// label / control pairs
+.form-grid {
+    display: grid;
+    grid-template-columns: minmax(110px, max-content) minmax(0, 1fr);
+    gap: 6px var(--space-3);
+    align-items: center;
+
+    > label {
+        white-space: nowrap;
+    }
+
+    .inline {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+}
+
+.button-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+
+    &.end {
+        justify-content: flex-end;
+    }
+}
+
+// section title inside a panel
+.section-title {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: var(--space-3) 0 var(--space-2);
+
+    &:first-child {
+        margin-top: 0;
+    }
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: var(--space-3) calc(-1 * var(--space-3));
+}
+
+// rows of "service: [start] [stop] status" controls
+.service-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+
+    .service-row {
+        display: grid;
+        grid-template-columns: 110px auto 1fr;
+        align-items: center;
+        gap: var(--space-3);
+        padding: 6px 10px;
+        background: var(--surface-alt);
+
+        & + .service-row {
+            border-top: 1px solid var(--border);
+        }
+
+        .service-label {
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+        }
+
+        .status-badge {
+            justify-self: end;
+        }
+    }
+}
+
+// key / value list
+.kv {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px var(--space-3);
+    margin: 0;
+
+    dt {
+        color: var(--text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+}
+
+// scrolling log / console output
+.log-box {
+    list-style: none;
+    margin: 0;
+    padding: 6px 8px;
+    max-height: 260px;
+    overflow: auto;
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+    user-select: text;
+
+    li {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}
+
+.empty-state {
+    color: var(--text-faint);
+    font-size: var(--font-size-sm);
+    padding: var(--space-3) 0;
+    text-align: center;
+}
+
+// full-width data table inside a panel
+table.data {
+    width: 100%;
+}
+
+// wrap tables in it so a table wider than its panel scrolls sideways instead of being cut off:
+// <div class="table-scroll"><table class="data">…</table></div>
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+// small buttons in panel title bars (sr-group-box box-actions)
+.box-actions button {
+    min-height: 22px;
+    font-size: var(--font-size-sm);
+    padding: 0 8px;
+}
+
+// header strip of a docked pane (live timing, import stream)
+.pane-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    height: 34px;
+    flex-shrink: 0;
+    padding: 0 var(--space-3);
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+
+    .pane-title {
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    .spacer {
+        flex: 1;
+    }
+
+    button {
+        min-height: 22px;
+        font-size: var(--font-size-sm);
+        padding: 0 8px;
+    }
+}

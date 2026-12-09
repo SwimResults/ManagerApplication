@@ -1,35 +1,31 @@
-.status-bar-element {
-  display: inline-block;
-  padding: 0 8px;
-  border-right: 1px solid var(--color-border);
+:host {
+    display: flex;
+    min-width: 0;
+}
 
-  .status-indicator {
-    height: 14px;
-    width: 14px;
-    border-radius: 50%;
-    margin-right: 4px;
-    display: inline-block;
-    vertical-align: middle;
-  }
+.item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    white-space: nowrap;
+    min-width: 0;
 
-  &.status-unknown .status-indicator {
-    display: none;
-  }
+    .text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
-  &.status-success .status-indicator {
-    background-color: var(--color-indicator-success);
-  }
+    .mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        line-height: 14px;
+    }
 
-  &.status-info .status-indicator {
-    background-color: var(--color-indicator-info);
-  }
-
-  &.status-error .status-indicator {
-    background-color: var(--color-indicator-error);
-  }
-
-  &.status-warning .status-indicator {
-    background-color: var(--color-indicator-warning);
-  }
-
+    // colour only where something needs attention; a working connection stays calm
+    &.status-success .mat-icon { color: var(--success); }
+    &.status-warning { color: var(--warning); }
+    &.status-error { color: var(--danger); }
+    &.status-unknown { color: var(--text-faint); }
 }

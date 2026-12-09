@@ -1,0 +1,26 @@
+// Page layout, panel and table base styles are global (src/styles/).
+table {
+    .num {
+        width: 40px;
+        text-align: right;
+    }
+
+    tr.part-header th {
+        background: var(--surface-sunken);
+        color: var(--text);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        padding: 6px 8px;
+    }
+
+    ::ng-deep td:first-child {
+        text-align: right;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    ::ng-deep td:last-child {
+        white-space: nowrap;
+        width: 1%;
+    }
+}

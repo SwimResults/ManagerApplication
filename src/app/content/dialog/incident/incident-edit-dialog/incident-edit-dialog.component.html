@@ -1,0 +1,100 @@
+<h1 mat-dialog-title>
+    @if (data.incident) {
+        Ereignis bearbeiten
+    } @else {
+        Ereignis erstellen
+    }
+</h1>
+<mat-dialog-content>
+    <mat-form-field>
+        <mat-label>Typ</mat-label>
+        <mat-select [(ngModel)]="incident.type">
+            <mat-option value="EVENT">Ereignis</mat-option>
+            <mat-option value="DURATION">Zeitspanne</mat-option>
+            <mat-option value="TIMELESS">Ohne Zeit</mat-option>
+        </mat-select>
+    </mat-form-field>
+
+    <br>
+
+    <mat-form-field>
+        <mat-label>Bezeichnung</mat-label>
+        <mat-select [(ngModel)]="incident.name">
+            @for (incidentName of incidentNames; track incidentName) {
+                <mat-option
+                    [value]="incidentName">{{ 'EVENT.LIST.INCIDENT.' + incidentName.toUpperCase() | translate }}
+                </mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Bezeichnungszusatz</mat-label>
+        <input matInput [(ngModel)]="incident.name_extension">
+    </mat-form-field>
+
+    <hr>
+
+    <p>Zeit bitte als Datum + Uhrzeit eingeben. Die Werte werden automatisch als UTC-ISO gespeichert. Angezeigte Zeiten:</p>
+    <span class="status-badge">
+            @if (incident.type === 'EVENT') {
+                <div class="time-container">
+            {{ incident.getStartTimeString() }}
+        </div>
+            }
+        @if (incident.type === 'DURATION') {
+            <div class="time-container">
+            <i>{{ incident.getDurationString() }}</i>
+        </div>
+        }
+        @if (incident.type === 'TIMELESS') {
+            <div class="time-container">
+            <i>&nbsp;</i>
+        </div>
+        }
+        @if (incident.type === 'EVENT') {
+            <div class="dot"></div>
+        }
+    </span>
+
+    <br>
+    <br>
+
+    <app-utc-date-time-input label="Start" [(isoValue)]="incident.start"></app-utc-date-time-input>
+    <app-utc-date-time-input label="Ende" [(isoValue)]="incident.end" [showUtcHint]="false"></app-utc-date-time-input>
+
+    <hr>
+
+    <p>Es kann entweder der vorherige Wettkampf oder der Folgende ausgewählt werden</p>
+
+    @if (events) {
+        <mat-form-field>
+            <mat-label>Vorheriger Wettkampf</mat-label>
+            <mat-select [(ngModel)]="incident.prev_event">
+                @for (event of events; track event._id) {
+                    <mat-option [value]="event.number">{{ event.number }}
+                        - {{ event.relay_distance ? event.relay_distance : event.distance }}
+                        m {{ 'COMMON.STYLE.' + event.style.name + '.NAME' | translate }} {{ event.name_extension }} {{ 'COMMON.GENDER.' + event.gender + '.NAME' | translate }}
+                    </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+            <mat-label>Folgender Wettkampf</mat-label>
+            <mat-select [(ngModel)]="incident.next_event">
+                @for (event of events; track event._id) {
+                    <mat-option [value]="event.number">{{ event.number }}
+                        - {{ event.relay_distance ? event.relay_distance : event.distance }}
+                        m {{ 'COMMON.STYLE.' + event.style.name + '.NAME' | translate }} {{ event.name_extension }} {{ 'COMMON.GENDER.' + event.gender + '.NAME' | translate }}
+                    </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    }
+</mat-dialog-content>
+
+<mat-dialog-actions>
+    <button class="primary" (click)="saveIncident()">Speichern</button>
+    <button (click)="dialogRef.close(false)">Abbrechen</button>
+</mat-dialog-actions>

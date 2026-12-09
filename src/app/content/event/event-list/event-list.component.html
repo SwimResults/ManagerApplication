@@ -1,0 +1,51 @@
+<div class="page">
+    <sr-heading-row
+        heading="Zeitplan"
+        [buttons]="headingButtons"
+    ></sr-heading-row>
+
+    <sr-group-box flush>
+    <div class="table-scroll">
+        <table class="data">
+            <thead>
+            <tr>
+                <th class="num">WK</th>
+                <th>Bezeichnung</th>
+                <th>Zusatz</th>
+                <th>Läufe</th>
+                <th>Geplant</th>
+                <th>Tatsächlich</th>
+                <th>Aktionen</th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (part of parts; track part.number) {
+                    <tr class="part-header">
+                        <th colspan="7">Abschnitt {{ part.number }}</th>
+                    </tr>
+
+                    @for (event of part.events; track event._id) {
+                        @if (incidents) {
+                            @for (incident of incidents.get(event.number ?? 0); track incident) {
+                                @if (incident.next_event === event.number) {
+                                    <tr sr-event-list-incident-row [incident]="incident"></tr>
+                                }
+                            }
+                        }
+
+                        <tr sr-event-list-event-row [event]="event" [heatInfo]="heatInfos.get(event.number ?? 0)"></tr>
+
+                        @if (incidents) {
+                            @for (incident of incidents.get(event.number ?? 0); track incident) {
+                                @if (incident.prev_event === event.number) {
+                                    <tr sr-event-list-incident-row [incident]="incident"></tr>
+                                }
+                            }
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    </sr-group-box>
+</div>

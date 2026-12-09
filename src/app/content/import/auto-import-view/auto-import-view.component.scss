@@ -1,0 +1,12 @@
+.importers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.importer {
+    // coloured marker so importers are easy to tell apart
+    --box-accent: var(--importer-color);
+    --box-accent-width: 3px;
+}

@@ -1,0 +1,40 @@
+<div class="controls">
+    <button (click)="selectFile()">
+        <mat-icon>folder_open</mat-icon>
+        {{ 'AUTO_IMPORT.CHOOSE_FILE' | translate }}
+    </button>
+    <mat-slide-toggle hideIcon (click)="toggleAutoImport()" [checked]="autoImportActive">
+        {{ 'AUTO_IMPORT.ACTIVE' | translate }}
+    </mat-slide-toggle>
+</div>
+
+@if (fileName || fileMeta) {
+    <dl class="kv file-details">
+        @if (fileName) {
+            <dt>{{ 'AUTO_IMPORT.FILE' | translate }}</dt>
+            <dd class="mono">{{ fileName }}</dd>
+        }
+        @if (fileMeta) {
+            <dt>{{ 'AUTO_IMPORT.MODIFIED' | translate }}</dt>
+            <dd>{{ fileMeta.lastModified.toLocaleString() }}</dd>
+            <dt>{{ 'AUTO_IMPORT.SIZE' | translate }}</dt>
+            <dd>{{ fileMeta.size }}</dd>
+        }
+    </dl>
+} @else {
+    <div class="faint small file-details">{{ 'AUTO_IMPORT.NO_FILE' | translate }}</div>
+}
+
+@if (changeLog.length > 0) {
+    <div class="changelog">
+        <div class="changelog-header">
+            <span class="section-title">{{ 'AUTO_IMPORT.CHANGELOG' | translate }}</span>
+            <button class="ghost" (click)="clearLog()">{{ 'SETTINGS.LOG.CLEAR' | translate }}</button>
+        </div>
+        <ul class="log-box">
+            @for (log of changeLog; track $index) {
+                <li>{{ log }}</li>
+            }
+        </ul>
+    </div>
+}

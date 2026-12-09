@@ -1,0 +1,25 @@
+// Legacy button component; looks like the global <button>, with colour variants.
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    &.btn-inactive {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+
+    &.btn-no-background {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+    }
+
+    &.btn-pdf {
+        color: var(--danger);
+    }
+
+    &.btn-info {
+        color: var(--success);
+    }
+}

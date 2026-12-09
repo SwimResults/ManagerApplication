@@ -1,8 +1,42 @@
-<h1 class="header-title">SwimResults Manager</h1>
+<div class="brand">
+    <mat-icon>pool</mat-icon>
+    <span>SwimResults Manager</span>
+</div>
 
-<select class="meeting-select">
-  <option>-- Select Meeting --</option>
-  <option>28. Internationaler Erzgebirgsschwimmcup 2025</option>
-</select>
+<div class="meeting">
+    @if (kcUser) {
+        <span class="meeting-swatch" [style.background]="selectedMeeting ? 'var(--bg-gradient-1)' : 'transparent'"></span>
+        @let meetClaims = kcUser['events'] ?? [];
+        <select class="meeting-select" [ngModel]="selectedMeeting" (ngModelChange)="meetingSelectionChange($event)"
+                [attr.aria-label]="'SHELL.MEETING' | translate">
+            <option [ngValue]="undefined" disabled>{{ 'SHELL.SELECT_MEETING' | translate }}</option>
+            @for (meeting of meetings; track meeting._id) {
+                @if (meetClaims.includes(meeting.meet_id)) {
+                    <option [ngValue]="meeting">{{ meeting.getFullSeriesNameWithYear() }}@if (!meeting.isApproved()) { ({{ (meeting.isRejected() ? 'MEETING_MANAGEMENT.APPROVAL.REJECTED' : 'MEETING_MANAGEMENT.APPROVAL.PENDING') | translate }})}</option>
+                }
+            }
+        </select>
+    } @else {
+        <span class="hint">{{ 'SHELL.LOGIN_TO_SELECT' | translate }}</span>
+    }
+</div>
 
-<app-icon-button icon="more_horiz"></app-icon-button>
+<div class="account">
+    <ng-container *srIsAuthed="true">
+        @if (kcUser && kcUser['given_name']) {
+            <span class="user-name">
+                <mat-icon>account_circle</mat-icon>
+                {{ kcUser['given_name'] }} {{ kcUser['family_name'] }}
+            </span>
+        }
+        <button class="ghost icon-only" (click)="startLogout()" [matTooltip]="'SHELL.LOGOUT' | translate">
+            <mat-icon>logout</mat-icon>
+        </button>
+    </ng-container>
+    <ng-container *srIsAuthed="false">
+        <button class="primary" (click)="startLogin()">
+            <mat-icon>login</mat-icon>
+            {{ 'SHELL.LOGIN' | translate }}
+        </button>
+    </ng-container>
+</div>

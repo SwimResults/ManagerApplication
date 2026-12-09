@@ -1,0 +1,149 @@
+<div class="page-grid">
+    <sr-group-box class="span-2" boxTitle="{{ 'IMPORT.FILE.TITLE' | translate }}">
+        <div class="source-row">
+            <input [(ngModel)]="importUrl"
+                   type="text"
+                   class="url-input"
+                   placeholder="https://…"
+                   [disabled]="selectedFile !== null"
+                   (ngModelChange)="onUrlChange()">
+            <span class="faint">{{ 'IMPORT.FILE.OR' | translate }}</span>
+            <button (click)="fileInput.click()">
+                <mat-icon>upload_file</mat-icon>
+                {{ 'IMPORT.FILE.CHOOSE' | translate }}
+            </button>
+            <input type="file" #fileInput (change)="onFileSelect($event)" hidden>
+            @if (selectedFile) {
+                <span class="file-chip">
+                    <mat-icon>description</mat-icon>
+                    {{ selectedFile.name }}
+                    <button class="ghost icon-only" (click)="clearFile()"><mat-icon>close</mat-icon></button>
+                </span>
+            }
+        </div>
+
+        <div class="options">
+            <div class="option-group">
+                <div class="section-title">{{ 'IMPORT.FILE.FILE_TYPE' | translate }}</div>
+                <mat-radio-group [attr.aria-label]="'IMPORT.FILE.FILE_TYPE' | translate" [(ngModel)]="importFileType">
+                    @for (entry of fileTypeList; track entry) {
+                        <mat-radio-button (change)="onFileTypeChange(entry.value)" [value]="entry.value">{{ entry.name }}</mat-radio-button>
+                    }
+                </mat-radio-group>
+            </div>
+
+            <div class="option-group">
+                @if (currentFileType === 'lef') {
+                    <div class="section-title">{{ 'IMPORT.FILE.OPTIONS' | translate }}</div>
+                    <div class="checkboxes">
+                        @for (feature of importFeatures.keys(); track feature) {
+                            <mat-checkbox [checked]="importFeatures.get(feature)" (change)="featureChanged(feature, $event)">
+                                {{ importFeatureNames.get(feature) }}
+                            </mat-checkbox>
+                        }
+                    </div>
+                } @else {
+                    <div class="section-title">{{ 'IMPORT.FILE.LIST_TYPE' | translate }}</div>
+                    @if (currentFileType === '') {
+                        <div class="faint small">{{ 'IMPORT.FILE.CHOOSE_TYPE_FIRST' | translate }}</div>
+                    }
+                    <mat-radio-group [attr.aria-label]="'IMPORT.FILE.LIST_TYPE' | translate" [(ngModel)]="importListType">
+                        @if (currentFileType === 'dsv') {
+                            <mat-radio-button value="definition">{{ 'IMPORT.FILE.DEFINITION' | translate }}</mat-radio-button>
+                        }
+                        @if (currentFileType !== 'dsv' && currentFileType !== '') {
+                            <mat-radio-button value="start_list">{{ 'IMPORT.FILE.START_LIST' | translate }}</mat-radio-button>
+                        }
+                        @if (currentFileType !== '') {
+                            <mat-radio-button value="result_list">{{ 'IMPORT.FILE.RESULT_LIST' | translate }}</mat-radio-button>
+                        }
+                    </mat-radio-group>
+                }
+            </div>
+
+            <div class="option-group">
+                <div class="section-title">{{ 'IMPORT.FILE.EVENTS' | translate }}</div>
+                <div class="form-grid">
+                    <label for="import-include">{{ 'IMPORT.FILE.INCLUDE' | translate }}</label>
+                    <input id="import-include" type="text" [(ngModel)]="importInclude" placeholder="1,2,5">
+                    <label for="import-exclude">{{ 'IMPORT.FILE.EXCLUDE' | translate }}</label>
+                    <input id="import-exclude" type="text" [(ngModel)]="importExclude" placeholder="3,4">
+                </div>
+            </div>
+        </div>
+
+        <div class="import-footer">
+            <div class="notice info">
+                <mat-icon>info</mat-icon>
+                <span>{{ 'IMPORT.FILE.STREAM_HINT' | translate }}</span>
+            </div>
+            <button class="primary large" (click)="onImport()" [disabled]="runningImport">
+                @if (runningImport) {
+                    <sr-spinner [style]="'material'" spinnerSize="btn"></sr-spinner>
+                } @else {
+                    <mat-icon>cloud_upload</mat-icon>
+                }
+                <span>{{ 'IMPORT.FILE.START' | translate }}</span>
+            </button>
+        </div>
+    </sr-group-box>
+
+    <sr-group-box class="span-2" flush boxTitle="{{ 'IMPORT.PROTOCOL.TITLE' | translate }}">
+        <button box-actions class="ghost" (click)="fetchEvents()">
+            <mat-icon>refresh</mat-icon>
+            {{ 'IMPORT.PROTOCOL.REFRESH' | translate }}
+        </button>
+
+        <div class="protocol">
+            <div class="file-list" role="listbox">
+                @for (file of files; track file.event.number) {
+                    <div class="file-row" role="option"
+                         [class.selected]="file.event.number === currentFile?.event?.number"
+                         [attr.aria-selected]="file.event.number === currentFile?.event?.number"
+                         (click)="onSelectFile(file)">
+                        <span class="event-number">{{ file.event.number }}</span>
+                        <span class="event-details">
+                            @if (file.event.style) {
+                                {{ file.event.relay_distance ? file.event.relay_distance : file.event.distance }}m
+                                {{ 'COMMON.STYLE.' + file.event.style.name + '.NAME' | translate }}
+                                {{ file.event.name_extension }}
+                                {{ 'COMMON.GENDER.' + file.event.gender + '.NAME' | translate }}
+                            }
+                        </span>
+                        @if (file.event.certified) {
+                            <span class="status-badge success">{{ 'IMPORT.PROTOCOL.PUBLISHED' | translate }}</span>
+                        }
+                    </div>
+                } @empty {
+                    <div class="empty-state">{{ 'IMPORT.PROTOCOL.EMPTY' | translate }}</div>
+                }
+            </div>
+
+            <div class="file-actions">
+                <div class="faint small selected-label">
+                    @if (currentFile) {
+                        {{ 'IMPORT.PROTOCOL.SELECTED' | translate }}: <b>{{ currentFile.name }}</b>
+                    } @else {
+                        {{ 'IMPORT.PROTOCOL.NONE_SELECTED' | translate }}
+                    }
+                </div>
+                <button [disabled]="currentFile === undefined" (click)="setCurrentFileForImport()">
+                    <mat-icon>input</mat-icon>
+                    {{ 'IMPORT.PROTOCOL.USE_URL' | translate }}
+                </button>
+                <button [disabled]="currentFile === undefined" (click)="openCurrentFile()">
+                    <mat-icon>open_in_new</mat-icon>
+                    {{ 'IMPORT.PROTOCOL.OPEN' | translate }}
+                </button>
+                <button [disabled]="currentFile === undefined" (click)="toggleCurrentFileEventCertification()">
+                    @if (runningCertificationToggle) {
+                        <sr-spinner [style]="'material'" spinnerSize="btn"></sr-spinner>
+                    } @else {
+                        <mat-icon>public</mat-icon>
+                    }
+                    {{ 'IMPORT.PROTOCOL.TOGGLE_PUBLISHED' | translate }}
+                </button>
+            </div>
+        </div>
+    </sr-group-box>
+</div>

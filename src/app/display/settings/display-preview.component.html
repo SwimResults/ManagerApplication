@@ -1,0 +1,64 @@
+<sr-group-box boxTitle="{{ 'DISPLAY.SETTINGS.PREVIEW.TITLE' | translate }}">
+    <button box-actions class="ghost" (click)="toggleSimulation()">
+        <mat-icon>{{ simulatingSince() === null ? 'play_arrow' : 'stop' }}</mat-icon>
+        {{ (simulatingSince() === null ? 'DISPLAY.SETTINGS.PREVIEW.SIMULATE' : 'DISPLAY.SETTINGS.PREVIEW.STOP') | translate }}
+    </button>
+
+    <div class="preview-controls">
+        @if (!pixel()) {
+            <label>{{ 'DISPLAY.SETTINGS.PREVIEW.FRAME' | translate }}
+                <select [ngModel]="frame()" (ngModelChange)="frame.set($event)">
+                    @for (f of frames; track f) {
+                        <option [ngValue]="f">{{ f === 'profile' ? ('DISPLAY.SETTINGS.PREVIEW.FRAME_PROFILE' | translate) : f }}</option>
+                    }
+                </select>
+            </label>
+        } @else {
+            <label>{{ 'DISPLAY.SETTINGS.PREVIEW.ZOOM' | translate }}
+                <select [ngModel]="zoom()" (ngModelChange)="zoom.set($event)">
+                    @for (z of [1, 2, 3, 4]; track z) {
+                        <option [ngValue]="z">{{ z }}×</option>
+                    }
+                </select>
+            </label>
+        }
+        <label>{{ 'DISPLAY.SETTINGS.PREVIEW.LANES' | translate }}
+            <select [ngModel]="lanes()" (ngModelChange)="lanes.set($event)">
+                @for (n of laneCounts; track n) {
+                    <option [ngValue]="n">{{ n }}</option>
+                }
+            </select>
+        </label>
+        <label>{{ 'DISPLAY.SETTINGS.PREVIEW.SCENE' | translate }}
+            <select [ngModel]="scene()" (ngModelChange)="scene.set($event)">
+                <option value="auto">{{ 'DISPLAY.CONTROL.AUTO' | translate }}</option>
+                @for (s of scenes(); track s.id) {
+                    <option [value]="s.id">{{ s.label.key ? (s.label.key | translate) : s.label.text }}</option>
+                }
+            </select>
+        </label>
+        <label>{{ 'DISPLAY.SETTINGS.PREVIEW.PHASE' | translate }}
+            <select [ngModel]="phase()" (ngModelChange)="phase.set($event)" [disabled]="simulatingSince() !== null">
+                @for (p of phases; track p) {
+                    <option [ngValue]="p">{{ 'DISPLAY.SETTINGS.PREVIEW.PHASE_' + p.toUpperCase() | translate }}</option>
+                }
+            </select>
+        </label>
+        <label class="check"><input type="checkbox" [ngModel]="final()" (ngModelChange)="final.set($event)"> {{ 'DISPLAY.EVENT.FINAL' | translate }}</label>
+    </div>
+
+    @if (pixel(); as px) {
+        <div class="pixel-scroll">
+            <div class="pixel-frame" [style.width.px]="px.width * zoom()" [style.height.px]="px.height * zoom()">
+                <div class="pixel-inner" [style.width.px]="px.width" [style.height.px]="px.height" [style.transform]="'scale(' + zoom() + ')'">
+                    <sr-display-renderer [profile]="shownProfile()" [model]="model()" [scene]="shownScene()"/>
+                </div>
+            </div>
+        </div>
+        <p class="hint small muted">{{ 'DISPLAY.SETTINGS.PREVIEW.PIXEL_HINT' | translate: {width: px.width, height: px.height} }}</p>
+    } @else {
+        <div class="frame" [style.aspect-ratio]="frameRatio()">
+            <sr-display-renderer [profile]="shownProfile()" [model]="model()" [scene]="shownScene()"/>
+        </div>
+    }
+</sr-group-box>

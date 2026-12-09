@@ -1,15 +1,108 @@
-import { Component } from '@angular/core';
+import {Component, inject, OnDestroy} from '@angular/core';
 import {StatusBarElementComponent, StatusBarStatus} from '../status-bar-element/status-bar-element.component';
+import {Subscription} from 'rxjs';
+import {ConnectionState} from '../../core/model/state.model';
+import {AlgeService} from '../../core/service/alge.service';
+import {ImportService} from '../../core/service/import.service';
+import {CurrentMeetingService} from '../../core/service/current-meeting.service';
+import {OmegaService} from '../../core/service/omega.service';
+import {ElectronService} from '../../core/service/electron.service';
+import {MeetingImpl} from '@swimresults/angular';
+import {TranslatePipe} from '@ngx-translate/core';
+import {ReleaseNotesService} from '../../core/release-notes/release-notes.service';
 
 @Component({
-  selector: 'app-status-bar',
-  imports: [
-    StatusBarElementComponent
-  ],
-  templateUrl: './status-bar.component.html',
-  styleUrl: './status-bar.component.scss'
+    selector: 'app-status-bar',
+    imports: [
+        StatusBarElementComponent,
+        TranslatePipe
+    ],
+    templateUrl: './status-bar.component.html',
+    styleUrl: './status-bar.component.scss'
 })
-export class StatusBarComponent {
+export class StatusBarComponent implements OnDestroy {
+    private algeService = inject(AlgeService);
+    private omegaService = inject(OmegaService)
+    private importService = inject(ImportService)
+    private currentMeetingService = inject(CurrentMeetingService)
+    private electronService = inject(ElectronService)
+    private releaseNotes = inject(ReleaseNotesService)
 
-  protected readonly StatusBarStatus = StatusBarStatus;
+    algeStateSubscription: Subscription;
+    omegaStateSubscription: Subscription;
+    srStateSubscription: Subscription;
+    meetingSubscription: Subscription;
+
+    algeState: ConnectionState = ConnectionState.DISCONNECTED;
+    omegaState: ConnectionState = ConnectionState.DISCONNECTED;
+    srState: ConnectionState | string = ConnectionState.DISCONNECTED;
+    meeting?: MeetingImpl
+    appVersion: string = '...';
+
+    constructor() {
+        this.algeStateSubscription = this.algeService.algeState.subscribe(algeState => this.algeState = algeState);
+        this.omegaStateSubscription = this.omegaService.omegaState.subscribe(omegaState => this.omegaState = omegaState);
+        this.srStateSubscription = this.importService.srState.subscribe(srState => this.srState = srState);
+        this.meetingSubscription = this.currentMeetingService.currentMeeting.subscribe(meeting => this.meeting = meeting);
+
+        this.loadAppVersion();
+    }
+
+    ngOnDestroy() {
+        this.algeStateSubscription.unsubscribe();
+        this.omegaStateSubscription.unsubscribe();
+        this.srStateSubscription.unsubscribe();
+        this.meetingSubscription.unsubscribe();
+    }
+
+    getAlgeState(): StatusBarStatus {
+        switch (this.algeState) {
+            case ConnectionState.DISCONNECTED:
+                return StatusBarStatus.ERROR;
+            case ConnectionState.CONNECTED:
+                return StatusBarStatus.SUCCESS
+            case ConnectionState.ERROR:
+                return StatusBarStatus.ERROR;
+            default:
+                return StatusBarStatus.UNKNOWN;
+        }
+    }
+
+    getOmegaState(): StatusBarStatus {
+        switch (this.omegaState) {
+            case ConnectionState.DISCONNECTED:
+                return StatusBarStatus.ERROR;
+            case ConnectionState.CONNECTED:
+                return StatusBarStatus.SUCCESS
+            case ConnectionState.ERROR:
+                return StatusBarStatus.ERROR;
+            default:
+                return StatusBarStatus.UNKNOWN;
+        }
+    }
+
+    getSrState(): StatusBarStatus {
+        switch (this.srState) {
+            case ConnectionState.DISCONNECTED:
+                return StatusBarStatus.WARNING;
+            case ConnectionState.CONNECTED:
+                return StatusBarStatus.SUCCESS
+            case ConnectionState.ERROR:
+                return StatusBarStatus.ERROR;
+            case "OK":
+                return StatusBarStatus.SUCCESS;
+            default:
+                return StatusBarStatus.UNKNOWN;
+        }
+    }
+
+    openReleaseNotes() {
+        void this.releaseNotes.openHistory();
+    }
+
+    private async loadAppVersion() {
+        this.appVersion = await this.electronService.getAppVersion();
+    }
+
+    protected readonly StatusBarStatus = StatusBarStatus;
 }

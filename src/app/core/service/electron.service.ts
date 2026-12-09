@@ -98,6 +98,78 @@ export class ElectronService {
     })
   }
 
+  // FILE SYSTEM ACCESS FOR AUTO LENEX IMPORT
+
+  async openFileDialog(): Promise<string | null> {
+    if (!this.isElectron) {
+      return null;
+    }
+
+    const result = await this.ipcRenderer.invoke('dialog:openFile');
+    if (result.canceled || result.filePaths.length === 0) {
+      return null;
+    }
+
+    return result.filePaths[0];
+  }
+
+  async getAppVersion(): Promise<string> {
+    if (!this.isElectron || !this.ipcRenderer) {
+      return 'unknown';
+    }
+
+    try {
+      const version = await this.ipcRenderer.invoke('app:get-version');
+      return typeof version === 'string' && version.trim() ? version : 'unknown';
+    } catch (error) {
+      console.error('Error reading app version:', error);
+      return 'unknown';
+    }
+  }
+
+  getFileStats(filePath: string): fs.Stats | null {
+    if (!this.isElectron || !filePath) {
+      return null;
+    }
+
+    try {
+      return this.fs.statSync(filePath);
+    } catch (error) {
+      console.error('Error reading file stats:', error);
+      return null;
+    }
+  }
+
+  readFileLines(filePath: string, lineCount: number = 10): string[] {
+    if (!this.isElectron || !filePath) {
+      return [];
+    }
+
+    try {
+      const content = this.fs.readFileSync(filePath, 'utf-8');
+      const lines = content.split('\n');
+      return lines.slice(0, lineCount);
+    } catch (error) {
+      console.error('Error reading file:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Opens an http(s) link in the system browser. In Electron a window.open() would load the page in an app window
+   * that has Node access, so external pages never go there. In the browser (ng serve) it opens a new tab.
+   */
+  openExternal(url: string): void {
+    if (!/^https?:\/\//i.test(url)) return;
+    if (this.isElectron) {
+      void (window as any).require('electron').shell.openExternal(url);
+    } else {
+      window.open(url, '_blank', 'noopener');
+    }
+  }
+
+  // WINDOW MANAGEMENT
+
   get isElectron(): boolean {
     return !!(window && window.process && window.process.type);
   }

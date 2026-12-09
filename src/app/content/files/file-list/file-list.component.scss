@@ -1,0 +1,110 @@
+:host {
+    display: block;
+}
+
+.intro {
+    margin: 0 0 var(--space-3);
+}
+
+sr-group-box + sr-group-box {
+    margin-top: 0;
+}
+
+.editor {
+    .name-row {
+        display: flex;
+        gap: var(--space-2);
+
+        select, input {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    input.ext {
+        width: 100px;
+    }
+
+    .upload-field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+
+    label.check {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    .notice, mat-progress-bar {
+        margin-top: var(--space-3);
+    }
+}
+
+table.data {
+    td {
+        vertical-align: middle;
+    }
+
+    th.order, td.order {
+        width: 1%;
+        white-space: nowrap;
+    }
+
+    th.num, td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    tr.selected td {
+        background: var(--accent-subtle);
+    }
+
+    tr.unlisted .name {
+        color: var(--text-muted);
+    }
+
+    td.file .file-cell {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+
+        .type-icon {
+            color: var(--text-muted);
+            flex: none;
+        }
+
+        .file-text {
+            min-width: 0;
+        }
+
+        .location {
+            max-width: 320px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    td.state {
+        white-space: nowrap;
+
+        .status-badge + .status-badge {
+            margin-left: var(--space-1);
+        }
+    }
+
+    td.actions {
+        text-align: right;
+        white-space: nowrap;
+
+        > * + * {
+            margin-left: var(--space-1);
+        }
+    }
+}
+
+.hidden-input {
+    display: none;
+}

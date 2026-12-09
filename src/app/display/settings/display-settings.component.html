@@ -1,0 +1,529 @@
+@let p = working();
+<div class="page">
+    <header class="page-header">
+        <h1>{{ 'DISPLAY.SETTINGS.TITLE' | translate }}</h1>
+        <div class="page-actions">
+            <sr-settings-sync-status [kind]="displayKind"/>
+            <select class="profile-select" [ngModel]="stored().id" (ngModelChange)="select($event)" [attr.aria-label]="'DISPLAY.CONTROL.PROFILE' | translate">
+                @for (profile of profiles(); track profile.id) {
+                    <option [ngValue]="profile.id">
+                        {{ profile.name }}{{ profile.id === config().defaultProfileId ? ' ★' : '' }}
+                    </option>
+                }
+            </select>
+            <button (click)="newProfile()"><mat-icon>add</mat-icon> {{ 'DISPLAY.SETTINGS.NEW' | translate }}</button>
+            <button (click)="duplicate()"><mat-icon>content_copy</mat-icon> {{ 'DISPLAY.SETTINGS.DUPLICATE' | translate }}</button>
+            <button [disabled]="isPreset()" [class.danger]="confirmDelete()" (click)="delete()">
+                <mat-icon>delete</mat-icon>
+                {{ (confirmDelete() ? 'DISPLAY.SETTINGS.DELETE_CONFIRM' : 'DISPLAY.SETTINGS.DELETE') | translate }}
+            </button>
+            <button [disabled]="isDefault()" (click)="setDefault()"><mat-icon>star</mat-icon> {{ 'DISPLAY.SETTINGS.SET_DEFAULT' | translate }}</button>
+            <button (click)="exportProfile(false)"><mat-icon>download</mat-icon> {{ 'DISPLAY.SETTINGS.EXPORT' | translate }}</button>
+            <button (click)="exportProfile(true)" [disabled]="config().profiles.length === 0">{{ 'DISPLAY.SETTINGS.EXPORT_ALL' | translate }}</button>
+            <button (click)="importProfiles()"><mat-icon>upload</mat-icon> {{ 'DISPLAY.SETTINGS.IMPORT' | translate }}</button>
+            <input #fileInput type="file" accept=".srdisplay,.json" hidden (change)="importFile(fileInput)">
+        </div>
+    </header>
+
+    @if (!meeting()?.meet_id) {
+        <div class="notice info">
+            <mat-icon>info</mat-icon>
+            <span>{{ 'DISPLAY.SETTINGS.NO_MEETING' | translate }}</span>
+        </div>
+    } @else {
+        <sr-settings-sync-conflict [kind]="displayKind" [what]="'DISPLAY.SETTINGS.SYNC_WHAT' | translate"/>
+    }
+
+    @if (oldProfilesOffered()) {
+        <div class="notice info">
+            <mat-icon>inventory_2</mat-icon>
+            <span>{{ 'DISPLAY.SETTINGS.OLD_PROFILES' | translate }}</span>
+            <button (click)="exportOldProfiles()"><mat-icon>download</mat-icon> {{ 'DISPLAY.SETTINGS.OLD_PROFILES_EXPORT' | translate }}</button>
+        </div>
+    }
+
+    @if (message(); as m) {
+        <div class="notice {{ m.type }}">
+            <mat-icon>{{ m.type === 'danger' ? 'error' : m.type === 'warning' ? 'warning' : m.type === 'success' ? 'check_circle' : 'info' }}</mat-icon>
+            <span>
+                {{ m.key | translate: m.params }}
+                @if (m.details?.length) {
+                    <ul class="details">
+                        @for (d of m.details; track $index) { <li>{{ d }}</li> }
+                    </ul>
+                }
+            </span>
+            <button class="ghost icon-only" (click)="message.set(null)" [title]="'DISPLAY.SETTINGS.CLOSE' | translate"><mat-icon>close</mat-icon></button>
+        </div>
+    }
+
+    @if (isPreset()) {
+        <div class="notice info">
+            <mat-icon>lock</mat-icon>
+            <span>{{ 'DISPLAY.SETTINGS.PRESET_READONLY' | translate }}</span>
+            <button class="primary" (click)="duplicate()">{{ 'DISPLAY.SETTINGS.DUPLICATE_TO_EDIT' | translate }}</button>
+        </div>
+    }
+
+    <sr-display-control [profileId]="stored().id"/>
+
+    <div class="settings-grid">
+        <sr-group-box boxTitle="{{ p.name }}">
+            <span box-actions>
+                @if (basePresetName()) {
+                    <span class="muted small">{{ 'DISPLAY.SETTINGS.BASED_ON' | translate: {name: basePresetName()} }}</span>
+                }
+                <button class="ghost" [disabled]="history().length === 0" (click)="undo()"><mat-icon>undo</mat-icon> {{ 'DISPLAY.SETTINGS.UNDO' | translate }}</button>
+                <button class="ghost" [disabled]="isPreset()" (click)="resetToPreset()"><mat-icon>restart_alt</mat-icon> {{ 'DISPLAY.SETTINGS.RESET' | translate }}</button>
+            </span>
+
+            <div class="tabs" role="tablist">
+                @for (t of tabs; track t) {
+                    <button role="tab" class="tab" [class.active]="tab() === t" [attr.aria-selected]="tab() === t" (click)="tab.set(t)">
+                        {{ 'DISPLAY.SETTINGS.TAB.' + t | translate }}
+                    </button>
+                }
+            </div>
+
+            <fieldset [disabled]="isPreset()">
+                @switch (tab()) {
+                    @case ('general') {
+                        <div class="form-grid">
+                            <label for="d_name">{{ 'DISPLAY.SETTINGS.NAME' | translate }}</label>
+                            <input id="d_name" type="text" [ngModel]="p.name" (ngModelChange)="patch(['name'], $event)">
+
+                            <label for="d_aspect">{{ 'DISPLAY.SETTINGS.ASPECT' | translate }}</label>
+                            <span class="inline">
+                                <select id="d_aspect" [ngModel]="p.canvas.aspect" (ngModelChange)="patch(['canvas', 'aspect'], $event)">
+                                    @for (a of aspects; track a) {
+                                        <option [ngValue]="a">{{ a === 'fill' ? ('DISPLAY.SETTINGS.ASPECT_FILL' | translate) : a === 'custom' ? ('DISPLAY.SETTINGS.ASPECT_CUSTOM' | translate) : a }}</option>
+                                    }
+                                </select>
+                                @if (p.canvas.aspect === 'custom') {
+                                    <input type="number" min="0.2" max="10" step="0.05" class="short" [ngModel]="p.canvas.customRatio ?? 2"
+                                           (ngModelChange)="patchNumber(['canvas', 'customRatio'], $event, 0.2, 10)" [attr.aria-label]="'DISPLAY.SETTINGS.CUSTOM_RATIO' | translate">
+                                }
+                            </span>
+
+                            <label for="d_scale">{{ 'DISPLAY.SETTINGS.SCALE' | translate }}</label>
+                            <input id="d_scale" type="number" min="0.3" max="3" step="0.05" class="short" [ngModel]="p.canvas.scale" (ngModelChange)="patchNumber(['canvas', 'scale'], $event, 0.3, 3)">
+
+                            <label for="d_rows">{{ 'DISPLAY.SETTINGS.MIN_ROWS' | translate }}</label>
+                            <input id="d_rows" type="number" min="1" max="20" step="1" class="short" [ngModel]="p.canvas.minRows" (ngModelChange)="patchNumber(['canvas', 'minRows'], $event, 1, 20)">
+
+                            <label for="d_gap">{{ 'DISPLAY.SETTINGS.ROW_GAP' | translate }}</label>
+                            <input id="d_gap" type="number" min="0" max="40" step="1" class="short" [ngModel]="p.canvas.rowGap" (ngModelChange)="patchNumber(['canvas', 'rowGap'], $event, 0, 40)">
+
+                            <label>{{ 'DISPLAY.SETTINGS.SAFE_AREA' | translate }}</label>
+                            <span class="inline">
+                                @for (side of ['top', 'right', 'bottom', 'left']; track side) {
+                                    <input type="number" min="0" max="20" step="0.5" class="short" [ngModel]="$any(p.canvas.safeArea)[side]"
+                                           (ngModelChange)="patchNumber(['canvas', 'safeArea', side], $event, 0, 20)"
+                                           [title]="'DISPLAY.SETTINGS.SIDE.' + side | translate" [attr.aria-label]="'DISPLAY.SETTINGS.SIDE.' + side | translate">
+                                }
+                            </span>
+
+                            <label for="d_rotate">{{ 'DISPLAY.SETTINGS.ROTATE' | translate }}</label>
+                            <select id="d_rotate" class="short" [ngModel]="p.canvas.rotate" (ngModelChange)="patch(['canvas', 'rotate'], $event)">
+                                @for (r of [0, 90, 180, 270]; track r) { <option [ngValue]="r">{{ r }}°</option> }
+                            </select>
+
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.canvas.reducedMotion" (ngModelChange)="patch(['canvas', 'reducedMotion'], $event)"> {{ 'DISPLAY.SETTINGS.REDUCED_MOTION' | translate }}</label>
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.PIXEL' | translate }}</div>
+                        <div class="form-grid">
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="!!p.canvas.pixel?.enabled" (ngModelChange)="setPixelEnabled($event)"> {{ 'DISPLAY.SETTINGS.PIXEL_ENABLED' | translate }}</label>
+                            @if (p.canvas.pixel?.enabled) {
+                                <label>{{ 'DISPLAY.SETTINGS.PIXEL_SIZE' | translate }}</label>
+                                <span class="inline">
+                                    <input type="number" min="16" max="4096" step="1" class="short" [ngModel]="p.canvas.pixel!.width" (ngModelChange)="patchNumber(['canvas', 'pixel', 'width'], $event, 16, 4096)" aria-label="width">
+                                    ×
+                                    <input type="number" min="16" max="4096" step="1" class="short" [ngModel]="p.canvas.pixel!.height" (ngModelChange)="patchNumber(['canvas', 'pixel', 'height'], $event, 16, 4096)" aria-label="height">
+                                    px
+                                </span>
+                                <label>{{ 'DISPLAY.SETTINGS.PIXEL_OFFSET' | translate }}</label>
+                                <span class="inline">
+                                    x <input type="number" min="0" step="1" class="short" [ngModel]="p.canvas.pixel!.x" (ngModelChange)="patchNumber(['canvas', 'pixel', 'x'], $event, 0)" aria-label="x">
+                                    y <input type="number" min="0" step="1" class="short" [ngModel]="p.canvas.pixel!.y" (ngModelChange)="patchNumber(['canvas', 'pixel', 'y'], $event, 0)" aria-label="y">
+                                </span>
+                            }
+                        </div>
+                        <p class="hint small muted">{{ 'DISPLAY.SETTINGS.PIXEL_HINT' | translate }}</p>
+                    }
+
+                    @case ('headerFooter') {
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.HEADER' | translate }}</div>
+                        <div class="form-grid">
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.header.visible" (ngModelChange)="patch(['header', 'visible'], $event)"> {{ 'DISPLAY.SETTINGS.VISIBLE' | translate }}</label>
+                            <label for="d_hh">{{ 'DISPLAY.SETTINGS.HEIGHT' | translate }}</label>
+                            <input id="d_hh" type="number" min="4" max="40" step="0.5" class="short" [ngModel]="p.header.height" (ngModelChange)="patchNumber(['header', 'height'], $event, 4, 40)">
+                            @for (slot of ['left', 'center', 'right']; track slot) {
+                                <label>{{ 'DISPLAY.SETTINGS.SLOT.' + slot | translate }}</label>
+                                <sr-item-list [items]="$any(p.header)[slot]" [options]="headerItems" labelPrefix="DISPLAY.SETTINGS.HEADER_ITEM."
+                                              (itemsChange)="patch(['header', slot], $event)"/>
+                            }
+                            <label for="d_ct">{{ 'DISPLAY.SETTINGS.CUSTOM_TEXT' | translate }}</label>
+                            <input id="d_ct" type="text" [ngModel]="p.header.customText" (ngModelChange)="patch(['header', 'customText'], $event)">
+                            <label for="d_fb">{{ 'DISPLAY.SETTINGS.FINAL_BADGE' | translate }}</label>
+                            <input id="d_fb" type="text" [ngModel]="p.header.finalBadgeText" (ngModelChange)="patch(['header', 'finalBadgeText'], $event)">
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.FOOTER' | translate }}</div>
+                        <div class="form-grid">
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.footer.visible" (ngModelChange)="patch(['footer', 'visible'], $event)"> {{ 'DISPLAY.SETTINGS.VISIBLE' | translate }}</label>
+                            <label for="d_fh">{{ 'DISPLAY.SETTINGS.HEIGHT' | translate }}</label>
+                            <input id="d_fh" type="number" min="3" max="30" step="0.5" class="short" [ngModel]="p.footer.height" (ngModelChange)="patchNumber(['footer', 'height'], $event, 3, 30)">
+                            <label>{{ 'DISPLAY.SETTINGS.ITEMS' | translate }}</label>
+                            <sr-item-list [items]="p.footer.items" [options]="footerItems" labelPrefix="DISPLAY.SETTINGS.FOOTER_ITEM."
+                                          (itemsChange)="patch(['footer', 'items'], $event)"/>
+                            <label for="d_ticker">{{ 'DISPLAY.SETTINGS.TICKER' | translate }}</label>
+                            <input id="d_ticker" type="text" [ngModel]="p.footer.tickerText" (ngModelChange)="patch(['footer', 'tickerText'], $event)">
+                            <label for="d_sponsors">{{ 'DISPLAY.SETTINGS.SPONSORS' | translate }}</label>
+                            <textarea id="d_sponsors" rows="3" [ngModel]="sponsorsText()" (change)="setSponsors($any($event.target).value)"
+                                      [placeholder]="'DISPLAY.SETTINGS.SPONSORS_HINT' | translate"></textarea>
+                        </div>
+                    }
+
+                    @case ('table') {
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.COLUMNS' | translate }}</div>
+                        <div class="table-scroll">
+                            <table class="data columns">
+                                <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>{{ 'DISPLAY.SETTINGS.COLUMN' | translate }}</th>
+                                    <th>{{ 'DISPLAY.SETTINGS.WIDTH' | translate }}</th>
+                                    <th>{{ 'DISPLAY.SETTINGS.ALIGN' | translate }}</th>
+                                    <th>{{ 'DISPLAY.SETTINGS.LABEL' | translate }}</th>
+                                    <th>{{ 'DISPLAY.SETTINGS.SHOW_IN' | translate }}</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                    @for (column of p.table.columns; track $index; let i = $index; let last = $last) {
+                                        <tr>
+                                            <td><input type="checkbox" [ngModel]="column.visible" (ngModelChange)="patch(['table', 'columns', i, 'visible'], $event)" [title]="'DISPLAY.SETTINGS.VISIBLE' | translate"></td>
+                                            <td>{{ 'DISPLAY.COLUMN.' + column.id | translate }}</td>
+                                            <td><input type="number" min="0.2" max="12" step="0.1" class="tiny" [ngModel]="column.width" (ngModelChange)="patchNumber(['table', 'columns', i, 'width'], $event, 0.2, 12)"></td>
+                                            <td>
+                                                <select [ngModel]="column.align" (ngModelChange)="patch(['table', 'columns', i, 'align'], $event)">
+                                                    @for (a of ['left', 'center', 'right']; track a) { <option [ngValue]="a">{{ 'DISPLAY.SETTINGS.ALIGN_' + a | translate }}</option> }
+                                                </select>
+                                            </td>
+                                            <td><input type="text" class="label" [ngModel]="column.label ?? ''" (ngModelChange)="patch(['table', 'columns', i, 'label'], $event || undefined)"></td>
+                                            <td class="scenes">
+                                                @for (s of tableScenes; track s) {
+                                                    <label class="check" [title]="'DISPLAY.SETTINGS.SCENE_TYPE.' + s | translate">
+                                                        <input type="checkbox" [ngModel]="columnInScene(column, s)" (ngModelChange)="toggleColumnScene(i, s, $event)">
+                                                        {{ 'DISPLAY.SETTINGS.SCENE_SHORT.' + s | translate }}
+                                                    </label>
+                                                }
+                                            </td>
+                                            <td class="actions">
+                                                <button class="ghost icon-only" [disabled]="i === 0" (click)="moveColumn(i, -1)" [title]="'DISPLAY.SETTINGS.MOVE_UP' | translate"><mat-icon>arrow_upward</mat-icon></button>
+                                                <button class="ghost icon-only" [disabled]="last" (click)="moveColumn(i, 1)" [title]="'DISPLAY.SETTINGS.MOVE_DOWN' | translate"><mat-icon>arrow_downward</mat-icon></button>
+                                                <button class="ghost icon-only" (click)="removeColumn(i)" [title]="'DISPLAY.SETTINGS.REMOVE' | translate"><mat-icon>close</mat-icon></button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="button-row add-row">
+                            <select #addCol (change)="addColumn(addCol)" [attr.aria-label]="'DISPLAY.SETTINGS.ADD_COLUMN' | translate">
+                                <option value="" selected>+ {{ 'DISPLAY.SETTINGS.ADD_COLUMN' | translate }}</option>
+                                @for (id of columnIds; track id) { <option [value]="id">{{ 'DISPLAY.COLUMN.' + id | translate }}</option> }
+                            </select>
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.TABLE' | translate }}</div>
+                        <div class="form-grid">
+                            <label for="d_nf">{{ 'DISPLAY.SETTINGS.NAME_FORMAT' | translate }}</label>
+                            <select id="d_nf" [ngModel]="p.table.nameFormat" (ngModelChange)="patch(['table', 'nameFormat'], $event)">
+                                @for (f of nameFormats; track f.value) { <option [ngValue]="f.value">{{ f.example }}</option> }
+                            </select>
+                            <label for="d_tf">{{ 'DISPLAY.SETTINGS.TEAM_FORMAT' | translate }}</label>
+                            <select id="d_tf" [ngModel]="p.table.teamFormat" (ngModelChange)="patch(['table', 'teamFormat'], $event)">
+                                @for (f of ['full', 'short', 'hidden']; track f) { <option [ngValue]="f">{{ 'DISPLAY.SETTINGS.TEAM.' + f | translate }}</option> }
+                            </select>
+                            <label for="d_el">{{ 'DISPLAY.SETTINGS.EMPTY_LANES' | translate }}</label>
+                            <select id="d_el" [ngModel]="p.table.emptyLanes" (ngModelChange)="patch(['table', 'emptyLanes'], $event)">
+                                @for (f of ['show', 'dim', 'hide']; track f) { <option [ngValue]="f">{{ 'DISPLAY.SETTINGS.EMPTY.' + f | translate }}</option> }
+                            </select>
+                            <label for="d_sd">{{ 'DISPLAY.SETTINGS.SPLITS' | translate }}</label>
+                            <select id="d_sd" [ngModel]="p.table.splitDisplay" (ngModelChange)="patch(['table', 'splitDisplay'], $event)">
+                                @for (f of ['latest', 'latestWithMeter', 'all']; track f) { <option [ngValue]="f">{{ 'DISPLAY.SETTINGS.SPLIT.' + f | translate }}</option> }
+                            </select>
+                            <label for="d_to">{{ 'DISPLAY.SETTINGS.TEXT_OVERFLOW' | translate }}</label>
+                            <select id="d_to" [ngModel]="p.table.textOverflow" (ngModelChange)="patch(['table', 'textOverflow'], $event)">
+                                @for (f of ['shrink', 'ellipsis']; track f) { <option [ngValue]="f">{{ 'DISPLAY.SETTINGS.OVERFLOW.' + f | translate }}</option> }
+                            </select>
+                            <label for="d_sc">{{ 'DISPLAY.SETTINGS.SPLIT_COLUMNS' | translate }}</label>
+                            <select id="d_sc" [ngModel]="p.table.splitColumns" (ngModelChange)="patch(['table', 'splitColumns'], $event)">
+                                <option [ngValue]="'auto'">{{ 'DISPLAY.SETTINGS.AUTO' | translate }}</option>
+                                <option [ngValue]="1">1</option>
+                                <option [ngValue]="2">2</option>
+                            </select>
+                            <span></span>
+                            <span class="checks">
+                                <label class="check"><input type="checkbox" [ngModel]="p.table.showHeaderRow" (ngModelChange)="patch(['table', 'showHeaderRow'], $event)"> {{ 'DISPLAY.SETTINGS.HEADER_ROW' | translate }}</label>
+                                <label class="check"><input type="checkbox" [ngModel]="p.table.finishFlash" (ngModelChange)="patch(['table', 'finishFlash'], $event)"> {{ 'DISPLAY.SETTINGS.FINISH_FLASH' | translate }}</label>
+                                <label class="check"><input type="checkbox" [ngModel]="p.table.reorderAnimation" (ngModelChange)="patch(['table', 'reorderAnimation'], $event)"> {{ 'DISPLAY.SETTINGS.REORDER' | translate }}</label>
+                                <label class="check" [attr.title]="'DISPLAY.SETTINGS.LIVE_DIFF_HINT' | translate"><input type="checkbox" [ngModel]="p.table.liveDiff" (ngModelChange)="patch(['table', 'liveDiff'], $event)"> {{ 'DISPLAY.SETTINGS.LIVE_DIFF' | translate }}</label>
+                            </span>
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.TIMES' | translate }}</div>
+                        <div class="form-grid">
+                            <label for="d_tfmt">{{ 'DISPLAY.SETTINGS.TIME_FORMAT' | translate }}</label>
+                            <select id="d_tfmt" [ngModel]="p.time.format" (ngModelChange)="patch(['time', 'format'], $event)">
+                                <option [ngValue]="'auto'">{{ 'DISPLAY.SETTINGS.TIME_AUTO' | translate }}</option>
+                                <option [ngValue]="'m:ss,hh'">m:ss,hh</option>
+                                <option [ngValue]="'ss,hh'">ss,hh</option>
+                            </select>
+                            <label for="d_dec">{{ 'DISPLAY.SETTINGS.DECIMAL' | translate }}</label>
+                            <select id="d_dec" class="short" [ngModel]="p.time.decimal" (ngModelChange)="patch(['time', 'decimal'], $event)">
+                                <option [ngValue]="','">,</option>
+                                <option [ngValue]="'.'">.</option>
+                            </select>
+                            <label for="d_rp">{{ 'DISPLAY.SETTINGS.RUNNING_PRECISION' | translate }}</label>
+                            <select id="d_rp" [ngModel]="p.time.runningPrecision" (ngModelChange)="patch(['time', 'runningPrecision'], $event)">
+                                <option [ngValue]="'tenths'">{{ 'DISPLAY.SETTINGS.TENTHS' | translate }}</option>
+                                <option [ngValue]="'hundredths'">{{ 'DISPLAY.SETTINGS.HUNDREDTHS' | translate }}</option>
+                            </select>
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.time.diffSign" (ngModelChange)="patch(['time', 'diffSign'], $event)"> {{ 'DISPLAY.SETTINGS.DIFF_SIGN' | translate }}</label>
+                        </div>
+                    }
+
+                    @case ('look') {
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.COLORS' | translate }}</div>
+                        <div class="form-grid">
+                            <label>{{ 'DISPLAY.SETTINGS.BACKGROUND' | translate }}</label>
+                            <sr-fill-field [value]="p.theme.background" [label]="'DISPLAY.SETTINGS.BACKGROUND' | translate" (valueChange)="patch(['theme', 'background'], $event)"/>
+                            <label>{{ 'DISPLAY.SETTINGS.HEADER_BACKGROUND' | translate }}</label>
+                            <sr-fill-field [value]="p.theme.headerBackground" [label]="'DISPLAY.SETTINGS.HEADER_BACKGROUND' | translate" (valueChange)="patch(['theme', 'headerBackground'], $event)"/>
+                            @for (c of ['text', 'mutedText', 'accent', 'rowBackground', 'rowAltBackground', 'rowSeparator']; track c) {
+                                <label>{{ 'DISPLAY.SETTINGS.COLOR.' + c | translate }}</label>
+                                <sr-color-field [value]="$any(p.theme)[c]" [label]="'DISPLAY.SETTINGS.COLOR.' + c | translate" (valueChange)="patch(['theme', c], $event)"/>
+                            }
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.HIGHLIGHTS' | translate }}</div>
+                        <div class="form-grid">
+                            @for (h of ['first', 'second', 'third', 'finished', 'running', 'dq']; track h) {
+                                <label>{{ 'DISPLAY.SETTINGS.HIGHLIGHT.' + h | translate }}</label>
+                                <sr-color-field [value]="$any(p.theme.highlight)[h]" [label]="'DISPLAY.SETTINGS.HIGHLIGHT.' + h | translate" (valueChange)="patch(['theme', 'highlight', h], $event)"/>
+                            }
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.LANE_COLORS' | translate }}</div>
+                        <div class="lane-colors">
+                            @for (color of p.theme.laneColors ?? []; track $index; let i = $index) {
+                                <span class="lane-color">
+                                    <span class="muted small">{{ i + 1 }}</span>
+                                    <sr-color-field [value]="color" (valueChange)="setLaneColor(i, $event)"/>
+                                    <button class="ghost icon-only" (click)="removeLaneColor(i)" [title]="'DISPLAY.SETTINGS.REMOVE' | translate"><mat-icon>close</mat-icon></button>
+                                </span>
+                            }
+                            <button (click)="addLaneColor()"><mat-icon>add</mat-icon> {{ 'DISPLAY.SETTINGS.ADD_LANE_COLOR' | translate }}</button>
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.FONT' | translate }}</div>
+                        <div class="form-grid">
+                            <label for="d_font">{{ 'DISPLAY.SETTINGS.FONT_FAMILY' | translate }}</label>
+                            <select id="d_font" [ngModel]="p.theme.font.family" (ngModelChange)="patch(['theme', 'font', 'family'], $event)">
+                                @for (f of fonts; track f) { <option [ngValue]="f">{{ 'DISPLAY.SETTINGS.FONTS.' + f | translate }}</option> }
+                            </select>
+                            <label for="d_tfont">{{ 'DISPLAY.SETTINGS.TIME_FONT' | translate }}</label>
+                            <select id="d_tfont" [ngModel]="p.theme.font.timeFamily ?? p.theme.font.family" (ngModelChange)="patch(['theme', 'font', 'timeFamily'], $event)">
+                                @for (f of fonts; track f) { <option [ngValue]="f">{{ 'DISPLAY.SETTINGS.FONTS.' + f | translate }}</option> }
+                            </select>
+                            <label for="d_fw">{{ 'DISPLAY.SETTINGS.WEIGHT' | translate }}</label>
+                            <span class="inline">
+                                <input id="d_fw" type="number" min="100" max="900" step="100" class="short" [ngModel]="p.theme.font.weight" (ngModelChange)="patchNumber(['theme', 'font', 'weight'], $event, 100, 900)">
+                                <span class="muted small">{{ 'DISPLAY.SETTINGS.NAME_WEIGHT' | translate }}</span>
+                                <input type="number" min="100" max="900" step="100" class="short" [ngModel]="p.theme.font.nameWeight" (ngModelChange)="patchNumber(['theme', 'font', 'nameWeight'], $event, 100, 900)" [attr.aria-label]="'DISPLAY.SETTINGS.NAME_WEIGHT' | translate">
+                            </span>
+                            <label>{{ 'DISPLAY.SETTINGS.FONT_SCALE' | translate }}</label>
+                            <span class="inline">
+                                @for (f of ['header', 'table', 'footer']; track f) {
+                                    <span class="muted small">{{ 'DISPLAY.SETTINGS.AREA.' + f | translate }}</span>
+                                    <input type="number" min="0.3" max="3" step="0.05" class="short" [ngModel]="$any(p.theme.fontScale)[f]"
+                                           (ngModelChange)="patchNumber(['theme', 'fontScale', f], $event, 0.3, 3)" [attr.aria-label]="'DISPLAY.SETTINGS.AREA.' + f | translate">
+                                }
+                            </span>
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.theme.font.uppercaseNames" (ngModelChange)="patch(['theme', 'font', 'uppercaseNames'], $event)"> {{ 'DISPLAY.SETTINGS.UPPERCASE' | translate }}</label>
+                        </div>
+                    }
+
+                    @case ('flow') {
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.RESULTS' | translate }}</div>
+                        <div class="form-grid">
+                            <label for="d_sk">{{ 'DISPLAY.SETTINGS.SORT_KEY' | translate }}</label>
+                            <select id="d_sk" [ngModel]="p.results.sortKey" (ngModelChange)="patch(['results', 'sortKey'], $event)">
+                                @for (k of sortKeys; track k) { <option [ngValue]="k">{{ 'DISPLAY.SETTINGS.SORT.' + k | translate }}</option> }
+                            </select>
+                            <label for="d_rk">{{ 'DISPLAY.SETTINGS.RANKING' | translate }}</label>
+                            <select id="d_rk" [ngModel]="p.results.ranking" (ngModelChange)="patch(['results', 'ranking'], $event)">
+                                <option [ngValue]="'onFinish'">{{ 'DISPLAY.SETTINGS.RANKING_FINISH' | translate }}</option>
+                                <option [ngValue]="'live'">{{ 'DISPLAY.SETTINGS.RANKING_LIVE' | translate }}</option>
+                            </select>
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.results.podium" (ngModelChange)="patch(['results', 'podium'], $event)"> {{ 'DISPLAY.SETTINGS.PODIUM' | translate }}</label>
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.AUTOMATION' | translate }}</div>
+                        <div class="form-grid">
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.automation.autoResults" (ngModelChange)="patch(['automation', 'autoResults'], $event)"> {{ 'DISPLAY.SETTINGS.AUTO_RESULTS' | translate }}</label>
+                            <label for="d_rs">{{ 'DISPLAY.SETTINGS.RESULTS_SECONDS' | translate }}</label>
+                            <input id="d_rs" type="number" min="0" max="600" step="1" class="short" [ngModel]="p.automation.resultsSeconds" (ngModelChange)="patchNumber(['automation', 'resultsSeconds'], $event, 0, 600)">
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.automation.autoNextHeat" (ngModelChange)="patch(['automation', 'autoNextHeat'], $event)"> {{ 'DISPLAY.SETTINGS.AUTO_NEXT_HEAT' | translate }}</label>
+                            <label for="d_nh">{{ 'DISPLAY.SETTINGS.NEXT_HEAT_UNTIL' | translate }}</label>
+                            <span class="inline">
+                                <select id="d_nh" [ngModel]="p.automation.nextHeatUntil === 'start' ? 'start' : 'seconds'" (ngModelChange)="setNextHeatMode($event)">
+                                    <option value="start">{{ 'DISPLAY.SETTINGS.UNTIL_START' | translate }}</option>
+                                    <option value="seconds">{{ 'DISPLAY.SETTINGS.FOR_SECONDS' | translate }}</option>
+                                </select>
+                                @if (p.automation.nextHeatUntil !== 'start') {
+                                    <input type="number" min="1" max="3600" step="1" class="short" [ngModel]="p.automation.nextHeatUntil"
+                                           (ngModelChange)="patchNumber(['automation', 'nextHeatUntil'], $event, 1, 3600)" [attr.aria-label]="'DISPLAY.SETTINGS.FOR_SECONDS' | translate"> s
+                                }
+                            </span>
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.automation.autoBreak" (ngModelChange)="patch(['automation', 'autoBreak'], $event)"> {{ 'DISPLAY.SETTINGS.AUTO_BREAK' | translate }}</label>
+                            <label for="d_ba">{{ 'DISPLAY.SETTINGS.BREAK_AFTER' | translate }}</label>
+                            <input id="d_ba" type="number" min="1" max="600" step="1" class="short" [ngModel]="p.automation.breakAfterMinutes" (ngModelChange)="patchNumber(['automation', 'breakAfterMinutes'], $event, 1, 600)">
+                        </div>
+
+                        <div class="section-title">{{ 'DISPLAY.SETTINGS.FINAL' | translate }}</div>
+                        <div class="form-grid">
+                            <span></span>
+                            <label class="check"><input type="checkbox" [ngModel]="p.automation.finalOverrides" (ngModelChange)="patch(['automation', 'finalOverrides'], $event)"> {{ 'DISPLAY.SETTINGS.FINAL_OVERRIDES' | translate }}</label>
+                            <label for="d_ft">{{ 'DISPLAY.SETTINGS.FINAL_TITLE' | translate }}</label>
+                            <input id="d_ft" type="text" [ngModel]="p.finalOverrides?.title ?? ''" (ngModelChange)="patch(['finalOverrides', 'title'], $event)">
+                            <label>{{ 'DISPLAY.SETTINGS.COLOR.accent' | translate }}</label>
+                            <sr-color-field [value]="p.finalOverrides?.theme?.accent ?? p.theme.accent" (valueChange)="patch(['finalOverrides', 'theme', 'accent'], $event)"/>
+                            <label>{{ 'DISPLAY.SETTINGS.HEADER_BACKGROUND' | translate }}</label>
+                            <sr-fill-field [value]="$any(p.finalOverrides?.theme?.headerBackground ?? p.theme.headerBackground)" (valueChange)="patch(['finalOverrides', 'theme', 'headerBackground'], $event)"/>
+                        </div>
+
+                    }
+
+                    @case ('scenes') {
+                        @for (scene of p.scenes; track scene.id; let i = $index) {
+                            <details class="scene" [open]="isCustomScene(scene)">
+                                <summary>
+                                    <input type="checkbox" [ngModel]="scene.enabled" (ngModelChange)="patch(['scenes', i, 'enabled'], $event)"
+                                           (click)="$event.stopPropagation()" [disabled]="scene.id === 'live'" [title]="'DISPLAY.SETTINGS.ENABLED' | translate">
+                                    {{ sceneName(scene).key ? (sceneName(scene).key! | translate) : sceneName(scene).text }}
+                                    <span class="muted small">{{ 'DISPLAY.SETTINGS.SCENE_TYPE.' + scene.type | translate }}</span>
+                                    @if (isCustomScene(scene)) {
+                                        <button class="ghost icon-only" (click)="removeScene(i)" [title]="'DISPLAY.SETTINGS.REMOVE' | translate"><mat-icon>delete</mat-icon></button>
+                                    }
+                                </summary>
+                                @if (customSceneTypes.includes(scene.type)) {
+                                    <div class="form-grid">
+                                        @if (isCustomScene(scene)) {
+                                            <label>{{ 'DISPLAY.SETTINGS.NAME' | translate }}</label>
+                                            <input type="text" [ngModel]="scene.name ?? ''" (ngModelChange)="patch(['scenes', i, 'name'], $event)">
+                                        }
+                                        <label>{{ 'DISPLAY.SETTINGS.SCENE.TITLE' | translate }}</label>
+                                        <input type="text" [ngModel]="scene.title ?? ''" (ngModelChange)="patch(['scenes', i, 'title'], $event)">
+                                        @if (scene.type === 'message') {
+                                            <label>{{ 'DISPLAY.SETTINGS.SCENE.BODY' | translate }}</label>
+                                            <textarea rows="3" [ngModel]="scene.body ?? ''" (ngModelChange)="patch(['scenes', i, 'body'], $event)"></textarea>
+                                        } @else {
+                                            <label>{{ 'DISPLAY.SETTINGS.SCENE.SUBTITLE' | translate }}</label>
+                                            <input type="text" [ngModel]="scene.subtitle ?? ''" (ngModelChange)="patch(['scenes', i, 'subtitle'], $event)">
+                                        }
+                                        @if (scene.type === 'break') {
+                                            <label>{{ 'DISPLAY.SETTINGS.SCENE.COUNTDOWN' | translate }}</label>
+                                            <input type="text" class="short" placeholder="12:30" [ngModel]="scene.countdownTo ?? ''" (ngModelChange)="patch(['scenes', i, 'countdownTo'], $event || undefined)">
+                                        }
+                                        <label>{{ 'DISPLAY.SETTINGS.SCENE.IMAGE' | translate }}</label>
+                                        <input type="text" [placeholder]="'DISPLAY.SETTINGS.FILL.IMAGE_HINT' | translate" [ngModel]="scene.image ?? ''" (ngModelChange)="patch(['scenes', i, 'image'], $event || undefined)">
+                                        <label>{{ 'DISPLAY.SETTINGS.ALIGN' | translate }}</label>
+                                        <span class="inline">
+                                            <select [ngModel]="scene.align ?? 'center'" (ngModelChange)="patch(['scenes', i, 'align'], $event)">
+                                                @for (a of ['left', 'center', 'right']; track a) { <option [ngValue]="a">{{ 'DISPLAY.SETTINGS.ALIGN_' + a | translate }}</option> }
+                                            </select>
+                                            <span class="muted small">{{ 'DISPLAY.SETTINGS.SCENE.TEXT_SCALE' | translate }}</span>
+                                            <input type="number" min="0.3" max="3" step="0.1" class="short" [ngModel]="scene.textScale ?? 1" (ngModelChange)="patchNumber(['scenes', i, 'textScale'], $event, 0.3, 3)">
+                                        </span>
+                                        <label>{{ 'DISPLAY.SETTINGS.BACKGROUND' | translate }}</label>
+                                        <span class="inline">
+                                            <label class="check"><input type="checkbox" [ngModel]="!!scene.background" (ngModelChange)="patch(['scenes', i, 'background'], $event ? p.theme.background : undefined)"> {{ 'DISPLAY.SETTINGS.SCENE.OWN' | translate }}</label>
+                                        </span>
+                                        @if (scene.background) {
+                                            <span></span>
+                                            <sr-fill-field [value]="scene.background" (valueChange)="patch(['scenes', i, 'background'], $event)"/>
+                                        }
+                                        <label>{{ 'DISPLAY.SETTINGS.COLOR.text' | translate }}</label>
+                                        <sr-color-field [value]="scene.textColor ?? p.theme.text" (valueChange)="patch(['scenes', i, 'textColor'], $event)"/>
+                                        <span></span>
+                                        <span class="checks">
+                                            <label class="check"><input type="checkbox" [ngModel]="!!scene.showClock" (ngModelChange)="patch(['scenes', i, 'showClock'], $event)"> {{ 'DISPLAY.SETTINGS.SCENE.CLOCK' | translate }}</label>
+                                            @if (scene.type !== 'logo') {
+                                                <label class="check"><input type="checkbox" [ngModel]="!!scene.showLogo" (ngModelChange)="patch(['scenes', i, 'showLogo'], $event)"> {{ 'DISPLAY.SETTINGS.SCENE.LOGO' | translate }}</label>
+                                            }
+                                            @if (scene.type === 'break') {
+                                                <label class="check"><input type="checkbox" [ngModel]="!!scene.showNextEvent" (ngModelChange)="patch(['scenes', i, 'showNextEvent'], $event)"> {{ 'DISPLAY.SETTINGS.SCENE.NEXT_EVENT' | translate }}</label>
+                                            }
+                                        </span>
+                                    </div>
+                                } @else {
+                                    <p class="hint small muted">{{ 'DISPLAY.SETTINGS.SCENE.TABLE_HINT' | translate }}</p>
+                                }
+                            </details>
+                        }
+                        <div class="button-row add-row">
+                            <select #addSc (change)="addScene(addSc)" [attr.aria-label]="'DISPLAY.SETTINGS.ADD_SCENE' | translate">
+                                <option value="" selected>+ {{ 'DISPLAY.SETTINGS.ADD_SCENE' | translate }}</option>
+                                @for (t of customSceneTypes; track t) { <option [value]="t">{{ 'DISPLAY.SETTINGS.SCENE_TYPE.' + t | translate }}</option> }
+                            </select>
+                        </div>
+                    }
+
+                    @case ('shortcuts') {
+                        <div class="form-grid">
+                            @for (scene of p.scenes; track scene.id) {
+                                @if (scene.enabled !== false) {
+                                    <label>{{ sceneName(scene).key ? (sceneName(scene).key! | translate) : sceneName(scene).text }}</label>
+                                    <select class="short" [ngModel]="shortcutOf(scene.id)" (ngModelChange)="setShortcut(scene.id, $event)">
+                                        <option value="">–</option>
+                                        @for (k of keys; track k) { <option [value]="k">{{ k }}</option> }
+                                    </select>
+                                }
+                            }
+                            <label>{{ 'DISPLAY.CONTROL.AUTO' | translate }}</label>
+                            <span class="muted">Esc</span>
+                        </div>
+                        <p class="hint small muted">{{ 'DISPLAY.SETTINGS.SHORTCUTS_HINT' | translate }}</p>
+                    }
+                }
+            </fieldset>
+            <!-- global setting, not part of the profile: outside the fieldset, so it stays editable for presets -->
+            @if (tab() === 'flow') {
+                <div class="section-title">{{ 'DISPLAY.SETTINGS.DATA' | translate }}</div>
+                <div class="form-grid global">
+                    <label for="d_ns">{{ 'DISPLAY.SETTINGS.NAME_SOURCE' | translate }}</label>
+                    <select id="d_ns" [ngModel]="config().nameSource" (ngModelChange)="setNameSource($event)">
+                        @for (s of nameSources; track s) { <option [ngValue]="s">{{ 'DISPLAY.SETTINGS.SOURCE.' + s | translate }}</option> }
+                    </select>
+                </div>
+                <p class="hint small muted">{{ 'DISPLAY.SETTINGS.NAME_SOURCE_HINT' | translate }}</p>
+            }
+        </sr-group-box>
+
+        <sr-display-preview class="preview" [profile]="p"/>
+    </div>
+</div>

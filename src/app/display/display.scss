@@ -1,0 +1,411 @@
+// Live display (projector / LED wall). Global on purpose: shared by the renderer, the table and the panels, and
+// too large for the component style budget. All classes are prefixed `srd-`; colours and sizes come from the
+// profile as CSS variables set on .srd-canvas (see DisplayRendererComponent), never from the app's tokens.
+
+// Bundled fonts (OFL), so the display works offline at the pool.
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/roboto-condensed/wght.css';
+@import '@fontsource-variable/oswald/wght.css';
+@import '@fontsource-variable/roboto-mono/wght.css';
+@import '@fontsource/barlow-condensed/400.css';
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import '@fontsource/silkscreen/400.css';
+@import '@fontsource/silkscreen/700.css';
+
+sr-display-renderer {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000; // letterbox
+}
+
+.srd-canvas {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: var(--weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  transform-origin: center;
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+}
+
+// --- header / footer ---------------------------------------------------------------------------------------------
+
+.srd-header, .srd-footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+  padding: 0 0.5em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.srd-header {
+  height: var(--header-h);
+  font-size: var(--fs-header);
+  background: var(--header-bg);
+  border-bottom: max(1px, calc(var(--header-h) * 0.03)) solid var(--accent);
+}
+
+.srd-footer {
+  height: var(--footer-h);
+  font-size: var(--fs-footer);
+  background: var(--header-bg);
+  border-top: max(1px, calc(var(--footer-h) * 0.04)) solid var(--accent);
+}
+
+.srd-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+
+  &.srd-left {
+    flex: 1 1 auto;
+  }
+
+  &.srd-center {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+
+  &.srd-right {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+  }
+}
+
+.srd-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: max(600, var(--weight));
+}
+
+.srd-badge {
+  flex: none;
+  padding: 0.05em 0.35em;
+  border-radius: 0.15em;
+  background: var(--accent);
+  color: var(--bg-solid);
+  font-weight: 700;
+}
+
+.srd-final {
+  flex: none;
+  padding: 0.05em 0.4em;
+  border: 0.08em solid var(--hl-1);
+  color: var(--hl-1);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.srd-caption {
+  flex: none;
+  font-size: 0.75em;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.srd-muted {
+  color: var(--muted);
+}
+
+.srd-time {
+  font-family: var(--font-time);
+  color: var(--muted);
+
+  &.srd-active {
+    color: var(--hl-running);
+  }
+}
+
+.srd-state {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--hl-dq);
+
+  &.srd-state-running {
+    background: var(--hl-finished);
+  }
+
+  &.srd-state-ready, &.srd-state-finished {
+    background: var(--hl-running);
+  }
+}
+
+.srd-logo {
+  flex: none;
+  height: calc(var(--header-h) * 0.8);
+  max-width: 20%;
+  object-fit: contain;
+}
+
+.srd-ticker {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+
+  span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: srd-ticker 25s linear infinite;
+  }
+}
+
+.srd-sponsor {
+  flex: none;
+  height: calc(var(--footer-h) * 0.8);
+  object-fit: contain;
+}
+
+@keyframes srd-ticker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+// --- body / table ------------------------------------------------------------------------------------------------
+
+.srd-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+sr-display-table {
+  display: flex;
+  gap: 2%;
+  height: 100%;
+}
+
+.srd-table {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.srd-row {
+  display: grid;
+  grid-template-columns: var(--grid);
+  align-items: center;
+  height: calc(var(--row-h) - var(--gap));
+  margin-bottom: var(--gap);
+  font-size: var(--fs);
+  background: var(--row-bg);
+  border-bottom: 1px solid var(--sep);
+  white-space: nowrap;
+
+  &:nth-child(even of .srd-row) {
+    background: var(--row-alt);
+  }
+
+  &.srd-head {
+    height: var(--header-row-h);
+    margin: 0;
+    font-size: var(--fs-header-row);
+    color: var(--muted);
+    background: transparent;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &.srd-dim {
+    opacity: 0.35;
+  }
+
+  &.srd-p1 { box-shadow: inset 0.25em 0 0 var(--hl-1); }
+  &.srd-p2 { box-shadow: inset 0.25em 0 0 var(--hl-2); }
+  &.srd-p3 { box-shadow: inset 0.25em 0 0 var(--hl-3); }
+
+  &.srd-p1 .srd-col-rank { color: var(--hl-1); }
+  &.srd-p2 .srd-col-rank { color: var(--hl-2); }
+  &.srd-p3 .srd-col-rank { color: var(--hl-3); }
+
+  &.srd-finished .srd-col-time, &.srd-finished .srd-col-finalTime {
+    color: var(--hl-finished);
+  }
+
+  // after .srd-finished, so a DQ time never shows in the finished colour
+  &.srd-dq {
+    color: var(--muted);
+
+    .srd-col-time, .srd-col-finalTime, .srd-col-status {
+      color: var(--hl-dq);
+    }
+  }
+}
+
+.srd-cell {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 0.3em;
+  overflow: hidden;
+
+  &.srd-align-center { justify-content: center; }
+  &.srd-align-right { justify-content: flex-end; }
+}
+
+.srd-fit {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.srd-col-lane {
+  color: var(--accent);
+  font-weight: 700;
+
+  &.srd-lane-color {
+    color: var(--bg-solid);
+  }
+}
+
+.srd-col-name {
+  font-weight: var(--name-weight);
+}
+
+.srd-upper .srd-col-name {
+  text-transform: uppercase;
+}
+
+.srd-col-rank {
+  font-weight: 700;
+}
+
+.srd-col-team, .srd-col-year, .srd-col-registrationTime, .srd-col-meter, .srd-col-lap, .srd-col-diffToLeader {
+  color: var(--muted);
+}
+
+.srd-col-time, .srd-col-finalTime, .srd-col-lastSplit, .srd-col-registrationTime, .srd-col-diffToRegistration,
+.srd-col-diffToLeader {
+  font-family: var(--font-time);
+}
+
+.srd-empty-text {
+  margin: auto;
+  font-size: calc(var(--fs) * 1.2);
+  color: var(--muted);
+}
+
+// --- panels (break, message, logo) -------------------------------------------------------------------------------
+
+sr-display-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqh;
+  padding: 4cqh 4cqw;
+  container-type: size;
+  text-align: center;
+  overflow: hidden;
+
+  &.srd-align-left { align-items: flex-start; text-align: left; }
+  &.srd-align-right { align-items: flex-end; text-align: right; }
+}
+
+.srd-panel-logo {
+  max-width: 60cqw;
+  max-height: 25cqh;
+  object-fit: contain;
+
+  &.srd-big {
+    max-height: 70cqh;
+  }
+}
+
+.srd-panel-title {
+  font-size: calc(min(16cqh, 9cqw) * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.srd-panel-subtitle {
+  font-size: calc(min(7cqh, 4.5cqw) * var(--text-scale, 1));
+  color: var(--muted);
+}
+
+.srd-panel-body {
+  font-size: calc(min(7cqh, 4.5cqw) * var(--text-scale, 1));
+  white-space: pre-line;
+}
+
+.srd-panel-countdown {
+  font-family: var(--font-time);
+  font-size: min(14cqh, 12cqw);
+  color: var(--accent);
+}
+
+.srd-panel-clock {
+  font-family: var(--font-time);
+  font-size: min(9cqh, 8cqw);
+}
+
+.srd-panel-next {
+  font-size: min(5.5cqh, 3.5cqw);
+  color: var(--muted);
+}
+
+// --- modes ---------------------------------------------------------------------------------------------------------
+
+.srd-pixel {
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+
+  img {
+    image-rendering: pixelated;
+  }
+
+  .srd-row {
+    border-bottom: 0;
+  }
+
+  .srd-header, .srd-footer {
+    border-width: 1px;
+    padding: 0 2px;
+  }
+
+  .srd-cell {
+    padding: 0 2px;
+  }
+}
+
+.srd-reduced * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .srd-canvas * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

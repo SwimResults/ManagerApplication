@@ -1,0 +1,129 @@
+// Layout, panels and controls come from the global styles (src/styles/).
+.source-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    .url-input {
+        flex: 1;
+    }
+
+    .file-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding-left: 8px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface-alt);
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        .mat-icon {
+            color: var(--text-muted);
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+        }
+
+        button {
+            min-height: 22px;
+            width: 22px;
+        }
+    }
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+
+    @media (max-width: 860px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .option-group {
+        min-width: 0;
+    }
+
+    mat-radio-group, .checkboxes {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+.import-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+
+    .notice {
+        flex: 1;
+    }
+}
+
+.protocol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    min-height: 220px;
+}
+
+.file-list {
+    max-height: 340px;
+    overflow: auto;
+    border-right: 1px solid var(--border);
+
+    .file-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: 5px var(--space-3);
+        border-bottom: 1px solid var(--border);
+
+        &:hover {
+            background: var(--hover);
+        }
+
+        &.selected {
+            background: var(--accent-subtle);
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+        .event-number {
+            width: 28px;
+            text-align: right;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .event-details {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+}
+
+.file-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: var(--space-3);
+
+    .selected-label {
+        margin-bottom: 4px;
+    }
+
+    button {
+        justify-content: flex-start;
+    }
+}

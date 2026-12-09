@@ -1,0 +1,31 @@
+:host {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: var(--space-5);
+    box-sizing: border-box;
+}
+
+.start {
+    text-align: center;
+    max-width: 480px;
+
+    // :host raises specificity above the global icon size
+    :host & .start-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        line-height: 48px;
+        color: var(--text-faint);
+        margin-bottom: var(--space-3);
+    }
+
+    h1 {
+        margin-bottom: var(--space-1);
+    }
+
+    p {
+        margin: 0;
+    }
+}

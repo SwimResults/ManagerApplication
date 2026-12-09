@@ -1,15 +1,40 @@
-ul {
-  padding: 0;
-  width: 100%;
-
-  li {
+:host {
     display: block;
-    width: 100%;
-    text-align: center;
+    height: 100%;
+    background: var(--chrome-bg);
+    border-right: 1px solid var(--chrome-border);
+    overflow-y: auto;
+    overflow-x: hidden;
+    user-select: none;
+}
 
+nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 100%;
+    padding: 6px 0;
+}
 
-    app-icon-button {
-      margin: 4px 0;
+// groups hide themselves when role or view mode leaves them empty; visible groups are separated by a line
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    &:empty {
+        display: none;
     }
-  }
+}
+
+.group:not(:empty) ~ .group:not(:empty):not(.tools)::before {
+    content: '';
+    display: block;
+    height: 1px;
+    margin: 4px 12px;
+    background: var(--chrome-border);
+}
+
+.group.tools {
+    margin-top: auto;
 }

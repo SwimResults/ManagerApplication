@@ -1,0 +1,52 @@
+@let s = scene();
+@switch (s.type) {
+  @case ('logo') {
+    @if (image()) {
+      <img class="srd-panel-logo srd-big" [src]="image()" alt="">
+    } @else if (model().meeting) {
+      <div class="srd-panel-title">{{ model().meeting!.name }}</div>
+    }
+    @if (s.title) {
+      <div class="srd-panel-subtitle">{{ s.title }}</div>
+    }
+    @if (s.showClock) {
+      <div class="srd-panel-clock">{{ clock() }}</div>
+    }
+  }
+  @case ('message') {
+    @if (image()) {
+      <img class="srd-panel-logo" [src]="image()" alt="">
+    }
+    @if (s.title) {
+      <div class="srd-panel-title">{{ s.title }}</div>
+    }
+    @if (s.body) {
+      <div class="srd-panel-body">{{ s.body }}</div>
+    }
+    @if (s.showClock) {
+      <div class="srd-panel-clock">{{ clock() }}</div>
+    }
+  }
+  @default {
+    @if (image()) {
+      <img class="srd-panel-logo" [src]="image()" alt="">
+    }
+    <div class="srd-panel-title">{{ s.title || ('DISPLAY.SCENE.BREAK' | translate) }}</div>
+    @if (s.subtitle || model().meetingStatus?.text) {
+      <div class="srd-panel-subtitle">{{ s.subtitle || model().meetingStatus?.text }}</div>
+    }
+    @if (countdown()) {
+      <div class="srd-panel-countdown">{{ countdown() }}</div>
+    }
+    @if (s.showClock) {
+      <div class="srd-panel-clock">{{ clock() }}</div>
+    }
+    @if (s.showNextEvent) {
+      @if (next(); as n) {
+        <div class="srd-panel-next">
+          {{ 'DISPLAY.CONTINUE_WITH' | translate }}: {{ 'DISPLAY.EVENT_SHORT' | translate }} {{ n.event.number }} · {{ 'DISPLAY.HEAT' | translate }} {{ n.heat }} – {{ n.event.fullName }}
+        </div>
+      }
+    }
+  }
+}

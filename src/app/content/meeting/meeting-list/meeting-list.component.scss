@@ -1,0 +1,25 @@
+:host {
+    display: block;
+}
+
+sr-group-box + sr-group-box {
+    margin-top: 0;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+td.actions {
+    text-align: right;
+    white-space: nowrap;
+
+    button + button {
+        margin-left: var(--space-1);
+    }
+}
+
+input.note {
+    width: 100%;
+    min-width: 160px;
+}

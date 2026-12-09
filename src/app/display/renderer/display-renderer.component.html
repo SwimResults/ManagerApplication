@@ -1,0 +1,131 @@
+@let p = profile();
+@let m = model();
+@let t = table();
+@let l = layout();
+<div class="srd-canvas" [class.srd-pixel]="box().pixel" [class.srd-reduced]="reducedMotion()"
+     [class.srd-upper]="p.theme.font.uppercaseNames" [style]="canvasStyle()">
+  @if (sceneConfig().type !== 'blank') {
+    @if (t && l.headerHeight > 0) {
+      <header class="srd-header">
+        @for (slot of headerSlots(); track slot.cls) {
+          <div class="srd-slot" [class]="slot.cls">
+            @for (item of slot.items; track $index) {
+              @switch (item) {
+                @case ('eventNumber') {
+                  @if (t.event) {
+                    <span class="srd-badge">{{ 'DISPLAY.EVENT_SHORT' | translate }} {{ t.event.number }}</span>
+                  }
+                }
+                @case ('eventName') {
+                  @if (t.event) {
+                    <span class="srd-title srd-fit">{{ t.event.fullName }}</span>
+                  }
+                }
+                @case ('heat') {
+                  @if (t.heat?.number) {
+                    <span>{{ 'DISPLAY.HEAT' | translate }} {{ t.heat!.number }}</span>
+                  }
+                }
+                @case ('heatOfCount') {
+                  @if (t.heat?.number) {
+                    <span>{{ 'DISPLAY.HEAT' | translate }} {{ t.heat!.number }}@if (t.heat!.count) {<span class="srd-muted">/{{ t.heat!.count }}</span>}</span>
+                  }
+                }
+                @case ('runningTime') {
+                  @if (runningTime()) {
+                    <span class="srd-time" [class.srd-active]="m.phase === 'running'">{{ runningTime() }}</span>
+                  }
+                }
+                @case ('clock') {
+                  <span class="srd-time">{{ clock() }}</span>
+                }
+                @case ('meetingName') {
+                  @if (m.meeting) {
+                    <span class="srd-muted srd-fit">{{ m.meeting.name }}</span>
+                  }
+                }
+                @case ('meetingLogo') {
+                  @if (logoUrl()) {
+                    <img class="srd-logo" [src]="logoUrl()" alt="">
+                  }
+                }
+                @case ('stateIndicator') {
+                  @if (t.live) {
+                    <span class="srd-state" [class]="'srd-state-' + m.phase"></span>
+                  }
+                }
+                @case ('finalBadge') {
+                  @if (t.event?.isFinal) {
+                    <span class="srd-final">{{ p.header.finalBadgeText }}</span>
+                  }
+                }
+                @case ('customText') {
+                  @if (p.header.customText) {
+                    <span class="srd-fit">{{ p.header.customText }}</span>
+                  }
+                }
+              }
+            }
+            @if (slot.cls === 'srd-center' && t.caption) {
+              <span class="srd-caption">{{ t.caption | translate }}</span>
+            }
+          </div>
+        }
+      </header>
+    }
+
+    <main class="srd-body">
+      @if (t) {
+        @if (t.emptyText && t.rows.length === 0) {
+          <div class="srd-empty-text">{{ t.emptyText | translate }}</div>
+        } @else {
+          <sr-display-table [rows]="t.rows" [columns]="columns()" [profile]="p" [layout]="l" [live]="t.live"
+                            [firstLane]="m.firstLane" [animationKey]="sceneConfig().id + '/' + (t.event?.number ?? 0) + '/' + (t.heat?.number ?? 0)"/>
+        }
+      } @else {
+        <sr-display-panel [class]="'srd-align-' + (sceneConfig().align ?? 'center')" [scene]="sceneConfig()" [model]="m"
+                          [now]="now()" [logoUrl]="logoUrl()"/>
+      }
+    </main>
+
+    @if (l.footerHeight > 0) {
+      <footer class="srd-footer">
+        @for (item of p.footer.items; track $index) {
+          @switch (item) {
+            @case ('nextHeat') {
+              @if (m.next) {
+                <span class="srd-fit">
+                  <span class="srd-caption">{{ 'DISPLAY.SCENE.NEXT_HEAT' | translate }}</span>
+                  {{ 'DISPLAY.EVENT_SHORT' | translate }} {{ m.next.event.number }} · {{ 'DISPLAY.HEAT' | translate }} {{ m.next.heat.number }} – {{ m.next.event.fullName }}
+                </span>
+              }
+            }
+            @case ('ticker') {
+              @if (p.footer.tickerText) {
+                <span class="srd-ticker"><span>{{ p.footer.tickerText }}</span></span>
+              }
+            }
+            @case ('sponsors') {
+              @if (sponsor()) {
+                <img class="srd-sponsor" [src]="sponsor()" alt="">
+              }
+            }
+            @case ('liveUrl') {
+              @if (m.meeting?.liveUrl) {
+                <span class="srd-muted srd-fit">{{ m.meeting!.liveUrl }}</span>
+              }
+            }
+            @case ('qrCode') {
+              @if (m.meeting?.liveUrl) {
+                <span class="srd-muted srd-fit">{{ m.meeting!.liveUrl }}</span>
+              }
+            }
+            @case ('clock') {
+              <span class="srd-time">{{ clock() }}</span>
+            }
+          }
+        }
+      </footer>
+    }
+  }
+</div>

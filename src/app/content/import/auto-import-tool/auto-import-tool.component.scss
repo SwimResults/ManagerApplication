@@ -1,0 +1,28 @@
+.controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.file-details {
+    margin-top: var(--space-3);
+}
+
+.changelog {
+    margin-top: var(--space-3);
+
+    .changelog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+
+        .section-title {
+            margin: 0;
+        }
+    }
+
+    .log-box {
+        max-height: 180px;
+    }
+}

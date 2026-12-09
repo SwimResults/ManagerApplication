@@ -1,0 +1,58 @@
+<div class="pane-header">
+    <span class="pane-title">Live Timing</span>
+    <span class="heat-info">
+        <span class="muted">{{ 'LIVE_TIMING.STATUS.EVENT' | translate }}</span>
+        <b>{{ currentHeat.event || '–' }}</b>
+        @if (currentHeat.style) {
+            <span>{{ currentHeat.style }}</span>
+        }
+        @if (currentHeat.distance) {
+            <span class="muted">{{ currentHeat.distance }} m</span>
+        }
+        <span class="sep"></span>
+        <span class="muted">{{ 'LIVE_TIMING.STATUS.HEAT' | translate }}</span>
+        <b>{{ currentHeat.heat || '–' }}</b>
+    </span>
+    <span class="spacer"></span>
+    <span class="status-badge {{ getClassForState(state) }}">{{ "STATE." + state | translate }}</span>
+    <span class="running-time" [class.running]="state === 'RUNNING'">{{ currentHeat.runningTime | algeTime }}</span>
+</div>
+
+<div class="table-scroll">
+    <table class="data">
+        <thead>
+            <tr>
+                <th class="lane-col">{{ 'LIVE_TIMING.LANE' | translate }}</th>
+                <th>{{ 'LIVE_TIMING.TABLE_HEADER.NAME' | translate }}</th>
+                <th>{{ 'LIVE_TIMING.TABLE_HEADER.TEAM' | translate }}</th>
+                <th class="num">{{ 'LIVE_TIMING.TABLE_HEADER.METERS' | translate }}</th>
+                <th class="num">{{ 'LIVE_TIMING.TABLE_HEADER.LAP' | translate }}</th>
+                @for (meter of getAvailableMeters(currentHeat); track meter) {
+                    <th class="num">{{ meter }} m</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (competitor of getCompetitorsSorted(currentHeat); track competitor.lane) {
+                <tr>
+                    <td class="lane-col">{{ competitor.lane }}</td>
+                    <td class="name">{{ competitor.first_name + " " + competitor.last_name }}</td>
+                    <td class="muted">{{ competitor.team }}</td>
+                    <td class="num">{{ competitor.lapM || '' }}</td>
+                    <td class="num">{{ competitor.lap || '' }}</td>
+                    @for (meter of getAvailableMeters(currentHeat); track meter) {
+                        <td class="num time">
+                            @if (competitor.splits.has(meter)) {
+                                {{ competitor.splits.get(meter)! | algeTime }}
+                            }
+                        </td>
+                    }
+                </tr>
+            } @empty {
+                <tr class="empty-row">
+                    <td colspan="5" class="empty-state">{{ 'LIVE_TIMING.EMPTY' | translate }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

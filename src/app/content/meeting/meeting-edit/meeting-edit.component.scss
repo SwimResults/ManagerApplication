@@ -1,0 +1,73 @@
+:host {
+    display: block;
+}
+
+.dates {
+    margin: var(--space-3) 0;
+}
+
+.form-grid + .form-grid {
+    margin-top: var(--space-2);
+}
+
+input.short {
+    width: 90px;
+    flex: none;
+}
+
+.hint {
+    margin: var(--space-3) 0 0;
+}
+
+.notice .detail {
+    display: block;
+    color: var(--text-muted);
+}
+
+.error-text {
+    color: var(--danger);
+}
+
+.button-row {
+    margin-top: var(--space-3);
+}
+
+// right column of the edit page: review (admins) and display settings stacked
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+input.swatch {
+    width: 32px;
+    height: 24px;
+    padding: 0;
+    flex: none;
+}
+
+input.short-text {
+    width: 110px;
+    flex: none;
+}
+
+label.checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+table.data td input {
+    width: 100%;
+}
+
+td.actions {
+    width: 1%;
+    white-space: nowrap;
+}
+
+// inside the guided creation, which brings its own page padding
+.page.embedded {
+    padding: 0;
+}

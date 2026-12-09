@@ -1,0 +1,22 @@
+@for (table of tables; track $index) {
+  <div class="srd-table">
+    @if (profile.table.showHeaderRow) {
+      <div class="srd-row srd-head">
+        @for (column of columns; track column.id) {
+          <div class="srd-cell srd-align-{{ column.align }}">
+            <span class="srd-fit">{{ column.label || ('DISPLAY.COLUMN.' + column.id | translate) }}</span>
+          </div>
+        }
+      </div>
+    }
+    @for (row of table; track row.lane.lane) {
+      <div [class]="'srd-row ' + row.classes" [attr.data-lane]="row.lane.lane">
+        @for (cell of row.cells; track cell.id) {
+          <div [class]="cell.cls" [style.background]="cell.color ?? null">
+            <span class="srd-fit">{{ cell.text }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,17 @@
+@if (progress) {
+    <div class="progress">
+        <div class="progress-header">
+            <span class="title">{{ 'IMPORT_STREAM.PROGRESS' | translate }}</span>
+            <span class="percentage">{{ getPercentage() }} %</span>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="getPercentage()"></mat-progress-bar>
+        <div class="progress-details">
+            <span class="message">{{ getMessage() }}</span>
+            @if (progress.current && progress.total) {
+                <span class="count">{{ progress.current }} / {{ progress.total }}</span>
+            }
+        </div>
+    </div>
+} @else {
+    <div class="idle">{{ 'IMPORT_STREAM.IDLE' | translate }}</div>
+}

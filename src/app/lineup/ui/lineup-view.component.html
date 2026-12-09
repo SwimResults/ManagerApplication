@@ -1,0 +1,53 @@
+<div class="page">
+    <header class="page-header">
+        <h1>{{ 'LINEUP.PAGE.TITLE' | translate }}</h1>
+        @if (meeting?.meet_id) {
+            <div class="page-actions">
+                <sr-settings-sync-status [kind]="rulesKind"></sr-settings-sync-status>
+                <label for="lineup_event" class="muted">{{ 'LINEUP.PAGE.EVENT' | translate }}</label>
+                <select id="lineup_event" [ngModel]="eventNumber" (ngModelChange)="selectEvent($event)">
+                    <option [ngValue]="0" disabled>{{ 'LINEUP.PAGE.SELECT_EVENT' | translate }}</option>
+                    @for (e of events; track e._id) {
+                        <option [ngValue]="e.number">{{ eventLabel(e) }}</option>
+                    }
+                </select>
+            </div>
+        }
+    </header>
+
+    @if (!meeting?.meet_id) {
+        <div class="empty-state">{{ 'LINEUP.PAGE.NO_MEETING' | translate }}</div>
+    } @else {
+        <sr-settings-sync-conflict [kind]="rulesKind" [what]="'LINEUP.SYNC_WHAT' | translate"></sr-settings-sync-conflict>
+
+        @if (!eventNumber) {
+            <div class="empty-state">{{ 'LINEUP.PAGE.NO_EVENT' | translate }}</div>
+        } @else {
+            <sr-lineup-panel [meeting]="meeting!" [event]="eventNumber" [prepareHeat]="prepareHeat"
+                             (applied)="fetchStarts()"></sr-lineup-panel>
+
+            @if (loadingStarts) {
+                <sr-spinner></sr-spinner>
+            } @else if (heats.size === 0) {
+                <sr-group-box [boxTitle]="'EVENT.STYLE_EDITOR.EDIT' | translate">
+                    <p class="muted">{{ 'LINEUP.PAGE.NO_HEATS' | translate }}</p>
+                </sr-group-box>
+            } @else {
+                <div class="notice info">
+                    <mat-icon>info</mat-icon>
+                    <span>{{ 'EVENT.STYLE_EDITOR.HINT' | translate }}</span>
+                </div>
+                <div class="heats">
+                    @for (heat of heats.keys(); track heat) {
+                        <sr-heat-style-editor
+                            [meeting]="meeting!.meet_id" [event]="eventNumber" [heat]="heat"
+                            [eventStyle]="eventStyleKey" [starts]="heats.get(heat) ?? []"
+                            [boxTitle]="('EVENT.PAGE.HEAT' | translate) + ' ' + heat + '/' + heats.size"
+                            (changed)="onHeatChanged(heat, $event)"
+                        ></sr-heat-style-editor>
+                    }
+                </div>
+            }
+        }
+    }
+</div>

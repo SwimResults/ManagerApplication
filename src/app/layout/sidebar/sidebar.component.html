@@ -1,9 +1,33 @@
-<ul>
-  <li><app-icon-button icon="settings"></app-icon-button></li>
-  <li><app-icon-button icon="person"></app-icon-button></li>
-  <li><app-icon-button icon="flag"></app-icon-button></li>
-  <li><app-icon-button icon="upload"></app-icon-button></li>
-  <li><app-icon-button icon="file_map"></app-icon-button></li>
-  <hr>
-  <li><app-icon-button icon="live_tv" btnRouterLink="/old"></app-icon-button></li>
-</ul>
+<nav>
+    <!-- timing and output during the meet -->
+    <div class="group">
+        <app-icon-button icon="lan" btnRouterLink="/old" label="ALGE" [tooltip]="'SHELL.NAV.ALGE' | translate"></app-icon-button>
+        <app-icon-button icon="cable" btnRouterLink="/omega" label="OMEGA" [tooltip]="'SHELL.NAV.OMEGA' | translate"></app-icon-button>
+        <app-icon-button *srActiveViewMode="['advanced', 'expert']" icon="timer" btnRouterLink="/manual" [label]="'SHELL.NAV.MANUAL_SHORT' | translate" [tooltip]="'MANUAL_TIMING.TITLE' | translate"></app-icon-button>
+        <app-icon-button icon="tv" btnRouterLink="/display-setup" [label]="'SHELL.NAV.DISPLAY_SHORT' | translate" [tooltip]="'SHELL.NAV.DISPLAY' | translate"></app-icon-button>
+    </div>
+
+    <!-- the selected meeting -->
+    <div class="group">
+        <app-icon-button *srActiveViewMode="['advanced', 'expert']" icon="event_note" btnRouterLink="/schedule" [label]="'SHELL.NAV.SCHEDULE_SHORT' | translate" [tooltip]="'SHELL.NAV.SCHEDULE' | translate"></app-icon-button>
+        <app-icon-button *srHasRole="['manager', 'admin']" icon="format_list_numbered" btnRouterLink="/lineup" [label]="'SHELL.NAV.LINEUP_SHORT' | translate" [tooltip]="'SHELL.NAV.LINEUP' | translate"></app-icon-button>
+        <app-icon-button *srHasRole="['manager', 'admin']" icon="edit_calendar" btnRouterLink="/meeting" [label]="'SHELL.NAV.MEETING_SHORT' | translate" [tooltip]="'SHELL.NAV.MEETING' | translate"></app-icon-button>
+        <app-icon-button *srHasRole="['manager', 'admin']" icon="folder_open" btnRouterLink="/files" [label]="'SHELL.NAV.FILES_SHORT' | translate" [tooltip]="'SHELL.NAV.FILES' | translate"></app-icon-button>
+    </div>
+
+    <!-- meetings in general -->
+    <div class="group">
+        <app-icon-button *srHasRole="['manager', 'admin']" icon="add_circle" btnRouterLink="/new-meeting" [label]="'SHELL.NAV.NEW_MEETING_SHORT' | translate" [tooltip]="'SHELL.NAV.NEW_MEETING' | translate"></app-icon-button>
+        <app-icon-button *srHasRole="'admin'" icon="fact_check" btnRouterLink="/meetings" [label]="'SHELL.NAV.MEETINGS_SHORT' | translate" [tooltip]="'SHELL.NAV.MEETINGS' | translate"></app-icon-button>
+    </div>
+
+    <div class="group" *srActiveViewMode="['expert']">
+        <app-icon-button icon="sync" btnRouterLink="/auto-import" label="Auto" [tooltip]="'SHELL.NAV.AUTO_IMPORT' | translate"></app-icon-button>
+        <app-icon-button icon="upload_file" btnRouterLink="/import" label="Import" [tooltip]="'SHELL.NAV.IMPORT' | translate"></app-icon-button>
+    </div>
+
+    <!-- diagnostics at the bottom -->
+    <div class="group tools">
+        <app-icon-button *srActiveViewMode="['advanced', 'expert']" icon="terminal" btnRouterLink="/com-test" label="COM" [tooltip]="'SHELL.NAV.COM_TEST' | translate"></app-icon-button>
+    </div>
+</nav>

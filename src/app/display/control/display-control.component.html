@@ -1,0 +1,85 @@
+<sr-group-box boxTitle="{{ 'DISPLAY.CONTROL.TITLE' | translate }}">
+    <button box-actions class="ghost" (click)="openDisplay()" [title]="'DISPLAY.WINDOWS.OPEN_HINT' | translate">
+        <mat-icon>tv</mat-icon>
+        {{ 'LIVETIMING_CONTROLS.OPEN_DISPLAY' | translate }}
+    </button>
+
+    <div class="display-control">
+        <div class="status-line">
+            @if (!compact()) {
+                <select [ngModel]="profileId()" (ngModelChange)="selectProfile($event)" [attr.aria-label]="'DISPLAY.CONTROL.PROFILE' | translate">
+                    @for (p of profiles(); track p.id) {
+                        <option [ngValue]="p.id">{{ p.name }}</option>
+                    }
+                </select>
+            } @else {
+                <span class="muted">{{ profile().name }}</span>
+            }
+            <span class="status-badge {{ decision().mode === 'auto' ? 'info' : 'warning' }}">
+                {{ (decision().mode === 'auto' ? 'DISPLAY.CONTROL.AUTO' : 'DISPLAY.CONTROL.MANUAL') | translate }}
+            </span>
+            <span class="current">{{ currentLabel().key ? (currentLabel().key! | translate) : currentLabel().text }}</span>
+            @if (remaining() !== null) {
+                <span class="muted small">{{ 'DISPLAY.CONTROL.REMAINING' | translate: {seconds: remaining()} }}</span>
+            }
+        </div>
+
+        <div class="scene-buttons">
+            <button class="scene" [class.active]="decision().mode === 'auto'" [attr.aria-pressed]="decision().mode === 'auto'"
+                    [title]="'DISPLAY.CONTROL.AUTO_HINT' | translate" (click)="toggleAuto()">
+                <mat-icon>autorenew</mat-icon>
+                {{ 'DISPLAY.CONTROL.AUTO' | translate }}
+                <kbd>Esc</kbd>
+            </button>
+            @for (scene of scenes(); track scene.id) {
+                <button class="scene" [class.active]="decision().scene === scene.id" [attr.aria-pressed]="decision().scene === scene.id"
+                        (click)="select(scene.id)">
+                    {{ scene.label.key ? (scene.label.key | translate) : scene.label.text }}
+                    @if (scene.key) {
+                        <kbd>{{ scene.key }}</kbd>
+                    }
+                </button>
+            }
+        </div>
+    
+        @if (isElectron) {
+            @if (!compact()) {
+                <div class="window-form">
+                    <select [ngModel]="screenId()" (ngModelChange)="setScreen($event)" [attr.aria-label]="'DISPLAY.WINDOWS.SCREEN' | translate">
+                        @for (s of screens(); track s.id) {
+                            <option [ngValue]="s.id">{{ s.label }}{{ s.primary ? ' – ' + ('DISPLAY.WINDOWS.PRIMARY' | translate) : '' }}</option>
+                        }
+                    </select>
+                    <label class="check"><input type="checkbox" [ngModel]="fullscreen()" (ngModelChange)="setFullscreen($event)"> {{ 'DISPLAY.WINDOWS.FULLSCREEN' | translate }}</label>
+                    <button (click)="openDisplay()"><mat-icon>open_in_new</mat-icon> {{ 'DISPLAY.WINDOWS.OPEN' | translate }}</button>
+                    <button class="ghost" (click)="identify()" [title]="'DISPLAY.WINDOWS.IDENTIFY_HINT' | translate"><mat-icon>filter_1</mat-icon> {{ 'DISPLAY.WINDOWS.IDENTIFY' | translate }}</button>
+                    @if (restorable() > 0) {
+                        <button class="ghost" (click)="restore()"><mat-icon>history</mat-icon> {{ 'DISPLAY.WINDOWS.RESTORE' | translate: {count: restorable()} }}</button>
+                    }
+                </div>
+            }
+            @if (windows().length) {
+                <ul class="window-list">
+                    @for (w of windows(); track w.windowId) {
+                        <li>
+                            <mat-icon>{{ w.pixel ? 'grid_on' : 'tv' }}</mat-icon>
+                            @if (compact()) {
+                                <span class="name">{{ profileName(w.profileId) }}</span>
+                            } @else {
+                                <select [ngModel]="w.profileId" (ngModelChange)="switchProfile(w.windowId, $event)" [attr.aria-label]="'DISPLAY.CONTROL.PROFILE' | translate">
+                                    @for (p of profiles(); track p.id) {
+                                        <option [ngValue]="p.id">{{ p.name }}</option>
+                                    }
+                                </select>
+                            }
+                            <span class="muted small">{{ screenName(w.screenId) }}</span>
+                            @if (w.fullscreen) { <span class="status-badge">{{ 'DISPLAY.WINDOWS.FULLSCREEN' | translate }}</span> }
+                            @if (w.pixel) { <span class="status-badge">{{ 'DISPLAY.WINDOWS.PIXEL' | translate }}</span> }
+                            <button class="ghost icon-only" (click)="closeWindow(w.windowId)" [title]="'DISPLAY.WINDOWS.CLOSE' | translate"><mat-icon>close</mat-icon></button>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </div>
+</sr-group-box>

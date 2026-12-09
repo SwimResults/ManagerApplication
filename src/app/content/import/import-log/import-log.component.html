@@ -1,0 +1,19 @@
+<div class="log-header">
+    <span>{{ 'IMPORT_STREAM.LOG' | translate }}</span>
+    @if (logs.length > 0) {
+        <span class="faint">{{ logs.length }}</span>
+    }
+</div>
+@if (logs.length > 0) {
+    <ul class="log-list">
+        @for (log of getReversedLogs(); track $index) {
+            <li class="level-{{ log.level.toLowerCase() }}">
+                <mat-icon>{{ getLogIcon(log.level) }}</mat-icon>
+                <span class="time">{{ formatTimestamp(log.timestamp) }}</span>
+                <span class="message">{{ log.message }}</span>
+            </li>
+        }
+    </ul>
+} @else {
+    <div class="empty">{{ 'IMPORT_STREAM.NO_LOGS' | translate }}</div>
+}

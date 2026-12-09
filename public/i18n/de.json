@@ -1,51 +1,1420 @@
 {
-  "LIVETIMING_CONTROLS": {
-    "RUNNING_HEAT": "Aktueller Lauf",
-    "RUNNING_EVENT": "Aktueller WK",
-    "RUNNING_HEAT_STATE": "Aktueller Laufstatus",
-    "TITLE": "Live Timing Steuerung"
-  },
-  "SETTINGS": {
+    "TEST": {
+        "EXAMPLE": "Das ist ein Beispieltext, der übersetzt wurde."
+    },
+    "EVENT": {
+        "DASHBOARD": {
+            "CURRENT_MEETING_INFO": "Aktuelle Veranstaltung: {{name_full}}"
+        },
+        "PAGE": {
+            "EVENT_TITLE_EVENT": "Wettkampf",
+            "HEAT": "Lauf",
+            "START_LIST": "Startliste",
+            "NO_STARTS_MESSAGE": "Es wurden keine Starts für diesen Wettkampf gefunden.",
+            "START_LIST_FILE_BUTTON": "Meldeergebnis WK {{event_number}}",
+            "RESULT_LIST_FILE_BUTTON": "Protokoll WK {{event_number}}",
+            "LIST_MODE_START_LIST": "Meldeliste",
+            "LIST_MODE_FINISH": "Zielanschlag",
+            "LIST_MODE_RESULT_LIST": "Protokoll"
+        },
+        "STYLE_EDITOR": {
+            "EDIT": "Lagen je Start",
+            "HINT": "Jeder Start kann eine eigene Lage haben (z. B. für Punkte-Wettkämpfe). Punkte werden dann mit dieser Lage berechnet. Änderungen werden sofort gespeichert.",
+            "AS_EVENT": "Wie Wettkampf",
+            "SAVE_ERROR": "Speichern fehlgeschlagen"
+        },
+        "LIST": {
+            "PAGE_TITLE": "Ablaufplan",
+            "PART_TITLE": "Abschnitt",
+            "NO_EVENTS_MESSAGE": "Es wurden keine Wettkämpfe gefunden.",
+            "INCIDENT": {
+                "WARMUP": "Einschwimmen",
+                "JUDGES_MEETING": "Kampfrichtersitzung",
+                "TEAM_LEADER_MEETING": "Mannschaftsleitersitzung",
+                "BREAK": "Pause",
+                "CEREMONY": "Siegerehrung"
+            }
+        }
+    },
+    "NAV": {
+        "LINK": {
+            "TITLE": {
+                "DASHBOARD": "Dashboard",
+                "LIVE": "Live",
+                "EVENTS": "Wettkämpfe",
+                "MEETINGS": "Veranstaltungen",
+                "ATHLETES": "Sportler",
+                "TEAMS": "Vereine",
+                "FILES": "Dateien",
+                "SPEAKER": "Sprecher",
+                "STATS": "Statistiken",
+                "ADMIN": "Admin",
+                "LEAVE_MEETING": "{{short}} verlassen"
+            }
+        },
+        "NO_MEETING_INFO": "Wähle eine Veranstaltung aus, um nach Wettkämpfen, Sportlern und Vereinen suchen zu können."
+    },
+    "COMMON": {
+        "ERROR": {
+            "SERVICE_OFFLINE": {
+                "MESSAGE": "Der {{system}} ist momentan nicht erreichbar!",
+                "MEETING": "Veranstaltungsservice",
+                "START": "Startservice",
+                "ATHLETE": "Sportler- und Vereinsservice",
+                "USER": "Benutzerservice",
+                "IMPORT": "Importservice"
+            }
+        },
+        "FORM": {
+            "SEARCH": {
+                "SEARCH_INPUT_LABEL": "Suchen…"
+            },
+            "BUTTON": {
+                "SEARCH": "Suchen",
+                "CANCEL": "Abbrechen",
+                "SAVE": "Speichern",
+                "DELETE": "Löschen",
+                "EDIT": "Bearbeiten",
+                "ADD": "Hinzufügen",
+                "BACK": "Zurück",
+                "SHOW_MORE": "Mehr anzeigen",
+                "SHOW_LESS": "Weniger anzeigen",
+                "SUBMIT": "Absenden"
+            }
+        },
+        "LIST": {
+            "NO_ENTRIES_MESSAGE": "Es wurden keine Einträge gefunden!"
+        },
+        "LANGUAGE": {
+            "EN": "Englisch",
+            "DE": "Deutsch",
+            "CZ": "Tschechisch",
+            "UA": "Ukrainisch",
+            "RU": "Russisch"
+        },
+        "STYLE": {
+            "MEDLEY": {
+                "NAME": "Lagen"
+            },
+            "BUTTERFLY": {
+                "NAME": "Schmetterling"
+            },
+            "BREASTSTROKE": {
+                "NAME": "Brust"
+            },
+            "FREESTYLE": {
+                "NAME": "Freistil"
+            },
+            "BACKSTROKE": {
+                "NAME": "Rücken"
+            },
+            "UNDEFINED": {
+                "NAME": "Schwimmen"
+            },
+            "FINSWIMMING": {
+                "NAME": "FS"
+            },
+            "DISTANCE_DIVING": {
+                "NAME": "ST"
+            },
+            "BIFIN": {
+                "NAME": "BF"
+            },
+            "APNOE": {
+                "NAME": "AP"
+            },
+            "SB": {
+                "NAME": "SB"
+            },
+            "BUTTERFLY_KICKS": {
+                "NAME": "Delfinbeine"
+            },
+            "BREASTSTROKE_KICKS": {
+                "NAME": "Brustbeine"
+            },
+            "FREESTYLE_KICKS": {
+                "NAME": "Kraulbeine"
+            },
+            "BACKSTROKE_KICKS": {
+                "NAME": "Rückenkraulbeine"
+            }
+        },
+        "GENDER": {
+            "MALE": {
+                "NAME": "männlich"
+            },
+            "FEMALE": {
+                "NAME": "weiblich"
+            },
+            "MIXED": {
+                "NAME": "mixed"
+            }
+        },
+        "HEAT": {
+            "SINGULAR": "Lauf",
+            "PLURAL": "Läufe",
+            "SHORT": "L"
+        },
+        "EVENT": {
+            "SINGULAR": "Wettkampf"
+        },
+        "LANE": {
+            "SINGULAR": "Bahn",
+            "PLURAL": "Bahnen",
+            "SHORT": "B"
+        },
+        "DATE": {
+            "MONTH": {
+                "JAN": "Jan",
+                "FEB": "Feb",
+                "MAR": "Mär",
+                "APR": "Apr",
+                "MAY": "Mai",
+                "JUN": "Jun",
+                "JUL": "Jul",
+                "AUG": "Aug",
+                "SEP": "Sep",
+                "OCT": "Okt",
+                "NOV": "Nov",
+                "DEC": "Dez"
+            },
+            "DAY": {
+                "0": "Sonntag",
+                "1": "Montag",
+                "2": "Dienstag",
+                "3": "Mittwoch",
+                "4": "Donnerstag",
+                "5": "Freitag",
+                "6": "Samstag"
+            }
+        }
+    },
+    "START": {
+        "LANE": "Bahn",
+        "EVENT_SHORT": "WK",
+        "LANE_STAYS_EMPTY": "Bahn {{lane}} bleibt frei"
+    },
+    "ATHLETE": {
+        "LIST": {
+            "MORE": {
+                "TEAM_BUTTON_TEXT": "Verein anzeigen",
+                "SHARE_BUTTON_TEXT": "Teilen",
+                "ATHLETE_BUTTON_TEXT": "Sportler anzeigen"
+            },
+            "PAGE_TITLE": "Sportler",
+            "FAVORITES_TITLE": "Favoriten",
+            "ATHLETES_TITLE": "Sportler"
+        },
+        "PROFILE": {
+            "FOLLOW_BUTTON_TEXT": "Folgen",
+            "UNFOLLOW_BUTTON_TEXT": "Entfolgen"
+        },
+        "CERTIFICATES": "Urkunden"
+    },
+    "HEADER": {
+        "MENU": {
+            "FEEDBACK": {
+                "ADMIN_REPORTS_BUTTON": "Reports",
+                "FEEDBACK_BUTTON": "Feedback",
+                "REPORT_BUTTON": "Fehler melden"
+            },
+            "ACCOUNT": {
+                "SETTINGS_BUTTON_TEXT": "Einstellungen",
+                "PROFILE_BUTTON_TEXT": "Profil anzeigen",
+                "EXPERIMENTAL_BUTTON_TEXT": "Experimentelles",
+                "LOGIN": "Login",
+                "LOGOUT": "Logout"
+            },
+            "LANGUAGE_TITLE": "Sprache auswählen"
+        }
+    },
+    "TEAM": {
+        "PAGE": {
+            "INFO_TITLE": "Infos",
+            "ADDRESS_TITLE": "Adresse",
+            "ATHLETE_TITLE": "Sportler",
+            "PARTICIPANTS_TITLE": "Teilnehmende",
+            "WEBSITE": {
+                "TITLE": "Webseite",
+                "OPEN_BTN_TEXT": "Webseite aufrufen"
+            },
+            "CONTACT": {
+                "TITLE": "Kontakt",
+                "NAME": "Ansprechpartner",
+                "EMAIL": "E-Mail-Adresse",
+                "FAX": "Fax",
+                "PHONE": "Telefon"
+            }
+        },
+        "LIST": {
+            "PAGE_TITLE": "Vereine"
+        }
+    },
+    "FILES": {
+        "LIST": {
+            "PAGE_TITLE": "Dateien"
+        },
+        "FILE_NAMES": {
+            "MEETING_INFO": "Ausschreibung",
+            "REGISTRATION_LIST": "Meldeliste",
+            "START_LIST": "Meldeergebnis",
+            "RESULTS_LIST": "Protokoll",
+            "DSV_DEFINITION": "Wettkampfdefinition",
+            "DSV_RESULTS": "Wettkampfergebnisliste",
+            "LENEX_DEFINITION": "LENEX Datei",
+            "LENEX_RESULTS": "LENEX Ergebnisdatei",
+            "REGISTRATION_SOFTWARE": "Meldeprogramm für internationale Vereine",
+            "DATA_PROTECTION": "Datenschutzerklärung",
+            "PRIVACY_INFORMATION": "Informationen zum Datenschutz (DSV)",
+            "OVERNIGHT_STAY_TICKETS": "Bestellung Übernachtung",
+            "QUALIFICATION_LIST": "Pflichtzeitenliste"
+        },
+        "NO_FILES_MESSAGE": "Für diese Veranstaltung sind keine Dateien hinterlegt."
+    },
+    "MEETINGS": {
+        "LIST": {
+            "PAGE_TITLE": "Veranstaltungen"
+        }
+    },
+    "ENTRY_PAGE": {
+        "ABOUT_TEXT": "SwimResults bietet Sportlern, Trainern und Angehörigen die Möglichkeit Meldungen, Ergebnisse, Platzierungen, Livetimings und mehr bei Schwimmwettkämpfen aufbereitet anzuzeigen.",
+        "INFO_LINKS_TITLE": "Informative Links"
+    },
+    "LIVE": {
+        "NO_STARTS_MESSAGE": "Es sind aktuell keine Starts für das Livetiming verfügbar.",
+        "NO_LIVETIMING_MESSAGE": "Für diese Veranstaltung gibt es leider kein Livetiming.",
+        "NO_LIVETIMING_YET_MESSAGE": "Das Livetiming ist erst nach Veröffentlichung des Meldeergebnisses verfügbar.",
+        "NO_CONTENT_MESSAGE": "Inhalt konnte nicht geladen werden.",
+        "STREAM_BUTTON_TEXT": "Livestream auf {{platform}}"
+    },
+    "AUTH": {
+        "LOGOUT": {
+            "TITLE": "Abmelden",
+            "INFO_TEXT": "Du wurdest erfolgreich abgemeldet."
+        }
+    },
+    "USER": {
+        "PROFILE": {
+            "TITLE": "Benutzerprofil",
+            "NOT_AUTHED_MESSAGE": "Du bist nicht angemeldet!",
+            "USER_DATA_TITLE": "Gespeicherte Nutzerdaten",
+            "INTERNAL_ID": "Interne ID",
+            "USERNAME": "Benutzername",
+            "MAIL": "E-Mail",
+            "GIVEN_NAME": "Vorname",
+            "FAMILY_NAME": "Nachname",
+            "ACTION_BUTTON_TITLE": "Aktionen",
+            "DELETE_USER_BUTTON_TEXT": "Account löschen",
+            "CHANGE_DATA_BUTTON_TEXT": "Benutzerdaten ändern"
+        },
+        "SETTINGS": {
+            "USER_ATHLETE": {
+                "INFO_TEXT": "Wenn du selbst ein Schwimmer bist, kannst du hier Auswählen, bei welchem Sportler es sich um dich handelt. Dies wird verwendet, um dir beispielweise in Widgets deine nächsten Starts anzuzeigen.",
+                "TITLE": "Der Sportler zu deinem Account",
+                "THIS_IS_YOU_TITLE": "Das bist du:",
+                "NO_USER_SET": "Dein Account ist aktuell keinem Sportler zugeordnet."
+            }
+        }
+    },
+    "WIDGET": {
+        "LOGIN_REQUIRED": "Du musst angemeldet sein, um dieses Widget nutzen zu können.",
+        "COMING_SOON": {
+            "MAIN_TEXT": "Dieses Dashboard wird fortlaufend um zusätzliche Widgets erweitert."
+        },
+        "NUMBER_OF": {
+            "STARTS": "Starts",
+            "HEATS": "Läufe",
+            "ATHLETES": "Sportler",
+            "TEAMS": "Vereine"
+        },
+        "DELAY": {
+            "TITLE": "Verspätung",
+            "BEHIND_SCHEDULE": "hinterm Zeitplan",
+            "AHEAD_OF_SCHEDULE": "vorm Zeitplan",
+            "NO_HEAT_DATA_MESSAGE": "Die Verspätung kann aktuell nicht berechnet werden."
+        },
+        "FAVORITES": {
+            "TITLE": "Favoriten",
+            "NO_FAVORITES": "Du kannst Sportlern über ihr Profil folgen, damit sie hier aufgelistet werden."
+        },
+        "STARTS": {
+            "TITLE": "Nächste Starts",
+            "NO_OWN_ATHLETE": "Wähle aus, welcher Sportler du bist, um dieses Widget nutzen zu können.",
+            "SET_OWN_ATHLETE_BUTTON": "Sportler setzen",
+            "NO_STARTS": "Es wurden keine offenen Starts gefunden.",
+            "SHOW_STARTS_BUTTON": "Alle Starts anzeigen"
+        },
+        "FILE": {
+            "NOT_FOUND_MESSAGE": "{{filename}} wurde nicht gefunden."
+        },
+        "WEBLINKS": {
+            "TITLE": "Links",
+            "LIVESTREAM_LINK_TEXT": "Livestream",
+            "WEBSITE_LINK_TEXT": "Webseite",
+            "INSTAGRAM_LINK_TEXT": "Instagram",
+            "FACEBOOK_LINK_TEXT": "Facebook"
+        },
+        "SPONSORS": {
+            "TITLE": "Sponsoren",
+            "NO_SPONSORS": "Keine Einträge"
+        }
+    },
+    "DASHBOARD": {
+        "WELCOME_MESSAGE": "Willkommen zurück, {{username}}!",
+        "MEETING_INFO_MESSAGE": "Hier findest du Meldungen, Ergebnisse, Livetiming und mehr für '{{meetingTitle}}' am {{date}} in {{place}}.",
+        "FIND_MORE_MESSAGE": "Das Dashboard zeigt die wichtigsten Informationen an. Livetiming, Sportler- und Vereinssuche und Wettkämpfe findest du über das Menü."
+    },
+    "REPORT": {
+        "DIALOG": {
+            "TITLE": "Problem melden",
+            "TITLE_WITH_NAME": "Problem melden mit '{{subjectName}}'",
+            "DESCRIPTION": "Dir ist ein Fehler aufgefallen? Hier kannst du diesen schnell und einfach melden.",
+            "MESSAGE_LABEL": "Beschreibung des Fehlers",
+            "SUBMIT": {
+                "SUCCESS_MESSAGE": "Report gesendet!",
+                "FAILURE_MESSAGE": "Senden fehlgeschlagen!"
+            }
+        }
+    },
+    "META": {
+        "DESCRIPTION": "Meldungen, Ergebnisse und Livetiming für '{{meetingTitle}}' bei SwimResults. Sportart: schwimmen, Ort: {{place}}, Datum: {{date}}"
+    },
+    "LIVETIMING_CONTROLS": {
+        "RUNNING_HEAT": "Aktueller Lauf",
+        "RUNNING_EVENT": "Aktueller WK",
+        "RUNNING_HEAT_STATE": "Aktueller Laufstatus",
+        "LAP_INTERVAL_METERS": "Rundenlänge (m)",
+        "TITLE": "Live Timing Steuerung",
+        "OPEN_DISPLAY": "Anzeige öffnen",
+        "CURRENT": "Aktueller Lauf"
+    },
+    "SETTINGS": {
+        "LIVE_TIMING": {
+            "TITLE": "Live Timing Einstellungen",
+            "ADDRESS": "Adresse",
+            "PASSWORD": "Passwort",
+            "SERVER": "Server",
+            "PORT": "Port",
+            "PARSER_MODE": "Parser Modus",
+            "SAVE_BUTTON": "Speichern",
+            "REFRESHING": "Aktualisiere…",
+            "REFRESH_PORTS": "Ports aktualisieren",
+            "SELECT_PORT": "COM-Port wählen"
+        },
+        "LANGUAGE": {
+            "TITLE": "Sprache",
+            "ENGLISH": "EN - Englisch",
+            "GERMAN": "DE - Deutsch"
+        },
+        "LOG": {
+            "TOGGLE_BUTTON": "Log umschalten",
+            "CLEAR": "Leeren"
+        }
+    },
     "LIVE_TIMING": {
-      "TITLE": "Live Timing Einstellungen",
-      "ADDRESS": "Adresse",
-      "PASSWORD": "Passwort",
-      "SERVER": "Server",
-      "PORT": "Port",
-      "SAVE_BUTTON": "Speichern"
+        "STATUS": {
+            "EVENT": "WK",
+            "HEAT": "Lauf"
+        },
+        "TABLE_HEADER": {
+            "NAME": "Name",
+            "TEAM": "Verein",
+            "METERS": "Meter",
+            "LAP": "Runde",
+            "TIME": "Zeit"
+        },
+        "RUNNING_TIME": "Laufzeit",
+        "LANE": "Bahn",
+        "ATHLETE": "Athlet",
+        "TEAM": "Verein",
+        "DISTANCE": "Distanz",
+        "TIME": "Zeit",
+        "EMPTY": "Kein Lauf geladen."
     },
-    "LANGUAGE": {
-      "TITLE": "Sprache",
-      "ENGLISH": "EN - Englisch",
-      "GERMAN": "DE - Deutsch"
+    "STATE": {
+        "RUNNING": "Läuft",
+        "NOT_RUNNING": "Nicht aktiv",
+        "READY": "Bereit",
+        "CONNECTED": "Verbunden",
+        "DISCONNECTED": "Getrennt",
+        "STOPPED": "Gestoppt",
+        "ERROR": "Fehler",
+        "ACTIVE": "Aktiv",
+        "INACTIVE": "Inaktiv",
+        "OK": "OK",
+        "LISTENING": "Empfängt"
     },
-    "LOG": {
-      "TOGGLE_BUTTON": "Log umschalten"
+    "MANUAL_TIMING": {
+        "TITLE": "Manuelle Zeitnahme",
+        "HARDWARE_ACTIVE": "ALGE oder OMEGA ist verbunden. Deren Daten und manuelle Eingaben schreiben in denselben Lauf.",
+        "SENDING_INACTIVE": "Senden an SwimResults ist aus. Zeiten werden nur lokal angezeigt.",
+        "HEAT": {
+            "TITLE": "Lauf",
+            "EVENT": "Wettkampf",
+            "SELECT_EVENT": "Wettkampf wählen",
+            "HEAT": "Lauf",
+            "LOADING": "Lade Startliste…",
+            "DISTANCE": "Strecke (m)",
+            "LAP_LENGTH": "Bahnlänge (m)",
+            "CURRENT": "Aktueller Lauf",
+            "CURRENT_HINT": "Laufenden oder nächsten Lauf aus SwimResults laden",
+            "NEXT": "Nächster Lauf",
+            "TIMES": "Laufzeiten bearbeiten",
+            "TIMES_HINT": "Geschätzte Startzeit des Laufs in SwimResults ändern"
+        },
+        "CONTROL": {
+            "TITLE": "Steuerung",
+            "START": "Start",
+            "FINISH": "Lauf beenden",
+            "RESET": "Zurücksetzen",
+            "RESET_HINT": "Stoppuhr und Zeiten lokal zurücksetzen (z. B. Fehlstart). Es wird nichts gesendet.",
+            "SENDING": "Senden an SwimResults",
+            "SENDING_ON": "Aktivieren",
+            "SENDING_OFF": "Deaktivieren",
+            "SERVER": "Server"
+        },
+        "OMEGA": {
+            "TITLE": "OMEGA-Ausgabe (OSM6)",
+            "HINT": "Sendet Start, Zeiten und Zielankunft zusätzlich als OMEGA OSM6 über eine serielle Schnittstelle, z. B. per Nullmodemkabel an einen zweiten Computer. Auf dem Empfänger auf der OMEGA-Seite den Parser Modus OSM6 und als „Rundenlänge (m)“ die Bahnlänge ({{lap}} m) einstellen. Nur Bahnen 0–9 und Zeiten auf vollen Bahnen können gesendet werden.",
+            "PORT": "Port",
+            "BAUD_RATE": "Baudrate",
+            "DATA_BITS": "Datenbits",
+            "STOP_BITS": "Stoppbits",
+            "PARITY": "Parität",
+            "SENDING": "OMEGA senden",
+            "OPEN": "Port öffnen",
+            "CLOSE": "Port schließen",
+            "INPUT_PORT": "OMEGA-Eingang"
+        },
+        "LANES": {
+            "TITLE": "Bahnen",
+            "LANE": "Bahn",
+            "ATHLETE": "Schwimmer",
+            "METER": "Meter",
+            "TIME": "Zeit",
+            "FINISHED": "Ziel",
+            "SPLITS": "Gesendete Zeiten",
+            "TAKE_HINT": "Stoppuhrzeit übernehmen und senden",
+            "SEND_HINT": "Eingegebene Zeit senden (Enter)",
+            "TIME_PLACEHOLDER": "28,45"
+        },
+        "LOG": {
+            "TITLE": "Gesendete Daten",
+            "EMPTY": "Noch nichts gesendet."
+        },
+        "ERROR": {
+            "LOAD_EVENTS": "Wettkämpfe konnten nicht geladen werden.",
+            "LOAD_STARTS": "Startliste konnte nicht geladen werden.",
+            "LOAD_CURRENT": "Aktueller Lauf konnte nicht geladen werden.",
+            "NOT_RUNNING": "Die Stoppuhr läuft nicht.",
+            "INVALID_TIME": "Ungültige Zeit (z. B. 28,45 oder 1:02,34)",
+            "TIME_TOO_SHORT": "Zeit muss mindestens 1 Sekunde sein.",
+            "INVALID_METER": "Meter fehlen.",
+            "NO_HEAT": "Wettkampf und Lauf fehlen."
+        }
+    },
+    "SHELL": {
+        "MEETING": "Veranstaltung",
+        "SELECT_MEETING": "Veranstaltung wählen…",
+        "LOGIN_TO_SELECT": "Anmelden, um eine Veranstaltung auszuwählen",
+        "LOGIN": "Anmelden",
+        "LOGOUT": "Abmelden",
+        "NO_MEETING": "Keine Veranstaltung ausgewählt",
+        "NAV": {
+            "ALGE": "Live Timing ALGE (UDP)",
+            "OMEGA": "Live Timing OMEGA (seriell)",
+            "MANUAL_SHORT": "Manuell",
+            "COM_TEST": "Serieller COM-Test",
+            "SCHEDULE": "Zeitplan",
+            "SCHEDULE_SHORT": "Zeitplan",
+            "AUTO_IMPORT": "Automatischer Import",
+            "IMPORT": "Manueller Import",
+            "DISPLAY": "Anzeige (Beamer, LED-Wand)",
+            "DISPLAY_SHORT": "Anzeige",
+            "MEETINGS": "Alle Veranstaltungen und Freigaben",
+            "MEETINGS_SHORT": "Alle",
+            "MEETING": "Aktuelle Veranstaltung bearbeiten",
+            "MEETING_SHORT": "Veranst.",
+            "NEW_MEETING": "Veranstaltung anlegen",
+            "NEW_MEETING_SHORT": "Neu",
+            "LINEUP": "Startlisten: Regeln und Lagen je Start",
+            "LINEUP_SHORT": "Startl.",
+            "FILES": "Dateien der Veranstaltung (Ausschreibung, Protokolle, …)",
+            "FILES_SHORT": "Dateien"
+        }
+    },
+    "IMPORT_STREAM": {
+        "CONNECTED": "Verbunden",
+        "DISCONNECTED": "Getrennt",
+        "CLEAR_LOG": "Log leeren",
+        "OPEN": "Stream öffnen",
+        "CLOSE": "Stream schließen",
+        "PROGRESS": "Import-Fortschritt",
+        "IDLE": "Kein Import im Gange.",
+        "LOG": "Import-Log",
+        "NO_LOGS": "Noch keine Einträge. Starte einen Import, um Logs zu sehen."
+    },
+    "COM_TEST": {
+        "CONNECTION": "Verbindung",
+        "MESSAGES": "Nachrichten",
+        "RECEIVED": "Empfangene Nachrichten",
+        "NO_MESSAGES": "Noch keine Nachrichten empfangen."
+    },
+    "IMPORT": {
+        "TITLE": "Daten importieren",
+        "FILE": {
+            "TITLE": "Datei-Import",
+            "OR": "oder",
+            "CHOOSE": "Datei wählen",
+            "FILE_TYPE": "Dateityp",
+            "OPTIONS": "Import-Optionen",
+            "LIST_TYPE": "Listentyp",
+            "CHOOSE_TYPE_FIRST": "Zuerst Dateityp wählen.",
+            "DEFINITION": "Definitionsliste",
+            "START_LIST": "Startliste",
+            "RESULT_LIST": "Ergebnis",
+            "EVENTS": "Wettkämpfe",
+            "INCLUDE": "Nur diese",
+            "EXCLUDE": "Ohne diese",
+            "STREAM_HINT": "Für eine korrekte Fortschrittsanzeige den Stream rechts schließen, bevor ein neuer Import startet.",
+            "START": "Importieren"
+        },
+        "PROTOCOL": {
+            "TITLE": "Protokolldienst",
+            "REFRESH": "Aktualisieren",
+            "PUBLISHED": "Veröffentlicht",
+            "EMPTY": "Keine Wettkämpfe geladen.",
+            "SELECTED": "Ausgewählt",
+            "NONE_SELECTED": "Wettkampf in der Liste auswählen.",
+            "USE_URL": "URL für Import setzen",
+            "OPEN": "Öffnen",
+            "TOGGLE_PUBLISHED": "Veröffentlichung umschalten"
+        }
+    },
+    "AUTO_IMPORT": {
+        "TITLE": "Automatischer Import",
+        "ADD": "Auto-Importer hinzufügen",
+        "IMPORTER": "Auto-Import",
+        "REMOVE": "Entfernen",
+        "EMPTY": "Kein Auto-Importer angelegt.",
+        "CHOOSE_FILE": "Datei auswählen",
+        "ACTIVE": "Automatischer Import",
+        "FILE": "Datei",
+        "MODIFIED": "Geändert",
+        "SIZE": "Größe",
+        "NO_FILE": "Keine Datei ausgewählt.",
+        "CHANGELOG": "Änderungsprotokoll"
+    },
+    "HOME": {
+        "HINT": "Wähle links eine Funktion aus."
+    },
+    "DISPLAY": {
+        "EVENT": {
+            "FINAL": "Finale",
+            "PRELIM": "Vorlauf"
+        },
+        "EVENT_SHORT": "WK",
+        "HEAT": "Lauf",
+        "NO_NEXT_HEAT": "Kein nächster Lauf bekannt",
+        "CONTINUE_WITH": "Weiter mit",
+        "SCENE": {
+            "RESULTS": "Ergebnis",
+            "NEXT_HEAT": "Nächster Lauf",
+            "START_LIST": "Startliste",
+            "BREAK": "Pause",
+            "LIVE": "Live",
+            "MESSAGE": "Nachricht",
+            "LOGO": "Logo",
+            "BLANK": "Schwarz"
+        },
+        "STYLE": {
+            "FREESTYLE": "Freistil",
+            "BACKSTROKE": "Rücken",
+            "BREASTSTROKE": "Brust",
+            "BUTTERFLY": "Schmetterling",
+            "MEDLEY": "Lagen"
+        },
+        "COLUMN": {
+            "lane": "Bahn",
+            "rank": "Platz",
+            "name": "Name",
+            "year": "Jg.",
+            "team": "Verein",
+            "style": "Lage",
+            "registrationTime": "Meldezeit",
+            "meter": "Strecke",
+            "lap": "Runde",
+            "lastSplit": "Zwischenzeit",
+            "finalTime": "Endzeit",
+            "time": "Zeit",
+            "diffToRegistration": "Diff. Meldezeit",
+            "diffToLeader": "Rückstand",
+            "points": "Punkte",
+            "status": "Status"
+        },
+        "CONTROL": {
+            "TITLE": "Anzeige",
+            "PROFILE": "Profil",
+            "AUTO": "Automatik",
+            "MANUAL": "Manuell",
+            "REMAINING": "noch {{seconds}} s",
+            "AUTO_HINT": "Automatischer Ablauf: Live → Ergebnis → Nächster Lauf. Klick pinnt die aktuelle Szene, Esc schaltet zurück."
+        },
+        "SETTINGS": {
+            "TITLE": "Anzeige",
+            "NEW": "Neu",
+            "NEW_NAME": "Neue Anzeige",
+            "DUPLICATE": "Duplizieren",
+            "COPY_SUFFIX": "(Kopie)",
+            "DELETE": "Löschen",
+            "DELETE_CONFIRM": "Wirklich löschen?",
+            "SET_DEFAULT": "Als Standard",
+            "EXPORT": "Exportieren",
+            "EXPORT_ALL": "Alle exportieren",
+            "IMPORT": "Importieren",
+            "CLOSE": "Schließen",
+            "EXPORTED": "Exportiert: {{file}}",
+            "EXPORT_FAILED": "Export fehlgeschlagen: {{error}}",
+            "IMPORTED": "{{count}} Profil(e) importiert: {{names}}",
+            "IMPORT_FAILED": "Import fehlgeschlagen: {{error}}",
+            "PRESET_READONLY": "Vorlagen können nicht geändert werden. Dupliziere sie, um ein eigenes Profil zu bearbeiten.",
+            "DUPLICATE_TO_EDIT": "Zum Bearbeiten duplizieren",
+            "BASED_ON": "basiert auf {{name}}",
+            "UNDO": "Rückgängig",
+            "RESET": "Auf Vorlage zurücksetzen",
+            "TAB": {
+                "general": "Allgemein",
+                "headerFooter": "Kopf- & Fußzeile",
+                "table": "Tabelle",
+                "look": "Farben & Schrift",
+                "flow": "Ergebnisse & Ablauf",
+                "scenes": "Szenen",
+                "shortcuts": "Tastenkürzel"
+            },
+            "NAME": "Name",
+            "ASPECT": "Seitenverhältnis",
+            "ASPECT_FILL": "Ganzes Fenster",
+            "ASPECT_CUSTOM": "Eigenes",
+            "CUSTOM_RATIO": "Breite / Höhe",
+            "SCALE": "Skalierung",
+            "MIN_ROWS": "Mindestzeilen",
+            "ROW_GAP": "Zeilenabstand (%)",
+            "SAFE_AREA": "Sicherheitsrand (%)",
+            "SIDE": {
+                "top": "oben",
+                "right": "rechts",
+                "bottom": "unten",
+                "left": "links"
+            },
+            "ROTATE": "Drehung",
+            "REDUCED_MOTION": "Keine Animationen",
+            "PIXEL": "Pixelmodus (LED-Wand)",
+            "PIXEL_ENABLED": "Feste Pixelgröße",
+            "PIXEL_SIZE": "Größe",
+            "PIXEL_OFFSET": "Position im Fenster",
+            "PIXEL_HINT": "Für LED-Wände mit fester Auflösung: gezeichnet wird genau diese Fläche, ohne Skalierung, mit ganzen Pixeln.",
+            "HEADER": "Kopfzeile",
+            "FOOTER": "Fußzeile",
+            "VISIBLE": "Anzeigen",
+            "HEIGHT": "Höhe (%)",
+            "SLOT": {
+                "left": "Links",
+                "center": "Mitte",
+                "right": "Rechts"
+            },
+            "ITEMS": "Inhalt",
+            "CUSTOM_TEXT": "Eigener Text",
+            "FINAL_BADGE": "Finale-Kennzeichen",
+            "TICKER": "Lauftext",
+            "SPONSORS": "Sponsoren-Bilder",
+            "SPONSORS_HINT": "Ein Bild pro Zeile (Pfad oder URL)",
+            "HEADER_ITEM": {
+                "eventNumber": "WK-Nummer",
+                "eventName": "Wettkampf",
+                "heat": "Lauf",
+                "heatOfCount": "Lauf x/y",
+                "runningTime": "Laufzeit",
+                "clock": "Uhr",
+                "meetingName": "Veranstaltung",
+                "meetingLogo": "Logo",
+                "stateIndicator": "Status-Punkt",
+                "finalBadge": "Finale",
+                "customText": "Eigener Text"
+            },
+            "FOOTER_ITEM": {
+                "nextHeat": "Nächster Lauf",
+                "ticker": "Lauftext",
+                "sponsors": "Sponsoren",
+                "liveUrl": "Live-Adresse",
+                "qrCode": "QR-Code",
+                "clock": "Uhr"
+            },
+            "MOVE_UP": "Nach vorne",
+            "MOVE_DOWN": "Nach hinten",
+            "REMOVE": "Entfernen",
+            "ADD": "Hinzufügen",
+            "COLUMNS": "Spalten",
+            "COLUMN": "Spalte",
+            "WIDTH": "Breite",
+            "ALIGN": "Ausrichtung",
+            "ALIGN_left": "links",
+            "ALIGN_center": "mittig",
+            "ALIGN_right": "rechts",
+            "LABEL": "Überschrift",
+            "SHOW_IN": "Zeigen in",
+            "ADD_COLUMN": "Spalte hinzufügen",
+            "TABLE": "Tabelle",
+            "NAME_FORMAT": "Name",
+            "TEAM_FORMAT": "Verein",
+            "TEAM": {
+                "full": "vollständig",
+                "short": "kurz (SV, SC …)",
+                "hidden": "ausblenden"
+            },
+            "EMPTY_LANES": "Leere Bahnen",
+            "EMPTY": {
+                "show": "zeigen",
+                "dim": "abgeblendet",
+                "hide": "ausblenden"
+            },
+            "SPLITS": "Zwischenzeiten",
+            "SPLIT": {
+                "latest": "letzte",
+                "latestWithMeter": "letzte mit Strecke",
+                "all": "alle"
+            },
+            "TEXT_OVERFLOW": "Zu lange Texte",
+            "OVERFLOW": {
+                "shrink": "verkleinern",
+                "ellipsis": "abschneiden (…)"
+            },
+            "SPLIT_COLUMNS": "Tabellen nebeneinander",
+            "AUTO": "automatisch",
+            "HEADER_ROW": "Spaltenüberschriften",
+            "FINISH_FLASH": "Anschlag aufblinken",
+            "LIVE_DIFF": "Differenz zur Meldezeit live zählen",
+            "LIVE_DIFF_HINT": "Während ein Lauf läuft, zeigt die Spalte „Diff. Meldezeit“ Laufzeit minus Meldezeit (negativ bis zum Erreichen der Meldezeit), danach die Differenz der Endzeit.",
+            "REORDER": "Umsortieren animieren",
+            "TIMES": "Zeiten",
+            "TIME_FORMAT": "Format",
+            "TIME_AUTO": "automatisch (ss,hh / m:ss,hh)",
+            "DECIMAL": "Dezimalzeichen",
+            "RUNNING_PRECISION": "Laufzeit",
+            "TENTHS": "Zehntel",
+            "HUNDREDTHS": "Hundertstel",
+            "DIFF_SIGN": "Differenzen mit Vorzeichen (+)",
+            "COLORS": "Farben",
+            "BACKGROUND": "Hintergrund",
+            "HEADER_BACKGROUND": "Kopf-/Fußzeile",
+            "COLOR": {
+                "text": "Text",
+                "mutedText": "Nebentext",
+                "accent": "Akzent",
+                "rowBackground": "Zeile",
+                "rowAltBackground": "Zeile (abwechselnd)",
+                "rowSeparator": "Trennlinie"
+            },
+            "HIGHLIGHTS": "Hervorhebungen",
+            "HIGHLIGHT": {
+                "first": "Platz 1",
+                "second": "Platz 2",
+                "third": "Platz 3",
+                "finished": "Angeschlagen",
+                "running": "Laufzeit",
+                "dq": "Disqualifiziert"
+            },
+            "LANE_COLORS": "Bahnfarben",
+            "ADD_LANE_COLOR": "Farbe hinzufügen",
+            "FONT": "Schrift",
+            "FONT_FAMILY": "Schriftart",
+            "TIME_FONT": "Schrift für Zeiten",
+            "WEIGHT": "Stärke",
+            "NAME_WEIGHT": "Namen",
+            "FONT_SCALE": "Größe",
+            "AREA": {
+                "header": "Kopf",
+                "table": "Tabelle",
+                "footer": "Fuß"
+            },
+            "UPPERCASE": "Namen in Großbuchstaben",
+            "FONTS": {
+                "system": "System",
+                "inter": "Inter",
+                "roboto-condensed": "Roboto Condensed",
+                "barlow-condensed": "Barlow Condensed",
+                "oswald": "Oswald",
+                "roboto-mono": "Roboto Mono",
+                "pixel": "Pixel (Silkscreen)"
+            },
+            "FILL": {
+                "COLOR": "Farbe",
+                "GRADIENT": "Verlauf",
+                "IMAGE": "Bild",
+                "IMAGE_HINT": "Pfad oder URL",
+                "COVER": "füllen",
+                "CONTAIN": "einpassen",
+                "DIM": "Abdunkeln"
+            },
+            "RESULTS": "Ergebnisse",
+            "SORT_KEY": "Sortieren nach",
+            "SORT": {
+                "finalTime": "Endzeit",
+                "diffToRegistration": "Differenz zur Meldezeit (größte Verbesserung)",
+                "closestToRegistration": "Nächste an der Meldezeit",
+                "points": "Punkte",
+                "lane": "Bahn"
+            },
+            "RANKING": "Platzierung",
+            "RANKING_FINISH": "nach dem Lauf",
+            "RANKING_LIVE": "schon während des Laufs",
+            "PODIUM": "Plätze 1–3 hervorheben",
+            "AUTOMATION": "Automatischer Ablauf",
+            "AUTO_RESULTS": "Nach dem Anschlag Ergebnis zeigen",
+            "RESULTS_SECONDS": "Ergebnis zeigen (s)",
+            "AUTO_NEXT_HEAT": "Danach nächsten Lauf zeigen",
+            "NEXT_HEAT_UNTIL": "Nächsten Lauf zeigen",
+            "UNTIL_START": "bis zum Start",
+            "FOR_SECONDS": "für Sekunden",
+            "AUTO_BREAK": "Pause automatisch zeigen",
+            "BREAK_AFTER": "Pause nach (min ohne Start)",
+            "FINAL": "Finale",
+            "FINAL_OVERRIDES": "Bei Finals eigenes Aussehen",
+            "FINAL_TITLE": "Kennzeichen-Text",
+            "DATA": "Daten (für alle Anzeigen)",
+            "NAME_SOURCE": "Namen",
+            "SOURCE": {
+                "timingFirst": "Zeitmessung vor SwimResults",
+                "apiFirst": "SwimResults vor Zeitmessung",
+                "apiOnly": "nur SwimResults",
+                "timingOnly": "nur Zeitmessung"
+            },
+            "NAME_SOURCE_HINT": "Woher Namen, Vereine und Jahrgänge kommen, wenn beide Quellen Daten haben. Gilt für alle Profile.",
+            "ENABLED": "Aktiv",
+            "SCENE_TYPE": {
+                "live": "Live",
+                "results": "Ergebnis",
+                "nextHeat": "Nächster Lauf",
+                "startList": "Startliste",
+                "break": "Pause",
+                "message": "Nachricht",
+                "logo": "Logo",
+                "blank": "Schwarz"
+            },
+            "SCENE": {
+                "TITLE": "Titel",
+                "SUBTITLE": "Untertitel",
+                "BODY": "Text",
+                "COUNTDOWN": "Countdown bis",
+                "IMAGE": "Bild",
+                "TEXT_SCALE": "Textgröße",
+                "OWN": "eigener",
+                "CLOCK": "Uhr",
+                "LOGO": "Logo",
+                "NEXT_EVENT": "nächster Wettkampf",
+                "TABLE_HINT": "Tabellen-Szene: Spalten und Aussehen kommen aus den Tabs Tabelle und Farben."
+            },
+            "ADD_SCENE": "Eigene Szene hinzufügen",
+            "NEW_SCENE": {
+                "BREAK": "Pause",
+                "MESSAGE": "Nachricht",
+                "LOGO": "Logo"
+            },
+            "SHORTCUTS_HINT": "Tasten wirken im Anzeigefenster und im Hauptfenster, solange die Anzeige-Steuerung sichtbar ist (nicht beim Tippen).",
+            "PREVIEW": {
+                "TITLE": "Vorschau",
+                "SIMULATE": "Rennen simulieren",
+                "STOP": "Stopp",
+                "FRAME": "Format",
+                "FRAME_PROFILE": "wie Profil",
+                "ZOOM": "Zoom",
+                "LANES": "Bahnen",
+                "SCENE": "Szene",
+                "PHASE": "Stand",
+                "PHASE_READY": "vor dem Start",
+                "PHASE_RUNNING": "läuft",
+                "PHASE_FINISHED": "beendet",
+                "PIXEL_HINT": "{{width}}×{{height}} Pixel, vergrößert dargestellt."
+            },
+            "SCENE_SHORT": {
+                "live": "Live",
+                "results": "Erg.",
+                "nextHeat": "Nächster",
+                "startList": "Start"
+            },
+            "NO_MEETING": "Die Anzeige-Profile gehören zur Veranstaltung. Wähle oben eine Veranstaltung, damit sie auf dem Server gespeichert und mit den anderen Organisatoren geteilt werden.",
+            "SYNC_WHAT": "Anzeige-Profile",
+            "OLD_PROFILES": "Die Profile, die vor dem Speichern je Veranstaltung auf diesem PC lagen, gehören zu keiner Veranstaltung, weil diese Veranstaltung schon Profile auf dem Server hat. Exportiere sie, um sie bei Bedarf zu importieren; danach werden sie von diesem PC entfernt.",
+            "OLD_PROFILES_EXPORT": "Alte Profile exportieren"
+        },
+        "WINDOWS": {
+            "SCREEN": "Bildschirm",
+            "PRIMARY": "Hauptbildschirm",
+            "FULLSCREEN": "Vollbild",
+            "PIXEL": "Pixel",
+            "OPEN": "Öffnen",
+            "CLOSE": "Schließen",
+            "IDENTIFY": "Bildschirme zeigen",
+            "IDENTIFY_HINT": "Zeigt auf jedem Bildschirm kurz seine Nummer",
+            "RESTORE": "Zuletzt verwendete öffnen ({{count}})",
+            "OPEN_HINT": "Öffnet die Anzeige auf dem vorgeschlagenen Bildschirm (ein freier Zweitbildschirm)"
+        }
+    },
+    "MEETING_MANAGEMENT": {
+        "TITLE": "Veranstaltungen",
+        "REFRESH": "Aktualisieren",
+        "NEW": "Neue Veranstaltung",
+        "NEW_TITLE": "Neue Veranstaltung",
+        "MANAGERS_ONLY": "Veranstaltungen können nur Manager und Administratoren verwalten.",
+        "REVIEW_TITLE": "Zu prüfen",
+        "REVIEW_EMPTY": "Keine Veranstaltungen warten auf Freigabe.",
+        "MY_MEETINGS": "Meine Veranstaltungen",
+        "ALL_MEETINGS": "Alle Veranstaltungen",
+        "LOADING": "Wird geladen…",
+        "EMPTY": "Noch keine Veranstaltungen. Lege eine neue an.",
+        "OPEN": "Öffnen",
+        "EDIT": "Bearbeiten",
+        "NEXT_ITERATION": "Nächste Ausgabe anlegen",
+        "DELETE": "Löschen",
+        "DELETE_CONFIRM": "Wirklich löschen?",
+        "APPROVE": "Freigeben",
+        "REJECT": "Ablehnen",
+        "NOTE_PLACEHOLDER": "Notiz (z. B. Grund der Ablehnung)",
+        "DELETED": "Veranstaltung gelöscht",
+        "DELETE_FAILED": "Löschen fehlgeschlagen",
+        "APPROVED_MESSAGE": "Veranstaltung freigegeben",
+        "REJECTED_MESSAGE": "Veranstaltung abgelehnt",
+        "SAVE_FAILED": "Speichern fehlgeschlagen",
+        "LOAD_FAILED": "Laden fehlgeschlagen",
+        "BACK": "Zurück",
+        "CANCEL": "Abbrechen",
+        "CREATE": "Anlegen",
+        "SAVE": "Speichern",
+        "SERIES_BOX": "Serie und Vorlage",
+        "MEETING_BOX": "Veranstaltung",
+        "SELECT_SERIES": "Serie wählen…",
+        "NEW_SERIES": "+ Neue Serie",
+        "NO_SOURCE": "Keine (leer beginnen)",
+        "COPY_HINT": "Daten, Ort, Bahnlänge, Untertitel und Layout werden aus der Vorlage übernommen. Wettkämpfe, Altersklassen, Dateien und Ereignisse nicht. Nach dem Anlegen kannst du alles bearbeiten.",
+        "MEET_ID_HINT": "3–12 Zeichen, A–Z und 0–9, später nicht änderbar",
+        "NO_LOCATION": "Kein Ort (Ort der Serie)",
+        "NEW_LOCATION": "+ Neuer Ort",
+        "REVIEW_HINT": "Neue Veranstaltungen sind erst sichtbar, wenn ein Administrator sie freigegeben hat. Du bekommst sofort Zugriff darauf.",
+        "CREATED": "Veranstaltung angelegt. Sie wartet auf die Freigabe durch einen Administrator.",
+        "UNDER_REVIEW": "Diese Veranstaltung wartet auf die Freigabe und ist noch nicht öffentlich sichtbar.",
+        "REJECTED_NOTICE": "Diese Veranstaltung wurde abgelehnt. Nach dem Speichern wird sie erneut geprüft.",
+        "RESUBMITTED": "Gespeichert und erneut zur Prüfung eingereicht.",
+        "SAVED": "Gespeichert",
+        "APPROVAL": {
+            "PENDING": "In Prüfung",
+            "APPROVED": "Freigegeben",
+            "REJECTED": "Abgelehnt"
+        },
+        "COURSE": {
+            "NONE": "Nicht angegeben",
+            "SCM": "Kurzbahn (25 m)",
+            "LCM": "Langbahn (50 m)"
+        },
+        "STATE": {
+            "HIDDEN": "Versteckt",
+            "ANNOUNCED": "Angekündigt",
+            "PREPARATION": "Vorbereitung",
+            "OPENING": "Eröffnung",
+            "RUNNING": "Läuft",
+            "BREAK": "Unterbrechung",
+            "PAUSE": "Pause",
+            "FINAL": "Finale",
+            "OVER": "Beendet",
+            "ARCHIVED": "Archiviert"
+        },
+        "FIELD": {
+            "NAME": "Name",
+            "MEET_ID": "Kürzel (meet_id)",
+            "DATES": "Datum",
+            "STATE": "Status",
+            "APPROVAL": "Freigabe",
+            "NOTE": "Notiz",
+            "SERIES": "Serie",
+            "SOURCE": "Vorlage",
+            "NAME_FULL": "Name",
+            "NAME_MEDIUM": "Mittlerer Name",
+            "NAME_SHORT": "Kurzname",
+            "DATE_START": "Beginn",
+            "DATE_END": "Ende",
+            "COURSE": "Bahnlänge",
+            "LOCATION": "Ort",
+            "LOCATION_NAME": "Name des Bads",
+            "STREET": "Straße",
+            "NUMBER": "Nr.",
+            "CITY": "Ort",
+            "POSTAL_CODE": "PLZ",
+            "LANES": "Bahnen",
+            "SUBTITLES": "Untertitel",
+            "ITERATION": "Ausgabe (Nr.)",
+            "UNPUBLISHED": "Unveröffentlicht",
+            "TAGS": "Tags",
+            "WARNINGS": "Hinweise",
+            "LAYOUT": {
+                "LOGO_URL": "Logo",
+                "LOGO_SMALL_URL": "Logo (klein)",
+                "BANNER_URL": "Banner"
+            },
+            "COLOR": {
+                "PRIMARY": "Primärfarbe",
+                "SECONDARY": "Sekundärfarbe",
+                "CONTRAST": "Kontrastfarbe"
+            },
+            "DATA": {
+                "WEBSITE_URL": "Website",
+                "LIVETIMING_URL": "Livetiming",
+                "STREAM_URL": "Stream",
+                "STREAM_EMBED_URL": "Stream (Einbettung)",
+                "INSTAGRAM_URL": "Instagram",
+                "FACEBOOK_URL": "Facebook",
+                "HAS_LIVETIMING": "Livetiming",
+                "HAS_CERTIFICATES": "Urkunden",
+                "HAS_FTP_START_LIST": "Startliste per FTP",
+                "HAS_FTP_RESULT_LIST": "Ergebnisliste per FTP",
+                "FTP_MASK": "Dateimaske",
+                "PUSH_NOTIFICATION_CHANNEL": "Push-Kanal"
+            },
+            "SPONSOR": {
+                "NAME": "Name",
+                "IMAGE_URL": "Bild-URL",
+                "WEBSITE_URL": "Website"
+            }
+        },
+        "ERROR": {
+            "SERIES": "Bitte eine Serie wählen.",
+            "SERIES_NAMES": "Die neue Serie braucht einen Namen und einen Kurznamen.",
+            "MEET_ID": "Das Kürzel muss 3–12 Zeichen lang sein und darf nur A–Z und 0–9 enthalten.",
+            "DATES": "Bitte Beginn und Ende angeben.",
+            "DATE_ORDER": "Das Ende liegt vor dem Beginn.",
+            "COURSE": "Bitte die Bahnlänge angeben.",
+            "LOCATION": "Der neue Ort braucht einen Namen oder eine Stadt.",
+            "ITERATION": "Die Ausgabe muss eine positive ganze Zahl sein oder leer bleiben."
+        },
+        "ITERATION_HINT": "Leer = ohne Nummer",
+        "LINES_HINT": "Ein Eintrag pro Zeile",
+        "REVIEW_BOX": "Freigabe",
+        "REVOKE": "Freigabe zurückziehen",
+        "REVOKED_MESSAGE": "Freigabe zurückgezogen",
+        "DISPLAY_BOX": "Darstellung",
+        "LINKS_BOX": "Links und Livetiming",
+        "SPONSORS_BOX": "Sponsoren",
+        "ADD_SPONSOR": "Sponsor hinzufügen",
+        "NO_SPONSORS": "Keine Sponsoren.",
+        "UNPUBLISHED_HINT": "nicht in den Veranstaltungslisten der Apps anzeigen",
+        "WARNINGS_HINT": "Hinweise für die Live-Seite, ein Hinweis pro Zeile",
+        "PUSH_CHANNEL_HINT": "APNs-Broadcast-Kanal (iOS Live Activities)",
+        "CURRENT_TITLE": "Veranstaltung",
+        "NO_SELECTION": "Keine Veranstaltung ausgewählt. Wähle oben eine Veranstaltung aus oder lege eine neue an."
+    },
+    "MEETING_CREATE": {
+        "TITLE": "Veranstaltung anlegen",
+        "STEP": {
+            "INTRO": "Ablauf",
+            "KIND": "Art",
+            "DETAILS": "Daten",
+            "DONE": "Fertig"
+        },
+        "START": "Los geht's",
+        "NEXT": "Weiter",
+        "BACK": "Zurück",
+        "INTRO": {
+            "TITLE": "So funktioniert's",
+            "TEXT": "Hier legst du eine Veranstaltung für SwimResults an. Sie ist erst sichtbar, wenn SwimResults sie geprüft und freigegeben hat.",
+            "FLOW_1": "Du gibst die Grunddaten ein: Name, Termin, Bahn und Ort.",
+            "FLOW_2": "SwimResults prüft die Veranstaltung. Bis dahin kannst du sie schon bearbeiten.",
+            "FLOW_3": "Nach der Freigabe erscheint sie in der App und auf der Website.",
+            "NEEDED": "Das brauchst du",
+            "NEED_DATES": "Termin (erster und letzter Wettkampftag)",
+            "NEED_LOCATION": "Schwimmhalle und Bahnlänge",
+            "NEED_NAME": "Name der Veranstaltung und eine kurze Abkürzung"
+        },
+        "KIND": {
+            "TITLE": "Neu oder Fortsetzung?",
+            "QUESTION": "Gab es deine Veranstaltung schon einmal bei SwimResults?",
+            "CONTINUED": "Ja, sie findet wieder statt",
+            "CONTINUED_HINT": "Name, Ort und Einstellungen werden von einer früheren Ausgabe übernommen.",
+            "FIRST": "Nein, zum ersten Mal",
+            "FIRST_HINT": "Du legst eine neue Veranstaltungsreihe an.",
+            "SOURCE": "Frühere Ausgabe",
+            "SOURCE_PLACEHOLDER": "Veranstaltung wählen …",
+            "OTHER_MEETINGS": "Weitere Veranstaltungen",
+            "COPY_HINT": "Übernommen wird nur die Veranstaltung selbst, keine Wettkämpfe, Meldungen oder Dateien."
+        },
+        "DONE": {
+            "TITLE": "Geschafft",
+            "CREATED": "{{id}} wurde angelegt.",
+            "NEXT_STEPS": "Wie es weitergeht",
+            "REVIEW": "SwimResults prüft die Veranstaltung und gibt sie frei.",
+            "EDIT": "Bis dahin kannst du Links, Farben, Sponsoren und mehr ergänzen.",
+            "PUBLIC": "Nach der Freigabe ist sie öffentlich sichtbar.",
+            "ANOTHER": "Weitere anlegen",
+            "OPEN": "Veranstaltung bearbeiten"
+        }
+    },
+    "LINEUP": {
+        "TITLE": "Startlisten-Regel",
+        "DEFAULT_NAME": "Punkte-Battle",
+        "NONE": "Für diesen Wettkampf gibt es keine Regel. Eine Regel füllt die Läufe, z. B. mit den besten 8 nach Punkten aus früheren Wettkämpfen und Ausscheiden nach jedem Lauf. Sie schlägt nur vor; übernommen wird erst nach deiner Prüfung.",
+        "CREATE": "Regel anlegen",
+        "IMPORT": "Importieren",
+        "EXPORT": "Exportieren",
+        "EDIT": "Bearbeiten",
+        "DELETE": "Löschen",
+        "DELETE_CONFIRM": "Regel „{{name}}“ löschen?",
+        "PROPOSE": "Vorschlag",
+        "INVALID": "Die Regel ist unvollständig. Bitte bearbeiten.",
+        "SAVE_ERROR": "Die Regel konnte nicht gespeichert werden.",
+        "IMPORTED": "{{count}} Regel(n) importiert. Bitte die Quell-Wettkämpfe prüfen.",
+        "IMPORT_ERROR": "Datei konnte nicht gelesen werden: {{error}}",
+        "SCORE": {
+            "bestPoints": "Beste Punkte",
+            "sumPoints": "Punktesumme",
+            "points": "Punkte",
+            "time": "Zeit"
+        },
+        "COUNT": {
+            "all": "alle",
+            "take": "die besten",
+            "drop": "ohne die letzten"
+        },
+        "LANES": {
+            "seeded": "gesetzt (Mitte zuerst)",
+            "keep": "wie im Quell-Lauf",
+            "fixed": "feste Bahnen nach Platz"
+        },
+        "STYLE": {
+            "event": "Lage des Wettkampfs",
+            "fromBestEvent": "Lage der besten Strecke",
+            "keep": "wie im Quell-Lauf"
+        },
+        "ROUND": {
+            "HEAT": "Lauf {{heat}}",
+            "FROM_EVENTS": "aus WK {{events}}",
+            "FROM_HEAT": "aus Lauf {{heat}}",
+            "FROM_EVENT_HEAT": "aus WK {{event}} Lauf {{heat}}",
+            "TAKE": "die besten {{n}}",
+            "DROP": "ohne die letzten {{n}}"
+        },
+        "EDITOR": {
+            "NAME": "Name",
+            "HEAT": "Lauf",
+            "SOURCE": "Quelle",
+            "SOURCE_EVENTS": "Wettkämpfe",
+            "SOURCE_HEAT": "Lauf",
+            "SOURCE_HEAT_EVENT": "WK",
+            "SOURCE_HEAT_EVENT_HINT": "dieser",
+            "SCORE": "Wertung",
+            "COUNT": "Anzahl",
+            "LANES": "Bahnen",
+            "STYLE": "Lage",
+            "EVENTS_HINT": "z. B. 3, 7, 12",
+            "LANE_ORDER_HINT": "z. B. 4, 5, 3, 6",
+            "ADD_ROUND": "Lauf hinzufügen",
+            "REMOVE_ROUND": "Lauf entfernen",
+            "ROW": "Zeile {{n}}",
+            "SAVE": "Speichern",
+            "CANCEL": "Abbrechen"
+        },
+        "PROBLEM": {
+            "NAME_MISSING": "Name fehlt.",
+            "MEETING_MISSING": "Veranstaltung fehlt.",
+            "TARGET_INVALID": "Ziel-Wettkampf fehlt.",
+            "ROUNDS_MISSING": "Mindestens ein Lauf ist nötig.",
+            "HEAT_INVALID": "Laufnummer muss mindestens 1 sein.",
+            "HEAT_TWICE": "Dieser Lauf kommt doppelt vor.",
+            "SOURCE_ONE": "Quelle: Wettkämpfe angeben (oder einen Lauf).",
+            "SOURCE_EVENT_INVALID": "Ungültige Wettkampfnummer.",
+            "SOURCE_IS_TARGET": "Der Ziel-Wettkampf kann nicht Quelle sein.",
+            "SOURCE_HEAT_INVALID": "Ungültiger Quell-Lauf (ein Lauf dieses Wettkampfs muss ein früherer sein).",
+            "SOURCE_HEAT_EVENT_INVALID": "Ungültiger Wettkampf des Quell-Laufs.",
+            "SCORE_INVALID": "Ungültige Wertung.",
+            "SCORE_NEEDS_HEAT": "„Punkte“ und „Zeit“ gehen nur mit einem Lauf als Quelle.",
+            "SCORE_NEEDS_EVENTS": "„Beste Punkte“ und „Punktesumme“ gehen nur mit Wettkämpfen als Quelle.",
+            "COUNT_INVALID": "Ungültige Anzahl.",
+            "TAKE_AND_DROP": "Nur „die besten“ oder „ohne die letzten“, nicht beides.",
+            "LANES_INVALID": "Ungültige Bahnen.",
+            "LANES_KEEP_NEEDS_HEAT": "„Wie im Quell-Lauf“ geht nur mit einem Lauf als Quelle.",
+            "LANE_ORDER_INVALID": "Feste Bahnen: Bahnnummern ohne Doppelte angeben.",
+            "STYLE_INVALID": "Ungültige Lage.",
+            "STYLE_KEEP_NEEDS_HEAT": "Lage „wie im Quell-Lauf“ geht nur mit einem Lauf als Quelle.",
+            "STYLE_BEST_NEEDS_EVENTS": "„Lage der besten Strecke“ geht nur mit Wettkämpfen als Quelle."
+        },
+        "PROPOSAL": {
+            "NO_ROUND": "Die Regel hat keinen Eintrag für diesen Lauf.",
+            "NO_CANDIDATES": "Keine Athleten gefunden. Sind Startlisten und Ergebnisse der Quelle hochgeladen?",
+            "UNSCORED_ADVANCE": "Mindestens ein Athlet ohne Wertung (keine Zeit oder disqualifiziert) kommt weiter.",
+            "FEWER_THAN_TAKE": "Weniger Athleten als Plätze.",
+            "TOO_MANY_FOR_LANES": "Mehr Athleten als Bahnen.",
+            "LANES_MISSING": "Nicht jeder Athlet bekommt eine Bahn."
+        },
+        "PREVIEW": {
+            "TITLE": "Vorschlag für Lauf {{heat}}",
+            "RECOMPUTE": "Neu berechnen",
+            "CLOSE": "Schließen",
+            "LOADING": "Startlisten und Ergebnisse werden geladen …",
+            "ERROR": "Fehler",
+            "APPLIED": "Lauf {{heat}} wurde übernommen.",
+            "TIE": "Gleichstand an der Grenze: {{places}} von {{count}} kommen weiter. Bitte auswählen.",
+            "TIE_CHOSEN": "{{chosen}} von {{places}} gewählt",
+            "SHOW_ALL": "Alle {{count}} anzeigen",
+            "SHOW_LESS": "Weniger anzeigen",
+            "RANK": "Platz",
+            "SOURCE_EVENT": "Aus WK",
+            "STATUS": "Status",
+            "ADVANCES": "weiter",
+            "OUT": "raus",
+            "CHANGES": "Änderungen in Lauf {{heat}}",
+            "CHANGE": "Änderung",
+            "BLOCKED_RESULTS": "Starts mit Ergebnis können nicht entfernt werden.",
+            "APPLY": "Lauf {{heat}} übernehmen ({{count}} Änderungen)"
+        },
+        "CHANGE": {
+            "new": "neu",
+            "removed": "entfernt",
+            "removedWithResults": "entfernt – hat schon ein Ergebnis",
+            "moved": "Bahn {{from}} → {{to}}",
+            "restyled": "Lage geändert",
+            "unchanged": "unverändert"
+        },
+        "PROMPT": {
+            "TEXT": "WK {{finishedEvent}} Lauf {{finished}} ist beendet. WK {{event}} Lauf {{heat}} nach Startlisten-Regel vorbereiten?",
+            "ACTION": "Vorbereiten"
+        },
+        "PAGE": {
+            "TITLE": "Startlisten",
+            "OPEN": "Startlisten-Regeln und Lagen",
+            "EVENT": "Wettkampf",
+            "SELECT_EVENT": "Wettkampf wählen",
+            "NO_MEETING": "Wähle oben eine Veranstaltung aus.",
+            "NO_EVENT": "Wähle einen Wettkampf, um seine Startlisten-Regeln und die Lagen je Start zu bearbeiten.",
+            "NO_HEATS": "Dieser Wettkampf hat noch keine Läufe. Eine Regel oben kann sie anlegen."
+        },
+        "SYNC_WHAT": "Startlisten-Regeln"
+    },
+    "SETTINGS_SYNC": {
+        "STATUS": {
+            "SYNCED": "Synchronisiert",
+            "SYNCING": "Synchronisiere …",
+            "LOCAL_ONLY": "Nur lokal",
+            "OFFLINE": "Offline",
+            "CONFLICT": "Konflikt",
+            "ERROR": "Sync-Fehler"
+        },
+        "HINT": {
+            "SYNCED": "Auf dem Server gespeichert. Änderungen anderer Organisatoren werden jede Minute geladen.",
+            "SYNCING": "Abgleich mit dem Server läuft.",
+            "LOCAL_ONLY": "Nur auf diesem PC gespeichert: nicht angemeldet, oder dein Konto verwaltet diese Veranstaltung nicht.",
+            "OFFLINE": "Server nicht erreichbar. Änderungen bleiben auf diesem PC und werden später hochgeladen.",
+            "CONFLICT": "Hier und auf dem Server geändert. Entscheide unten, welche Version gilt.",
+            "ERROR": "Abgleich fehlgeschlagen. Änderungen bleiben auf diesem PC."
+        },
+        "UPDATED_BY_ME": "Zuletzt auf dem Server geändert: {{time}} (mit deinem Konto)",
+        "UPDATED_BY_OTHER": "Zuletzt auf dem Server geändert: {{time}} (von einem anderen Konto)",
+        "LAST_SYNC": "Letzter Abgleich: {{time}}",
+        "PENDING": "Lokale Änderungen noch nicht hochgeladen.",
+        "CONFLICT": {
+            "TEXT": "Die {{what}} wurden auf diesem PC und auf dem Server geändert (Server: {{time}}).",
+            "TAKE_SERVER": "Server-Version laden",
+            "KEEP_MINE": "Meine Version behalten"
+        },
+        "WARNINGS": "Hinweise beim letzten Hochladen:"
+    },
+    "RELEASE_NOTES": {
+        "TITLE": "Versionshinweise",
+        "WHATS_NEW": "Neu in dieser Version",
+        "VERSION": "Version {{version}}",
+        "NEXT": "Kommende Version",
+        "TYPE": {
+            "IMPORTANT": "Wichtig",
+            "NEW": "Neu",
+            "IMPROVED": "Verbessert",
+            "FIXED": "Behoben"
+        },
+        "EMPTY": "Keine Versionshinweise vorhanden.",
+        "REOPEN_HINT": "Jederzeit wieder über die Versionsnummer unten rechts.",
+        "CLOSE": "Schließen",
+        "OPEN": "Versionshinweise anzeigen"
+    },
+    "FILE_MANAGEMENT": {
+        "TITLE": "Dateien",
+        "REFRESH": "Aktualisieren",
+        "ADD": "Datei hinzufügen",
+        "NO_MEETING": "Wähle oben eine Veranstaltung aus, um ihre Dateien zu verwalten.",
+        "LOGIN": "Melde dich an, um die Dateien der Veranstaltung zu verwalten.",
+        "INTRO": "Diese Dateien erscheinen in der Dateiliste von „{{meeting}}“ in der Web-App und den Apps, in dieser Reihenfolge.",
+        "LIST_TITLE": "Dateiliste",
+        "LOADING": "Dateien werden geladen …",
+        "EMPTY": "Noch keine Dateien. Lege zum Beispiel die Ausschreibung an oder kündige das Protokoll schon vor der Veranstaltung an.",
+        "NEW_TITLE": "Neue Datei",
+        "EDIT_TITLE": "Datei bearbeiten",
+        "CUSTOM_NAME": "Eigene Bezeichnung",
+        "CUSTOM_NAME_PLACEHOLDER": "z. B. Hallenplan",
+        "CUSTOM_NAME_HINT": "Die Web-App zeigt eigene Bezeichnungen so, wie sie hier stehen. Die Bezeichnungen aus der Liste werden in der Sprache der Nutzer angezeigt.",
+        "UPLOAD_HINT": "PDF, Word, Excel, DSV, LENEX, ZIP oder Bild, höchstens {{max}}. Du kannst die Datei auch hierher ziehen.",
+        "CURRENT_FILE": "Aktuelle Datei",
+        "PATH_HINT": "Pfad auf dem Download-Server (z. B. per SFTP hochgeladen), ohne https://download.swimresults.de davor.",
+        "EXTENSION_AUTO": "automatisch",
+        "ANNOUNCE_HINT": "Ohne Datei wird der Eintrag als angekündigt angezeigt (ausgegraut). Die Datei kannst du später über den Hochladen-Knopf in der Liste nachreichen.",
+        "REPLACES_UPLOAD": "Die hochgeladene Datei wird beim Speichern vom Server gelöscht.",
+        "CANCEL": "Abbrechen",
+        "SAVE": "Speichern",
+        "SAVE_UPLOAD": "Speichern und hochladen",
+        "SAVED": "Datei gespeichert",
+        "UPLOADED": "Datei hochgeladen",
+        "DELETED": "Datei gelöscht",
+        "MOVE_UP": "Nach oben",
+        "MOVE_DOWN": "Nach unten",
+        "OPEN": "Öffnen, wie die Apps sie öffnen",
+        "UPLOAD_FILE": "Datei hochladen",
+        "REPLACE_FILE": "Datei ersetzen",
+        "EDIT": "Bearbeiten",
+        "DELETE": "Löschen",
+        "DELETE_CONFIRM": "Wirklich löschen?",
+        "SOURCE": {
+            "UPLOAD": "Hochgeladen",
+            "PATH": "Datei auf dem Download-Server",
+            "URL": "Externer Link",
+            "NONE": "Noch keine Datei"
+        },
+        "FIELD": {
+            "NAME": "Bezeichnung",
+            "SOURCE": "Quelle",
+            "FILE": "Datei",
+            "PATH": "Pfad",
+            "URL": "Link",
+            "EXTENSION": "Dateityp",
+            "EXISTING": "Verfügbar (sonst als angekündigt ausgegraut)",
+            "IN_FILE_LIST": "In der Dateiliste anzeigen",
+            "HIDDEN": "In der Web-App ausblenden",
+            "STATE": "Status",
+            "DOWNLOADS": "Downloads"
+        },
+        "STATE": {
+            "AVAILABLE": "Verfügbar",
+            "ANNOUNCED": "Angekündigt",
+            "ANNOUNCED_HINT": "Wird ausgegraut angezeigt, bis die Datei da ist.",
+            "UNLISTED": "Nicht in der Liste",
+            "HIDDEN": "Web: ausgeblendet",
+            "HIDDEN_HINT": "Die Web-App blendet die Datei aus; die iOS- und Android-App zeigen sie."
+        },
+        "ERROR": {
+            "NAME_REQUIRED": "Bitte gib eine Bezeichnung an.",
+            "NAME_TOO_LONG": "Die Bezeichnung darf höchstens 120 Zeichen lang sein.",
+            "URL_INVALID": "Der Link muss mit http:// oder https:// beginnen.",
+            "PATH_REQUIRED": "Bitte gib den Pfad an.",
+            "PATH_INVALID": "Der Pfad darf weder „..“ noch „\\\\“ enthalten.",
+            "TYPE": "Dieser Dateityp kann nicht hochgeladen werden.",
+            "TOO_LARGE": "Die Datei ist größer als {{max}}.",
+            "OFFLINE": "Der Server ist nicht erreichbar.",
+            "FORBIDDEN": "Nur Organisatoren dieser Veranstaltung und Admins können ihre Dateien verwalten.",
+            "NOT_FOUND": "Die Datei gibt es nicht mehr. Die Liste wurde neu geladen.",
+            "UPLOADS_UNAVAILABLE": "Auf diesem Server können noch keine Dateien hochgeladen werden. Links und Dateien auf dem Download-Server gehen trotzdem.",
+            "FAILED": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+            "STORE_UNAVAILABLE": "Der Download-Server, der die Dateien speichert, ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal."
+        },
+        "CHOOSE_FILE": "Datei auswählen …"
     }
-  },
-  "LIVE_TIMING": {
-    "STATUS": {
-      "EVENT": "WK",
-      "HEAT": "Lauf"
-    },
-    "TABLE_HEADER": {
-      "NAME": "Name",
-      "TEAM": "Verein",
-      "METERS": "Meter",
-      "LAP": "Runde",
-      "TIME": "Zeit"
-    }
-  },
-  "STATE": {
-    "RUNNING": "Läuft",
-    "NOT_RUNNING": "Nicht aktiv",
-    "READY": "Bereit",
-    "CONNECTED": "Verbunden",
-    "DISCONNECTED": "Getrennt",
-    "STOPPED": "Gestoppt",
-    "ERROR": "Fehler",
-    "ACTIVE": "Aktiv",
-    "INACTIVE": "Inaktiv",
-    "OK": "OK"
-  }
 }

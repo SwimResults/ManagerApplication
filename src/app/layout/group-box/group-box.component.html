@@ -1,6 +1,11 @@
-<div class="group-box">
-  @if (boxTitle) {
-    <span class="box-title">{{boxTitle}}</span>
-  }
-  <ng-content></ng-content>
-</div>
+<section class="group-box">
+    @if (boxTitle) {
+        <header class="box-header">
+            <span class="box-title">{{ boxTitle }}</span>
+            <span class="box-actions"><ng-content select="[box-actions]"></ng-content></span>
+        </header>
+    }
+    <div class="box-body" [class.flush]="flush">
+        <ng-content></ng-content>
+    </div>
+</section>

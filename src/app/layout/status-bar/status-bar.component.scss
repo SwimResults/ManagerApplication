@@ -1,3 +1,26 @@
 :host {
-  padding: 4px 18px;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    height: 100%;
+    background: var(--chrome-bg);
+    border-top: 1px solid var(--chrome-border);
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    user-select: none;
+    overflow: hidden;
+}
+
+.group {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+}
+
+// the version opens the release notes
+.clickable {
+    cursor: pointer;
+
+    &:hover { background: var(--hover); color: var(--text); }
+    &:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 }

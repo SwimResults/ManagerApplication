@@ -1,0 +1,22 @@
+:host {
+    td {
+        &.live-on-time {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        &.live-late {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        button {
+            min-height: 22px;
+            font-size: var(--font-size-sm);
+
+            & + button {
+                margin-left: 4px;
+            }
+        }
+    }
+}

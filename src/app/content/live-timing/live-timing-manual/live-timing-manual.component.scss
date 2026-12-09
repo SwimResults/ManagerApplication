@@ -1,0 +1,138 @@
+// Layout, panels, notices and controls come from the global styles (src/styles/).
+:host {
+    display: block;
+}
+
+.form-grid {
+    margin-bottom: var(--space-3);
+}
+
+.omega-error {
+    margin-top: var(--space-3);
+}
+
+.omega-hint {
+    margin: 0 0 var(--space-3);
+}
+
+// label/control pairs in three columns on wide screens
+.omega-grid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+
+    @media (max-width: 1100px) {
+        grid-template-columns: max-content minmax(0, 1fr);
+    }
+}
+
+.stopwatch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+}
+
+.stopwatch {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-faint);
+
+    &.running {
+        color: var(--text);
+    }
+}
+
+.sending {
+    margin-top: var(--space-3);
+
+    .server {
+        justify-self: end;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+table.lanes {
+    th:first-child, td:first-child {
+        padding-left: var(--space-3);
+    }
+
+    td {
+        vertical-align: middle;
+    }
+
+    tr.empty td.athlete {
+        color: var(--text-faint);
+    }
+
+    .lane {
+        width: 40px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .athlete {
+        min-width: 160px;
+    }
+
+    .meter input {
+        width: 70px;
+    }
+
+    .time input {
+        width: 96px;
+        font-family: var(--font-mono);
+    }
+
+    .finished {
+        width: 44px;
+        text-align: center;
+    }
+
+    .actions {
+        white-space: nowrap;
+        width: 1%;
+
+        button + button {
+            margin-left: 4px;
+        }
+    }
+
+    .splits {
+        font-family: var(--font-mono);
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+
+        .split {
+            display: inline-block;
+            margin-right: 10px;
+        }
+    }
+
+    .row-error {
+        color: var(--danger);
+        font-size: var(--font-size-xs);
+    }
+}
+
+.activity {
+    max-height: 200px;
+
+    li {
+        display: flex;
+        gap: var(--space-2);
+
+        &.failed {
+            color: var(--danger);
+        }
+
+        .response {
+            margin-left: auto;
+        }
+    }
+}

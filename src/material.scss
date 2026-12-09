@@ -1,0 +1,84 @@
+// Angular Material overrides, so dialogs, selects, menus and snackbars match the rest of the UI
+// (tokens from src/styles/_tokens.scss).
+
+.mat-mdc-dialog-container {
+    --mat-dialog-container-shape: 8px;
+    --mat-dialog-container-color: var(--surface);
+    --mat-dialog-subhead-color: var(--text);
+    --mat-dialog-supporting-text-color: var(--text);
+    --mat-dialog-supporting-text-size: var(--font-size);
+    --mat-dialog-subhead-size: 15px;
+    --mat-dialog-subhead-weight: 600;
+
+    .mat-mdc-dialog-title {
+        padding-top: 14px;
+    }
+
+    .mat-mdc-dialog-actions {
+        gap: 6px;
+        padding: 10px 24px 14px;
+        border-top: 1px solid var(--border);
+        justify-content: flex-end;
+    }
+}
+
+.mat-mdc-select-panel, .mat-mdc-menu-panel, .mdc-menu-surface {
+    --mat-select-panel-background-color: var(--surface);
+    --mat-menu-container-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14) !important;
+}
+
+.mat-mdc-option {
+    --mat-option-label-text-size: var(--font-size);
+    min-height: 30px !important;
+}
+
+.mat-mdc-tooltip {
+    --mat-tooltip-container-shape: 4px;
+    --mat-tooltip-supporting-text-size: var(--font-size-xs);
+}
+
+// matTooltipClass="sr-multiline-tooltip": "\n" in the text starts a new line
+.sr-multiline-tooltip .mdc-tooltip__surface {
+    white-space: pre-line;
+    text-align: left;
+    max-width: 320px;
+}
+
+.mat-mdc-snack-bar-container {
+    --mat-snack-bar-container-shape: 6px;
+    --mat-snack-bar-container-color: var(--text);
+    --mat-snack-bar-supporting-text-color: var(--surface);
+    --mat-snack-bar-supporting-text-size: var(--font-size);
+}
+
+.mat-mdc-progress-bar {
+    --mat-progress-bar-active-indicator-color: var(--accent);
+    --mat-progress-bar-track-color: var(--accent-subtle);
+    border-radius: 2px;
+}
+
+.mat-mdc-radio-button, .mat-mdc-checkbox, .mat-mdc-slide-toggle {
+    --mat-radio-label-text-size: var(--font-size);
+    --mat-checkbox-label-text-size: var(--font-size);
+    --mat-slide-toggle-label-text-size: var(--font-size);
+    --mat-radio-label-text-color: var(--text);
+    --mat-checkbox-label-text-color: var(--text);
+    --mat-slide-toggle-label-text-color: var(--text);
+}
+
+.mat-mdc-dialog-content {
+    // stack form fields full width in dialogs
+    .mat-mdc-form-field {
+        width: 100%;
+        margin-bottom: var(--space-2);
+    }
+}
+
+// spinner inside buttons (sr-spinner spinnerSize="btn")
+.mat-spinner-size-btn.mat-mdc-progress-spinner .mdc-circular-progress__determinate-circle,
+.mat-spinner-size-btn.mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
+    stroke: currentColor !important;
+}
