@@ -1,6 +1,6 @@
 # Plan: versioned releases and bilingual release notes
 
-Status: **in progress** (steps 1–4 done, 2026-12-03; step 5 = first release). Current behaviour and reference:
+Status: **done** (steps 1–4 2026-12-03; step 5: first release 1.0.0, 2026-12-09). Current behaviour and reference:
 [../releases.md](../releases.md) · Created 2026-12-03 · Repo: ManagerApplication (no backend change)
 
 Read first: [../../AGENTS.md](../../AGENTS.md), [../architecture.md](../architecture.md), [../design.md](../design.md),
