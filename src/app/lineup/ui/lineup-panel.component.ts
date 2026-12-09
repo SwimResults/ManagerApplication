@@ -99,7 +99,8 @@ export class LineupPanelComponent {
     const t = (key: string, params?: object) => this.translate.instant(key, params);
     const from = round.from.events?.length
       ? t('LINEUP.ROUND.FROM_EVENTS', {events: round.from.events.join(', ')})
-      : t('LINEUP.ROUND.FROM_HEAT', {heat: round.from.heat});
+      : round.from.event !== undefined ? t('LINEUP.ROUND.FROM_EVENT_HEAT', {event: round.from.event, heat: round.from.heat})
+        : t('LINEUP.ROUND.FROM_HEAT', {heat: round.from.heat});
     const count = round.take !== undefined ? t('LINEUP.ROUND.TAKE', {n: round.take})
       : round.drop !== undefined ? t('LINEUP.ROUND.DROP', {n: round.drop}) : t('LINEUP.COUNT.all');
     const lanes = round.lanes === 'fixed' ? `${t('LINEUP.LANES.fixed')} (${(round.laneOrder ?? []).join(', ')})` : t(`LINEUP.LANES.${round.lanes}`);

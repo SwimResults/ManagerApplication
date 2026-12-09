@@ -33,8 +33,17 @@
                                    [placeholder]="'LINEUP.EDITOR.EVENTS_HINT' | translate"
                                    (change)="setEvents(i, $any($event.target).value)">
                         } @else {
-                            <input class="events" type="number" min="1" [value]="round.from.heat"
-                                   (change)="setSourceHeat(i, $any($event.target).value)">
+                            <div class="heat-source">
+                                <label>{{ 'LINEUP.EDITOR.SOURCE_HEAT_EVENT' | translate }}
+                                    <input type="number" min="1" [value]="round.from.event ?? ''"
+                                           [placeholder]="'LINEUP.EDITOR.SOURCE_HEAT_EVENT_HINT' | translate"
+                                           (change)="setSourceHeatEvent(i, $any($event.target).value)">
+                                </label>
+                                <label>{{ 'LINEUP.EDITOR.SOURCE_HEAT' | translate }}
+                                    <input type="number" min="1" [value]="round.from.heat"
+                                           (change)="setSourceHeat(i, $any($event.target).value)">
+                                </label>
+                            </div>
                         }
                     </td>
                     <td>

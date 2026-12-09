@@ -42,6 +42,20 @@ describe('LineupRuleEditorComponent', () => {
     expect(editor.countMode(editor.working()!.rounds[1])).toBe('all');
   });
 
+  it('sets the event of the source heat; empty or the target event means this event', () => {
+    const editor = create({id: 'r', name: 'Battle', ...exampleRule('M26', 40, [3])}).componentInstance;
+    editor.setSourceHeatEvent(1, '20');
+    editor.setSourceHeat(1, '5');
+    expect(editor.working()!.rounds[1].from).toEqual({event: 20, heat: 5});
+    expect(editor.problems()).toEqual([]);
+    editor.setSourceHeatEvent(1, '40');
+    expect(editor.working()!.rounds[1].from).toEqual({heat: 5});
+    expect(editor.problems().map(p => p.code)).toEqual(['SOURCE_HEAT_INVALID']);
+    editor.setSourceHeatEvent(1, '20');
+    editor.setSourceHeatEvent(1, ' ');
+    expect(editor.working()!.rounds[1].from).toEqual({heat: 5});
+  });
+
   it('adds and removes rounds; the new round eliminates from the last heat', () => {
     const editor = create({id: 'r', name: 'Battle', ...exampleRule('M26', 40, [3])}).componentInstance;
     editor.addRound();

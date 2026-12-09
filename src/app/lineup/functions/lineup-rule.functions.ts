@@ -28,7 +28,11 @@ function roundProblems(rule: LineupRule, round: LineupRound, index: number, heat
   if (fromEvents === fromHeat || (fromEvents && !round.from.events!.length)) problems.push(p('SOURCE_ONE'));
   if (fromEvents && round.from.events!.some(e => !isPositiveInt(e))) problems.push(p('SOURCE_EVENT_INVALID'));
   if (fromEvents && round.from.events!.includes(rule.target?.event)) problems.push(p('SOURCE_IS_TARGET'));
-  if (fromHeat && (!isPositiveInt(round.from.heat) || round.from.heat! >= round.heat)) problems.push(p('SOURCE_HEAT_INVALID'));
+  if (round.from?.event !== undefined && (!fromHeat || !isPositiveInt(round.from.event))) problems.push(p('SOURCE_HEAT_EVENT_INVALID'));
+  // a heat of the target event must be an earlier one; a heat of another event can be any
+  if (fromHeat && (!isPositiveInt(round.from.heat) || (sourceEventOf(rule, round) === rule.target?.event && round.from.heat! >= round.heat))) {
+    problems.push(p('SOURCE_HEAT_INVALID'));
+  }
 
   if (!SCORE_KEYS.includes(round.score)) problems.push(p('SCORE_INVALID'));
   else if (fromEvents && (round.score === 'points' || round.score === 'time')) problems.push(p('SCORE_NEEDS_HEAT'));
@@ -64,14 +68,19 @@ export function ruleProblems(rule: LineupRule): RuleProblem[] {
   return problems;
 }
 
+/** Event of a round's source heat: `from.event`, else the target event. */
+export function sourceEventOf(rule: LineupRule, round: LineupRound): number {
+  return round.from.event ?? rule.target?.event;
+}
+
 /** The round that fills `heat` of the rule's target event. */
 export function roundForHeat(rule: LineupRule, heat: number): LineupRound | undefined {
   return rule.rounds.find(r => r.heat === heat);
 }
 
-/** Rounds built from the given heat of the target event (offered after that heat finished). */
-export function roundsAfterHeat(rule: LineupRule, heat: number): LineupRound[] {
-  return rule.rounds.filter(r => r.from.heat === heat);
+/** Rounds built from the given heat of `event` (offered after that heat finished). */
+export function roundsAfterHeat(rule: LineupRule, event: number, heat: number): LineupRound[] {
+  return rule.rounds.filter(r => r.from.heat === heat && sourceEventOf(rule, r) === event);
 }
 
 export function createRulesFile(rules: LineupRule[] = []): LineupRulesFile {
@@ -97,6 +106,7 @@ function cleanRound(raw: Record<string, unknown>): LineupRound {
   };
   if (numbers(from['events'])) round.from.events = numbers(from['events']);
   if (typeof from['heat'] === 'number') round.from.heat = from['heat'];
+  if (typeof from['event'] === 'number') round.from.event = from['event'];
   if (typeof raw['take'] === 'number') round.take = raw['take'];
   if (typeof raw['drop'] === 'number') round.drop = raw['drop'];
   if (numbers(raw['laneOrder'])) round.laneOrder = numbers(raw['laneOrder']);

@@ -21,10 +21,15 @@ export type LaneMode = typeof LANE_MODES[number];
 export const STYLE_MODES = ['event', 'fromBestEvent', 'keep'] as const;
 export type StyleMode = typeof STYLE_MODES[number];
 
-/** Where the athletes of a round come from: earlier events of the meeting, or a heat of the target event. */
+/**
+ * Where the athletes of a round come from: earlier events of the meeting, or one heat of any event
+ * (`heat` of `event`; without `event` the target event's heat).
+ */
 export interface RoundSource {
   events?: number[];
   heat?: number;
+  /** Event of the source `heat`; undefined = the target event. */
+  event?: number;
 }
 
 export interface LineupRound {

@@ -46,5 +46,6 @@ describe('LineupPanelComponent', () => {
     expect(fixture.componentInstance.active()).toEqual({ruleId: 'r1', heat: 2});
     expect(fixture.nativeElement.querySelector('sr-lineup-proposal')).toBeTruthy();
     expect(fixture.componentInstance.summary(rule.rounds[1])).toContain('LINEUP.ROUND.FROM_HEAT');
+    expect(fixture.componentInstance.summary({...rule.rounds[1], from: {event: 20, heat: 2}})).toContain('LINEUP.ROUND.FROM_EVENT_HEAT');
   });
 });

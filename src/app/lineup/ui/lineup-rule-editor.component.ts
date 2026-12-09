@@ -16,6 +16,8 @@ type CountMode = 'all' | 'take' | 'drop';
     table.data td { vertical-align: top; }
     td.heat input { width: 4em; }
     td input.events { width: 9em; }
+    .heat-source { display: flex; gap: var(--space-2); margin-top: var(--space-1); white-space: nowrap; }
+    .heat-source input { width: 4.5em; margin-left: var(--space-1); }
     td.count { white-space: nowrap; }
     td.count input { width: 4em; margin-left: var(--space-1); }
     td input.lane-order { width: 9em; margin-top: var(--space-1); display: block; }
@@ -67,7 +69,15 @@ export class LineupRuleEditorComponent {
   }
 
   setSourceHeat(index: number, value: string) {
-    this.patchRound(index, {from: {heat: Number(value) || 0}});
+    const from = this.working()!.rounds[index].from;
+    this.patchRound(index, {from: {...from, heat: Number(value) || 0}});
+  }
+
+  /** Event of the source heat; empty or the target event = this event (stored without `event`). */
+  setSourceHeatEvent(index: number, value: string) {
+    const {event: _event, ...from} = this.working()!.rounds[index].from;
+    const event = value.trim() === '' ? undefined : Number(value);
+    this.patchRound(index, {from: event === undefined || event === this.working()!.target.event ? from : {...from, event}});
   }
 
   countMode(round: LineupRound): CountMode {

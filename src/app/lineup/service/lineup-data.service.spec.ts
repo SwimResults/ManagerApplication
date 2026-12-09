@@ -9,6 +9,8 @@ const RULE: LineupRule = {id: 'r', name: 'r', ...exampleRule('M26', 40, [12, 3, 
 describe('LineupDataService', () => {
   it('lists the target and source events once', () => {
     expect(ruleEventNumbers(RULE)).toEqual([3, 12, 40]);
+    const fromHeat = {...RULE, rounds: [...RULE.rounds, {...RULE.rounds[1], heat: 4, from: {event: 20, heat: 1}}]};
+    expect(ruleEventNumbers(fromHeat)).toEqual([3, 12, 20, 40]);
   });
 
   it('converts API events', () => {

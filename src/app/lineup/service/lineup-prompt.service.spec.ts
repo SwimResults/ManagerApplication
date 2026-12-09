@@ -14,4 +14,12 @@ describe('promptsAfterFinish', () => {
     expect(promptsAfterFinish([rule], 'M26', 41, 1)).toEqual([]);
     expect(promptsAfterFinish([rule], 'OTHER', 40, 1)).toEqual([]);
   });
+
+  it('offers the target event\'s heat after a source heat of another event', () => {
+    const final: LineupRule = {id: 'f', name: 'Finale', meeting: 'M26', target: {event: 50},
+      rounds: [{heat: 1, from: {event: 20, heat: 3}, score: 'time', take: 8, lanes: 'seeded', style: 'event'}]};
+    expect(promptsAfterFinish([rule, final], 'M26', 20, 3))
+      .toEqual([{finishedEvent: 20, finishedHeat: 3, event: 50, heat: 1, rule: final}]);
+    expect(promptsAfterFinish([final], 'M26', 50, 3)).toEqual([]);
+  });
 });
