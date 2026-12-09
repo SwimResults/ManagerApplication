@@ -48,7 +48,7 @@ export function fileLink(file: Pick<StorageFile, 'url' | 'path'>): string {
 
 /** True if the file's path points into the record's own upload directory on the server. */
 export function isUploaded(file: Pick<StorageFile, '_id' | 'meeting' | 'path'>): boolean {
-    return !!file.path && file.path.startsWith(`/${file.meeting}/uploads/${file._id}/`);
+    return !!file.path && file.path.startsWith(`/uploads/${file.meeting}/${file._id}/`);
 }
 
 export function sourceOf(file: StorageFile): FileSource {
@@ -192,6 +192,7 @@ export function errorKey(status: number | undefined): string {
         case 403: return 'FILE_MANAGEMENT.ERROR.FORBIDDEN';
         case 404: return 'FILE_MANAGEMENT.ERROR.NOT_FOUND';
         case 413: return 'FILE_MANAGEMENT.ERROR.TOO_LARGE';
+        case 502: return 'FILE_MANAGEMENT.ERROR.STORE_UNAVAILABLE';
         case 415: return 'FILE_MANAGEMENT.ERROR.TYPE';
         case 503: return 'FILE_MANAGEMENT.ERROR.UPLOADS_UNAVAILABLE';
         default: return 'FILE_MANAGEMENT.ERROR.FAILED';
