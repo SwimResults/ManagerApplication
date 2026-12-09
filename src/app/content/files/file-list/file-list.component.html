@@ -1,0 +1,206 @@
+<div class="page">
+    <header class="page-header">
+        <h1>{{ 'FILE_MANAGEMENT.TITLE' | translate }}</h1>
+        <div class="page-actions">
+            @if (meeting && authenticated) {
+                <button class="ghost" (click)="load()" [disabled]="loading"><mat-icon>refresh</mat-icon> {{ 'FILE_MANAGEMENT.REFRESH' | translate }}</button>
+                <button class="primary" (click)="add()" [disabled]="!!loadError"><mat-icon>add</mat-icon> {{ 'FILE_MANAGEMENT.ADD' | translate }}</button>
+            }
+        </div>
+    </header>
+
+    @if (!meeting) {
+        <div class="notice info"><mat-icon>info</mat-icon><span>{{ 'FILE_MANAGEMENT.NO_MEETING' | translate }}</span></div>
+    } @else if (!authenticated) {
+        <div class="notice info"><mat-icon>login</mat-icon><span>{{ 'FILE_MANAGEMENT.LOGIN' | translate }}</span></div>
+    } @else {
+        <p class="muted intro">{{ 'FILE_MANAGEMENT.INTRO' | translate: {meeting: meeting.getFullSeriesName()} }}</p>
+
+        @if (loadError) {
+            <div class="notice danger"><mat-icon>error</mat-icon><span>{{ loadError | translate }}</span></div>
+        }
+        @if (uploadsUnavailable) {
+            <div class="notice warning"><mat-icon>cloud_off</mat-icon><span>{{ 'FILE_MANAGEMENT.ERROR.UPLOADS_UNAVAILABLE' | translate }}</span></div>
+        }
+
+        @if (draft) {
+            <sr-group-box [boxTitle]="draftTitle | translate" class="editor" (dragover)="$event.preventDefault()" (drop)="draftUploadDropped($event)">
+                <div class="form-grid">
+                    <label for="file-name">{{ 'FILE_MANAGEMENT.FIELD.NAME' | translate }}</label>
+                    <div class="name-row">
+                        <select id="file-name" [(ngModel)]="draft.nameKey">
+                            @for (key of knownNames; track key) {
+                                <option [value]="key">{{ 'FILES.FILE_NAMES.' + key | translate }}</option>
+                            }
+                            <option value="">{{ 'FILE_MANAGEMENT.CUSTOM_NAME' | translate }}</option>
+                        </select>
+                        @if (draft.nameKey === '') {
+                            <input id="file-custom-name" [(ngModel)]="draft.customName" maxlength="120"
+                                   [placeholder]="'FILE_MANAGEMENT.CUSTOM_NAME_PLACEHOLDER' | translate">
+                        }
+                    </div>
+                    @if (draft.nameKey === '') {
+                        <span></span>
+                        <span class="small muted">{{ 'FILE_MANAGEMENT.CUSTOM_NAME_HINT' | translate }}</span>
+                    }
+
+                    <label for="file-source">{{ 'FILE_MANAGEMENT.FIELD.SOURCE' | translate }}</label>
+                    <select id="file-source" [(ngModel)]="draft.source">
+                        <option value="upload">{{ 'FILE_MANAGEMENT.SOURCE.UPLOAD' | translate }}</option>
+                        <option value="path">{{ 'FILE_MANAGEMENT.SOURCE.PATH' | translate }}</option>
+                        <option value="url">{{ 'FILE_MANAGEMENT.SOURCE.URL' | translate }}</option>
+                    </select>
+
+                    @switch (draft.source) {
+                        @case ('upload') {
+                            <label for="file-upload">{{ 'FILE_MANAGEMENT.FIELD.FILE' | translate }}</label>
+                            <div class="upload-field">
+                                <input #draftUpload id="file-upload" type="file" class="hidden-input" [accept]="accept" (change)="draftUploadChosen($event)">
+                                <div><button type="button" (click)="draftUpload.click()"><mat-icon>attach_file</mat-icon> {{ 'FILE_MANAGEMENT.CHOOSE_FILE' | translate }}</button></div>
+                                @if (draft.upload) {
+                                    <span class="small muted">{{ draft.upload.name }} · {{ sizeOf(draft.upload) }}</span>
+                                } @else if (editedFile?.existing && editedFile?.path) {
+                                    <span class="small muted">{{ 'FILE_MANAGEMENT.CURRENT_FILE' | translate }}: <span class="mono">{{ location(editedFile!) }}</span></span>
+                                } @else {
+                                    <span class="small muted">{{ 'FILE_MANAGEMENT.UPLOAD_HINT' | translate: {max: maxSize} }}</span>
+                                }
+                            </div>
+                        }
+                        @case ('path') {
+                            <label for="file-path">{{ 'FILE_MANAGEMENT.FIELD.PATH' | translate }}</label>
+                            <div>
+                                <input id="file-path" class="mono" [(ngModel)]="draft.path" [placeholder]="'/' + meeting.meet_id + '/Protokoll.pdf'">
+                                <div class="small muted">{{ 'FILE_MANAGEMENT.PATH_HINT' | translate }}</div>
+                            </div>
+                        }
+                        @case ('url') {
+                            <label for="file-url">{{ 'FILE_MANAGEMENT.FIELD.URL' | translate }}</label>
+                            <input id="file-url" [(ngModel)]="draft.url" placeholder="https://">
+                        }
+                    }
+
+                    @if (draft.source !== 'upload') {
+                        <label for="file-ext">{{ 'FILE_MANAGEMENT.FIELD.EXTENSION' | translate }}</label>
+                        <input id="file-ext" class="ext mono" [(ngModel)]="draft.extension" maxlength="10" [placeholder]="'FILE_MANAGEMENT.EXTENSION_AUTO' | translate">
+
+                        <span></span>
+                        <label class="check"><input type="checkbox" [(ngModel)]="draft.existing"> {{ 'FILE_MANAGEMENT.FIELD.EXISTING' | translate }}</label>
+                    }
+
+                    <span></span>
+                    <label class="check"><input type="checkbox" [(ngModel)]="draft.inFileList"> {{ 'FILE_MANAGEMENT.FIELD.IN_FILE_LIST' | translate }}</label>
+
+                    <ng-container *srActiveViewMode="['expert']">
+                        <span></span>
+                        <label class="check"><input type="checkbox" [(ngModel)]="draft.hidden"> {{ 'FILE_MANAGEMENT.FIELD.HIDDEN' | translate }}</label>
+                    </ng-container>
+                </div>
+
+                @if (draft.source === 'upload' && !draft.upload && !editedFile?.existing) {
+                    <div class="notice info"><mat-icon>schedule</mat-icon><span>{{ 'FILE_MANAGEMENT.ANNOUNCE_HINT' | translate }}</span></div>
+                }
+                @if (draft.source === 'url' || draft.source === 'path') {
+                    @if (editedFile && isUploadedFile(editedFile)) {
+                        <div class="notice warning"><mat-icon>warning</mat-icon><span>{{ 'FILE_MANAGEMENT.REPLACES_UPLOAD' | translate }}</span></div>
+                    }
+                }
+                @if (uploadingId && uploadingId === draft.id) {
+                    <mat-progress-bar mode="determinate" [value]="uploadProgress"></mat-progress-bar>
+                }
+                @if (draftError) {
+                    <div class="notice danger"><mat-icon>error</mat-icon><span>{{ draftError | translate: {max: maxSize} }}</span></div>
+                }
+
+                <div class="button-row end">
+                    <button (click)="cancel()" [disabled]="saving">{{ 'FILE_MANAGEMENT.CANCEL' | translate }}</button>
+                    <button class="primary" (click)="save()" [disabled]="saving || !draftHasName">
+                        <mat-icon>{{ draft.source === 'upload' && draft.upload ? 'upload' : 'save' }}</mat-icon>
+                        {{ (draft.source === 'upload' && draft.upload ? 'FILE_MANAGEMENT.SAVE_UPLOAD' : 'FILE_MANAGEMENT.SAVE') | translate }}
+                    </button>
+                </div>
+            </sr-group-box>
+        }
+
+        <sr-group-box flush [boxTitle]="'FILE_MANAGEMENT.LIST_TITLE' | translate">
+            @if (loading && files.length === 0) {
+                <div class="empty-state">{{ 'FILE_MANAGEMENT.LOADING' | translate }}</div>
+            } @else if (files.length === 0 && !loadError) {
+                <div class="empty-state">{{ 'FILE_MANAGEMENT.EMPTY' | translate }}</div>
+            } @else if (files.length > 0) {
+                <div class="table-scroll">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th class="order"></th>
+                            <th>{{ 'FILE_MANAGEMENT.FIELD.NAME' | translate }}</th>
+                            <th>{{ 'FILE_MANAGEMENT.FIELD.FILE' | translate }}</th>
+                            <th>{{ 'FILE_MANAGEMENT.FIELD.STATE' | translate }}</th>
+                            <th class="num">{{ 'FILE_MANAGEMENT.FIELD.DOWNLOADS' | translate }}</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                            @for (file of files; track file._id; let i = $index, first = $first, last = $last) {
+                                <tr [class.selected]="draft?.id === file._id" [class.unlisted]="!file.in_file_list">
+                                    <td class="order">
+                                        <button class="ghost icon-only" [disabled]="first || !!busyId" (click)="move(i, -1)" [matTooltip]="'FILE_MANAGEMENT.MOVE_UP' | translate"><mat-icon>arrow_upward</mat-icon></button>
+                                        <button class="ghost icon-only" [disabled]="last || !!busyId" (click)="move(i, 1)" [matTooltip]="'FILE_MANAGEMENT.MOVE_DOWN' | translate"><mat-icon>arrow_downward</mat-icon></button>
+                                    </td>
+                                    <td>
+                                        <div class="name">{{ displayName(file) }}</div>
+                                        @if (isCustomName(file)) {
+                                            <div class="small faint">{{ 'FILE_MANAGEMENT.CUSTOM_NAME' | translate }}</div>
+                                        }
+                                    </td>
+                                    <td class="file"><div class="file-cell">
+                                        <mat-icon class="type-icon">{{ icon(file) }}</mat-icon>
+                                        <div class="file-text">
+                                            <div>
+                                                {{ sourceKey(file) | translate }}
+                                                @if (file.extension) { <span class="status-badge">{{ file.extension | uppercase }}</span> }
+                                            </div>
+                                            @if (location(file)) {
+                                                <div class="small muted mono location" [title]="location(file)">{{ location(file) }}</div>
+                                            }
+                                            @if (uploadingId === file._id) {
+                                                <mat-progress-bar mode="determinate" [value]="uploadProgress"></mat-progress-bar>
+                                            }
+                                        </div>
+                                    </div></td>
+                                    <td class="state">
+                                        @if (file.existing) {
+                                            <span class="status-badge success">{{ 'FILE_MANAGEMENT.STATE.AVAILABLE' | translate }}</span>
+                                        } @else {
+                                            <span class="status-badge warning" [matTooltip]="'FILE_MANAGEMENT.STATE.ANNOUNCED_HINT' | translate">{{ 'FILE_MANAGEMENT.STATE.ANNOUNCED' | translate }}</span>
+                                        }
+                                        @if (!file.in_file_list) {
+                                            <span class="status-badge">{{ 'FILE_MANAGEMENT.STATE.UNLISTED' | translate }}</span>
+                                        }
+                                        @if (file.hidden) {
+                                            <span class="status-badge" [matTooltip]="'FILE_MANAGEMENT.STATE.HIDDEN_HINT' | translate">{{ 'FILE_MANAGEMENT.STATE.HIDDEN' | translate }}</span>
+                                        }
+                                    </td>
+                                    <td class="num">{{ file.url ? '–' : (file.downloads ?? 0) }}</td>
+                                    <td class="actions">
+                                        @if (link(file)) {
+                                            <button class="ghost icon-only" (click)="open(file)" [matTooltip]="'FILE_MANAGEMENT.OPEN' | translate"><mat-icon>open_in_new</mat-icon></button>
+                                        }
+                                        <button class="ghost icon-only" [disabled]="!!uploadingId || !!busyId" (click)="pickRowUpload(file)"
+                                                [matTooltip]="(file.existing ? 'FILE_MANAGEMENT.REPLACE_FILE' : 'FILE_MANAGEMENT.UPLOAD_FILE') | translate"><mat-icon>upload</mat-icon></button>
+                                        <button class="ghost icon-only" (click)="edit(file)" [matTooltip]="'FILE_MANAGEMENT.EDIT' | translate"><mat-icon>edit</mat-icon></button>
+                                        <button [class]="confirmDeleteId === file._id ? 'danger' : 'ghost icon-only'" [disabled]="busyId === file._id"
+                                                (click)="delete(file)" [matTooltip]="'FILE_MANAGEMENT.DELETE' | translate">
+                                            <mat-icon>delete</mat-icon>
+                                            @if (confirmDeleteId === file._id) { {{ 'FILE_MANAGEMENT.DELETE_CONFIRM' | translate }} }
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </sr-group-box>
+        <input #rowUpload type="file" class="hidden-input" [accept]="accept" (change)="rowUploadChosen($event)">
+    }
+</div>

@@ -266,7 +266,8 @@
             "REGISTRATION_SOFTWARE": "Registration Software For Foreign Clubs",
             "DATA_PROTECTION": "Data Protection",
             "PRIVACY_INFORMATION": "Privacy Information (DSV)",
-            "OVERNIGHT_STAY_TICKETS": "Order Overnight Stay/Catering/Extra Tickets "
+            "OVERNIGHT_STAY_TICKETS": "Order Overnight Stay/Catering/Extra Tickets ",
+            "QUALIFICATION_LIST": "Qualification Times"
         },
         "NO_FILES_MESSAGE": "For this meeting no files could be found."
     },
@@ -533,7 +534,9 @@
             "NEW_MEETING": "Create a meeting",
             "NEW_MEETING_SHORT": "New",
             "LINEUP": "Start lists: rules and style per start",
-            "LINEUP_SHORT": "Lineup"
+            "LINEUP_SHORT": "Lineup",
+            "FILES": "Files of the meeting (announcement, results, …)",
+            "FILES_SHORT": "Files"
         }
     },
     "IMPORT_STREAM": {
@@ -1330,5 +1333,83 @@
         "REOPEN_HINT": "Open them again any time from the version number at the bottom right.",
         "CLOSE": "Close",
         "OPEN": "Show release notes"
+    },
+    "FILE_MANAGEMENT": {
+        "TITLE": "Files",
+        "REFRESH": "Refresh",
+        "ADD": "Add file",
+        "NO_MEETING": "Select a meeting at the top to manage its files.",
+        "LOGIN": "Log in to manage the meeting's files.",
+        "INTRO": "These files appear in the file list of “{{meeting}}” in the web app and the apps, in this order.",
+        "LIST_TITLE": "File list",
+        "LOADING": "Loading files …",
+        "EMPTY": "No files yet. Add the announcement, for example, or announce the results before the meeting.",
+        "NEW_TITLE": "New file",
+        "EDIT_TITLE": "Edit file",
+        "CUSTOM_NAME": "Own name",
+        "CUSTOM_NAME_PLACEHOLDER": "e.g. Venue map",
+        "CUSTOM_NAME_HINT": "The web app shows own names exactly as written. Names from the list are shown in the user's language.",
+        "UPLOAD_HINT": "PDF, Word, Excel, DSV, LENEX, ZIP or an image, at most {{max}}. You can also drop the file here.",
+        "CURRENT_FILE": "Current file",
+        "PATH_HINT": "Path on the download server (e.g. uploaded via SFTP), without https://download.swimresults.de in front.",
+        "EXTENSION_AUTO": "automatic",
+        "ANNOUNCE_HINT": "Without a file the entry is shown as announced (greyed out). You can add the file later with the upload button in the list.",
+        "REPLACES_UPLOAD": "Saving deletes the uploaded file from the server.",
+        "CANCEL": "Cancel",
+        "SAVE": "Save",
+        "SAVE_UPLOAD": "Save and upload",
+        "SAVED": "File saved",
+        "UPLOADED": "File uploaded",
+        "DELETED": "File deleted",
+        "MOVE_UP": "Move up",
+        "MOVE_DOWN": "Move down",
+        "OPEN": "Open, as the apps open it",
+        "UPLOAD_FILE": "Upload file",
+        "REPLACE_FILE": "Replace file",
+        "EDIT": "Edit",
+        "DELETE": "Delete",
+        "DELETE_CONFIRM": "Really delete?",
+        "SOURCE": {
+            "UPLOAD": "Uploaded",
+            "PATH": "File on the download server",
+            "URL": "External link",
+            "NONE": "No file yet"
+        },
+        "FIELD": {
+            "NAME": "Name",
+            "SOURCE": "Source",
+            "FILE": "File",
+            "PATH": "Path",
+            "URL": "Link",
+            "EXTENSION": "File type",
+            "EXISTING": "Available (otherwise greyed out as announced)",
+            "IN_FILE_LIST": "Show in the file list",
+            "HIDDEN": "Hide in the web app",
+            "STATE": "State",
+            "DOWNLOADS": "Downloads"
+        },
+        "STATE": {
+            "AVAILABLE": "Available",
+            "ANNOUNCED": "Announced",
+            "ANNOUNCED_HINT": "Shown greyed out until the file is there.",
+            "UNLISTED": "Not in the list",
+            "HIDDEN": "Web: hidden",
+            "HIDDEN_HINT": "The web app hides the file; the iOS and Android apps show it."
+        },
+        "ERROR": {
+            "NAME_REQUIRED": "Please enter a name.",
+            "NAME_TOO_LONG": "The name can have at most 120 characters.",
+            "URL_INVALID": "The link must start with http:// or https://.",
+            "PATH_REQUIRED": "Please enter the path.",
+            "PATH_INVALID": "The path must not contain “..” or “\\\\”.",
+            "TYPE": "This file type can't be uploaded.",
+            "TOO_LARGE": "The file is larger than {{max}}.",
+            "OFFLINE": "The server can't be reached.",
+            "FORBIDDEN": "Only organisers of this meeting and admins can manage its files.",
+            "NOT_FOUND": "This file no longer exists. The list was reloaded.",
+            "UPLOADS_UNAVAILABLE": "This server can't take uploads yet. Links and files on the download server still work.",
+            "FAILED": "That didn't work. Please try again."
+        },
+        "CHOOSE_FILE": "Choose file …"
     }
 }

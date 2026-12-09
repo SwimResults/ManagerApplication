@@ -155,6 +155,19 @@ export class ElectronService {
     }
   }
 
+  /**
+   * Opens an http(s) link in the system browser. In Electron a window.open() would load the page in an app window
+   * that has Node access, so external pages never go there. In the browser (ng serve) it opens a new tab.
+   */
+  openExternal(url: string): void {
+    if (!/^https?:\/\//i.test(url)) return;
+    if (this.isElectron) {
+      void (window as any).require('electron').shell.openExternal(url);
+    } else {
+      window.open(url, '_blank', 'noopener');
+    }
+  }
+
   // WINDOW MANAGEMENT
 
   get isElectron(): boolean {

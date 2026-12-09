@@ -97,8 +97,8 @@ rules: [releases.md](releases.md).
   The edit page covers all editable meeting fields: data (links, live timing, FTP masks, push channel, sponsors),
   layout (logos, banner, colours), tags, warnings, `unpublished`. The organizer id stays as stored.
 - Backend permissions (from `swimresults-api/specs/*.yaml`, `x-permission`):
-  - `manager`: meeting, meeting series, event, file, incident and location writes, event certification
-  - `meeting` (manager with the meeting in `events`): heat times, heat start, start estimation dates, live data/message
+  - `manager`: meeting, meeting series, event, incident and location writes, event certification (and the old `file` writes)
+  - `meeting` (manager with the meeting in `events`): file management (`file/meet/:m/...`), heat times, heat start, start estimation dates, live data/message
   - `admin`: nearly all other writes (starts, heats, results, athletes, teams, age groups, notifications, …)
 - Known bug: `POST heat/:id/time` (`meeting` permission) has no meeting id to check, so it fails for managers and only
   admins can edit heat times. See the workspace `docs/architecture.md`, "Known contract drift".
@@ -118,7 +118,7 @@ localhost ports, which get **no token**. Use the gateway (`localhost:8090/<svc>/
 | `MeetingSeriesService`, `LocationService` | list, get, create |
 | `EventService` | `getEventsByMeeting`, `getEventsAsPartsByMeeting`, `getEventByMeetingAndNumber`, `updateEventCertification` |
 | `IncidentService` | `addIncident`, `updateIncident`, `deleteIncident` |
-| `FileService` | `getFileListByMeeting`, `getFileByMeetingAndName`, `getUrlFromMask`, `checkExistence` |
+| `FileService` | `getFileListByMeeting`, `getFileByMeetingAndName`, `getUrlFromMask`, `checkExistence`; management (0.5.0): `getFilesOfMeeting`, `addFile`, `updateFile`, `deleteFile`, `uploadFileContent` (multipart, progress), `isUploadAllowed`, `FILE_UPLOAD_EXTENSIONS`, `FILE_UPLOAD_MAX_SIZE` |
 | `HeatService` | `getHeatsByMeeting`, `getEventHeatInfo`, `getCurrentAndNextHeat`, `getHeatsByMeetingForEventList`, `updateHeatTime` |
 | `StartService` | starts by meeting / event / heat / lane / athlete, `getCurrentStarts`, `…AsResults`, `getStartStatsByMeeting` |
 | `AthleteService`, `TeamService` | reads by meeting/team, paging, certificates |
@@ -130,7 +130,9 @@ localhost ports, which get **no token**. Use the gateway (`localhost:8090/<svc>/
 
 **A route the library doesn't have yet** (most create/update/delete calls): add the method in `swimresults-angular`
 first, tag a release, then bump `@swimresults/angular` here. For local testing, build the library and
-`npm install ../../swimresults-angular/dist/angular` without committing that change (see the library README).
+`npm install ../../swimresults-angular/dist/angular` without committing that change (see the library README). For
+`npm run test:ci`, install it packed instead (`npm pack` in `dist/angular`, then `npm install --no-save <tgz>`): the
+symlinked copy resolves a second `@angular/core` from the library's `node_modules`, and many specs fail with NG0203.
 If the route itself is new or re-permissioned, also update `swimresults-api/specs/<svc>.yaml`.
 
 ## Planned features (README) and what the backend has
@@ -142,7 +144,7 @@ If the route itself is new or re-permissioned, also update `swimresults-api/spec
 | Heat and participant management | `heat`, `start`, `registration` CRUD, `DELETE heat\|start/meet/:m/event/:e` | `updateHeatTime` only | admin (`meeting` for times) |
 | Schedule editing | `POST heat/meet/:m/events/start_estimation_date`, `POST incident/meet/:m/change_date` | missing | meeting / manager |
 | DSV/LENEX import | `POST import/file` (extension `DSV`/`LEF`) | `importFile` (already in the manual import UI) | – |
-| File list editing | `POST/PUT/DELETE file`, `POST file/increment` | reads only | manager |
+| File list editing: **done** (`#/files`) | `GET/POST file/meet/:m`, `PUT/DELETE file/meet/:m/:id`, `POST file/meet/:m/:id/upload` | `FileService` (0.5.0) | meeting |
 | Certificate upload | `POST import/certificates`; `certificate` CRUD in athlete-service | missing | manager (import) / admin (CRUD) |
 | Live message to the apps | `PUT/DELETE live/meet/:m/message` | `LiveService` (0.2.0) | meeting |
 | Push notification to the meeting | `POST notification/meet/:m`, `notification/broadcast/meeting/:m` | `sendNotificationsForMeeting` | admin |
