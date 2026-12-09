@@ -266,7 +266,8 @@
             "REGISTRATION_SOFTWARE": "Meldeprogramm für internationale Vereine",
             "DATA_PROTECTION": "Datenschutzerklärung",
             "PRIVACY_INFORMATION": "Informationen zum Datenschutz (DSV)",
-            "OVERNIGHT_STAY_TICKETS": "Bestellung Übernachtung"
+            "OVERNIGHT_STAY_TICKETS": "Bestellung Übernachtung",
+            "QUALIFICATION_LIST": "Pflichtzeitenliste"
         },
         "NO_FILES_MESSAGE": "Für diese Veranstaltung sind keine Dateien hinterlegt."
     },
@@ -537,7 +538,9 @@
             "NEW_MEETING": "Veranstaltung anlegen",
             "NEW_MEETING_SHORT": "Neu",
             "LINEUP": "Startlisten: Regeln und Lagen je Start",
-            "LINEUP_SHORT": "Startl."
+            "LINEUP_SHORT": "Startl.",
+            "FILES": "Dateien der Veranstaltung (Ausschreibung, Protokolle, …)",
+            "FILES_SHORT": "Dateien"
         }
     },
     "IMPORT_STREAM": {
@@ -1334,5 +1337,83 @@
         "REOPEN_HINT": "Jederzeit wieder über die Versionsnummer unten rechts.",
         "CLOSE": "Schließen",
         "OPEN": "Versionshinweise anzeigen"
+    },
+    "FILE_MANAGEMENT": {
+        "TITLE": "Dateien",
+        "REFRESH": "Aktualisieren",
+        "ADD": "Datei hinzufügen",
+        "NO_MEETING": "Wähle oben eine Veranstaltung aus, um ihre Dateien zu verwalten.",
+        "LOGIN": "Melde dich an, um die Dateien der Veranstaltung zu verwalten.",
+        "INTRO": "Diese Dateien erscheinen in der Dateiliste von „{{meeting}}“ in der Web-App und den Apps, in dieser Reihenfolge.",
+        "LIST_TITLE": "Dateiliste",
+        "LOADING": "Dateien werden geladen …",
+        "EMPTY": "Noch keine Dateien. Lege zum Beispiel die Ausschreibung an oder kündige das Protokoll schon vor der Veranstaltung an.",
+        "NEW_TITLE": "Neue Datei",
+        "EDIT_TITLE": "Datei bearbeiten",
+        "CUSTOM_NAME": "Eigene Bezeichnung",
+        "CUSTOM_NAME_PLACEHOLDER": "z. B. Hallenplan",
+        "CUSTOM_NAME_HINT": "Die Web-App zeigt eigene Bezeichnungen so, wie sie hier stehen. Die Bezeichnungen aus der Liste werden in der Sprache der Nutzer angezeigt.",
+        "UPLOAD_HINT": "PDF, Word, Excel, DSV, LENEX, ZIP oder Bild, höchstens {{max}}. Du kannst die Datei auch hierher ziehen.",
+        "CURRENT_FILE": "Aktuelle Datei",
+        "PATH_HINT": "Pfad auf dem Download-Server (z. B. per SFTP hochgeladen), ohne https://download.swimresults.de davor.",
+        "EXTENSION_AUTO": "automatisch",
+        "ANNOUNCE_HINT": "Ohne Datei wird der Eintrag als angekündigt angezeigt (ausgegraut). Die Datei kannst du später über den Hochladen-Knopf in der Liste nachreichen.",
+        "REPLACES_UPLOAD": "Die hochgeladene Datei wird beim Speichern vom Server gelöscht.",
+        "CANCEL": "Abbrechen",
+        "SAVE": "Speichern",
+        "SAVE_UPLOAD": "Speichern und hochladen",
+        "SAVED": "Datei gespeichert",
+        "UPLOADED": "Datei hochgeladen",
+        "DELETED": "Datei gelöscht",
+        "MOVE_UP": "Nach oben",
+        "MOVE_DOWN": "Nach unten",
+        "OPEN": "Öffnen, wie die Apps sie öffnen",
+        "UPLOAD_FILE": "Datei hochladen",
+        "REPLACE_FILE": "Datei ersetzen",
+        "EDIT": "Bearbeiten",
+        "DELETE": "Löschen",
+        "DELETE_CONFIRM": "Wirklich löschen?",
+        "SOURCE": {
+            "UPLOAD": "Hochgeladen",
+            "PATH": "Datei auf dem Download-Server",
+            "URL": "Externer Link",
+            "NONE": "Noch keine Datei"
+        },
+        "FIELD": {
+            "NAME": "Bezeichnung",
+            "SOURCE": "Quelle",
+            "FILE": "Datei",
+            "PATH": "Pfad",
+            "URL": "Link",
+            "EXTENSION": "Dateityp",
+            "EXISTING": "Verfügbar (sonst als angekündigt ausgegraut)",
+            "IN_FILE_LIST": "In der Dateiliste anzeigen",
+            "HIDDEN": "In der Web-App ausblenden",
+            "STATE": "Status",
+            "DOWNLOADS": "Downloads"
+        },
+        "STATE": {
+            "AVAILABLE": "Verfügbar",
+            "ANNOUNCED": "Angekündigt",
+            "ANNOUNCED_HINT": "Wird ausgegraut angezeigt, bis die Datei da ist.",
+            "UNLISTED": "Nicht in der Liste",
+            "HIDDEN": "Web: ausgeblendet",
+            "HIDDEN_HINT": "Die Web-App blendet die Datei aus; die iOS- und Android-App zeigen sie."
+        },
+        "ERROR": {
+            "NAME_REQUIRED": "Bitte gib eine Bezeichnung an.",
+            "NAME_TOO_LONG": "Die Bezeichnung darf höchstens 120 Zeichen lang sein.",
+            "URL_INVALID": "Der Link muss mit http:// oder https:// beginnen.",
+            "PATH_REQUIRED": "Bitte gib den Pfad an.",
+            "PATH_INVALID": "Der Pfad darf weder „..“ noch „\\\\“ enthalten.",
+            "TYPE": "Dieser Dateityp kann nicht hochgeladen werden.",
+            "TOO_LARGE": "Die Datei ist größer als {{max}}.",
+            "OFFLINE": "Der Server ist nicht erreichbar.",
+            "FORBIDDEN": "Nur Organisatoren dieser Veranstaltung und Admins können ihre Dateien verwalten.",
+            "NOT_FOUND": "Die Datei gibt es nicht mehr. Die Liste wurde neu geladen.",
+            "UPLOADS_UNAVAILABLE": "Auf diesem Server können noch keine Dateien hochgeladen werden. Links und Dateien auf dem Download-Server gehen trotzdem.",
+            "FAILED": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+        },
+        "CHOOSE_FILE": "Datei auswählen …"
     }
 }

@@ -102,6 +102,11 @@
           "type": "improved",
           "de": "Breite Tabellen lassen sich in schmalen Fenstern seitlich scrollen, statt abgeschnitten zu werden.",
           "en": "Wide tables scroll sideways in narrow windows instead of being cut off."
+        },
+        {
+          "type": "new",
+          "de": "Neue Seite Dateien: Ausschreibung, Meldeergebnis, Protokolle und eigene Dateien der Veranstaltung hochladen, verlinken, ankündigen, sortieren und löschen. Die Dateien erscheinen sofort in der Dateiliste der Web-App und der Apps.",
+          "en": "New Files page: upload, link, announce, sort and delete the meeting's announcement, start list, results and your own files. They show up right away in the file list of the web app and the apps."
         }
       ]
     }

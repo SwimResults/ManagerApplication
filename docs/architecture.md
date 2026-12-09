@@ -62,6 +62,7 @@ src/app/
   content/        feature pages
     live-timing/  old-view (ALGE), omega, manual, com-test, view
     import/       manual import (file/text), auto-import (file watchers), logs/progress
+    files/        file list of the selected meeting (uploads, links, announced files)
     event/        schedule (event list), event detail, own style per start editor (used on the start lists page)
     starts/       start list components
     dialog/       heat time / incident edit dialogs, release notes
@@ -90,6 +91,7 @@ public/i18n/      translations actually loaded at runtime (de, en)
 | `schedule`, `event/:event_number` | Event list / detail | meeting schedule, heats, incidents; detail links to the start lists page |
 | `lineup`, `lineup/:event_number` | Start lists | event dropdown; start list rules (`?prepare=<heat>` opens that proposal) and own style per start ("Lagen je Start") |
 | `meeting` | MeetingEditComponent (`content/meeting/`, route data `current`) | edit the meeting selected in the header (managers' entry point) |
+| `files` | FileListComponent (`content/files/`) | the selected meeting's file list in the apps: add, edit, reorder, delete, upload or link files (managers of the meeting, admins); logic in `files.functions.ts` |
 | `new-meeting` | MeetingCreateComponent | guided creation: how it works, new or continued meeting, the form (embedded MeetingEditComponent), what's next |
 | `meetings` | MeetingListComponent (`adminGuard`) | admins: all meetings with their review state, approve/reject pending ones |
 | `meetings/new`, `meetings/:id` | MeetingEditComponent | create a meeting (`?from=<id>` copies a previous iteration) / edit one (admins come here from the list) |

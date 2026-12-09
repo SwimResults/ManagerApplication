@@ -16,6 +16,7 @@ import {MeetingEditComponent} from './content/meeting/meeting-edit/meeting-edit.
 import {MeetingCreateComponent} from './content/meeting/meeting-create/meeting-create.component';
 import {LineupViewComponent} from './lineup/ui/lineup-view.component';
 import {adminGuard} from './core/guard/admin.guard';
+import {FileListComponent} from './content/files/file-list/file-list.component';
 
 export let routes: Routes;
 routes = [
@@ -45,6 +46,8 @@ routes = [
     {path: "lineup/:event_number", component: LineupViewComponent},
     // the selected meeting (header) and the guided creation for managers; the full list is the admins' tool
     {path: "meeting", component: MeetingEditComponent, data: {current: true}},
+    // the selected meeting's file list in the apps (managers of the meeting, admins)
+    {path: "files", component: FileListComponent},
     {path: "new-meeting", component: MeetingCreateComponent},
     {path: "meetings", component: MeetingListComponent, canActivate: [adminGuard]},
     {path: "meetings/new", component: MeetingEditComponent},
