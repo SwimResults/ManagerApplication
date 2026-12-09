@@ -1,11 +1,11 @@
 {
   "releases": [
     {
-      "version": "next",
-      "date": null,
+      "version": "1.0.0",
+      "date": "2026-12-09",
       "summary": {
-        "de": "Neue Live-Anzeige für Beamer und LED-Wand, manuelle Zeitnahme, Startlisten-Regeln für Vor- und Ausscheidungsläufe, Veranstaltungen anlegen und verwalten, und Einstellungen, die je Veranstaltung mit dem Server abgeglichen werden.",
-        "en": "A new live display for projectors and LED walls, manual timing, start list rules for qualification and elimination heats, creating and managing meetings, and settings that are synced with the server per meeting."
+        "de": "Die erste Version mit Versionshinweisen: neue Live-Anzeige für Beamer und LED-Wand, manuelle Zeitnahme, Startlisten-Regeln für Vor- und Ausscheidungsläufe, Veranstaltungen anlegen und verwalten, Dateien der Veranstaltung hochladen und verwalten, Einstellungen, die je Veranstaltung mit dem Server abgeglichen werden, und die App jetzt auch für macOS.",
+        "en": "The first version with release notes: a new live display for projectors and LED walls, manual timing, start list rules for qualification and elimination heats, creating and managing meetings, uploading and managing the meeting's files, settings synced with the server per meeting, and the app now also for macOS."
       },
       "items": [
         {
@@ -69,6 +69,11 @@
           "en": "The app is now also available for macOS (Intel and Apple Silicon) as a .dmg download."
         },
         {
+          "type": "new",
+          "de": "Neue Seite Dateien: Ausschreibung, Meldeergebnis, Protokolle und eigene Dateien der Veranstaltung hochladen, verlinken, ankündigen, sortieren und löschen. Die Dateien erscheinen sofort in der Dateiliste der Web-App und der Apps.",
+          "en": "New Files page: upload, link, announce, sort and delete the meeting's announcement, entry list, results and your own files. They show up right away in the file list of the web app and the apps."
+        },
+        {
           "type": "improved",
           "de": "Neues Aussehen wie ein Desktop-Programm, mit dunklem Modus nach der Systemeinstellung und einer übersichtlich gruppierten Seitenleiste.",
           "en": "A new desktop-style look, with dark mode following the system setting and a sidebar grouped by task."
@@ -89,6 +94,11 @@
           "en": "The app now has the SwimResults logo as its icon (window, taskbar, Dock, installer)."
         },
         {
+          "type": "improved",
+          "de": "Breite Tabellen lassen sich in schmalen Fenstern seitlich scrollen, statt abgeschnitten zu werden.",
+          "en": "Wide tables scroll sideways in narrow windows instead of being cut off."
+        },
+        {
           "type": "fixed",
           "de": "Zeiten unter einer Sekunde wurden als „NaN“ angezeigt.",
           "en": "Times under one second were shown as “NaN”."
@@ -97,16 +107,6 @@
           "type": "fixed",
           "de": "Die Wettkampf-Seite lud bei Wettkämpfen ohne Starts endlos.",
           "en": "The event page kept loading for events without starts."
-        },
-        {
-          "type": "improved",
-          "de": "Breite Tabellen lassen sich in schmalen Fenstern seitlich scrollen, statt abgeschnitten zu werden.",
-          "en": "Wide tables scroll sideways in narrow windows instead of being cut off."
-        },
-        {
-          "type": "new",
-          "de": "Neue Seite Dateien: Ausschreibung, Meldeergebnis, Protokolle und eigene Dateien der Veranstaltung hochladen, verlinken, ankündigen, sortieren und löschen. Die Dateien erscheinen sofort in der Dateiliste der Web-App und der Apps.",
-          "en": "New Files page: upload, link, announce, sort and delete the meeting's announcement, start list, results and your own files. They show up right away in the file list of the web app and the apps."
         }
       ]
     }
