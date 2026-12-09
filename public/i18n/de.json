@@ -1412,7 +1412,8 @@
             "FORBIDDEN": "Nur Organisatoren dieser Veranstaltung und Admins können ihre Dateien verwalten.",
             "NOT_FOUND": "Die Datei gibt es nicht mehr. Die Liste wurde neu geladen.",
             "UPLOADS_UNAVAILABLE": "Auf diesem Server können noch keine Dateien hochgeladen werden. Links und Dateien auf dem Download-Server gehen trotzdem.",
-            "FAILED": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+            "FAILED": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+            "STORE_UNAVAILABLE": "Der Download-Server, der die Dateien speichert, ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal."
         },
         "CHOOSE_FILE": "Datei auswählen …"
     }

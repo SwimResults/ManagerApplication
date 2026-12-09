@@ -17,10 +17,11 @@ describe('files.functions', () => {
     });
 
     it('tells uploads from other paths and links', () => {
-        const uploaded = file({path: `/IMS25/uploads/${ID}/a.pdf`});
+        const uploaded = file({path: `/uploads/IMS25/${ID}/a.pdf`});
         expect(isUploaded(uploaded)).toBeTrue();
         expect(sourceOf(uploaded)).toBe('upload');
-        expect(isUploaded(file({path: '/IMS25/uploads/other/a.pdf'}))).toBeFalse();
+        expect(isUploaded(file({path: '/uploads/IMS25/other/a.pdf'}))).toBeFalse();
+        expect(isUploaded(file({path: `/IMS25/uploads/${ID}/a.pdf`}))).toBeFalse();
         expect(sourceOf(file({path: '/IMS25/Protokoll.pdf'}))).toBe('path');
         expect(sourceOf(file({url: 'https://example.org'}))).toBe('url');
         expect(sourceOf(file())).toBe('upload'); // announced, nothing attached yet
@@ -52,7 +53,7 @@ describe('files.functions', () => {
     });
 
     it('turns a stored file into a draft and back', () => {
-        const stored = file({name: 'Hallenplan', path: `/IMS25/uploads/${ID}/plan.pdf`, extension: 'pdf', existing: true, in_file_list: true, ordering: 40});
+        const stored = file({name: 'Hallenplan', path: `/uploads/IMS25/${ID}/plan.pdf`, extension: 'pdf', existing: true, in_file_list: true, ordering: 40});
         const draft = draftOf(stored);
         expect(draft.nameKey).toBe('');
         expect(draft.customName).toBe('Hallenplan');
@@ -99,6 +100,7 @@ describe('files.functions', () => {
         expect(errorKey(403)).toBe('FILE_MANAGEMENT.ERROR.FORBIDDEN');
         expect(errorKey(413)).toBe('FILE_MANAGEMENT.ERROR.TOO_LARGE');
         expect(errorKey(415)).toBe('FILE_MANAGEMENT.ERROR.TYPE');
+        expect(errorKey(502)).toBe('FILE_MANAGEMENT.ERROR.STORE_UNAVAILABLE');
         expect(errorKey(503)).toBe('FILE_MANAGEMENT.ERROR.UPLOADS_UNAVAILABLE');
         expect(errorKey(500)).toBe('FILE_MANAGEMENT.ERROR.FAILED');
     });

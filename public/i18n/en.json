@@ -1408,7 +1408,8 @@
             "FORBIDDEN": "Only organisers of this meeting and admins can manage its files.",
             "NOT_FOUND": "This file no longer exists. The list was reloaded.",
             "UPLOADS_UNAVAILABLE": "This server can't take uploads yet. Links and files on the download server still work.",
-            "FAILED": "That didn't work. Please try again."
+            "FAILED": "That didn't work. Please try again.",
+            "STORE_UNAVAILABLE": "The download server that stores the files can't be reached right now. Please try again in a moment."
         },
         "CHOOSE_FILE": "Choose file …"
     }
