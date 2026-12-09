@@ -191,47 +191,49 @@
 
                     @case ('table') {
                         <div class="section-title">{{ 'DISPLAY.SETTINGS.COLUMNS' | translate }}</div>
-                        <table class="data columns">
-                            <thead>
-                            <tr>
-                                <th></th>
-                                <th>{{ 'DISPLAY.SETTINGS.COLUMN' | translate }}</th>
-                                <th>{{ 'DISPLAY.SETTINGS.WIDTH' | translate }}</th>
-                                <th>{{ 'DISPLAY.SETTINGS.ALIGN' | translate }}</th>
-                                <th>{{ 'DISPLAY.SETTINGS.LABEL' | translate }}</th>
-                                <th>{{ 'DISPLAY.SETTINGS.SHOW_IN' | translate }}</th>
-                                <th></th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                                @for (column of p.table.columns; track $index; let i = $index; let last = $last) {
-                                    <tr>
-                                        <td><input type="checkbox" [ngModel]="column.visible" (ngModelChange)="patch(['table', 'columns', i, 'visible'], $event)" [title]="'DISPLAY.SETTINGS.VISIBLE' | translate"></td>
-                                        <td>{{ 'DISPLAY.COLUMN.' + column.id | translate }}</td>
-                                        <td><input type="number" min="0.2" max="12" step="0.1" class="tiny" [ngModel]="column.width" (ngModelChange)="patchNumber(['table', 'columns', i, 'width'], $event, 0.2, 12)"></td>
-                                        <td>
-                                            <select [ngModel]="column.align" (ngModelChange)="patch(['table', 'columns', i, 'align'], $event)">
-                                                @for (a of ['left', 'center', 'right']; track a) { <option [ngValue]="a">{{ 'DISPLAY.SETTINGS.ALIGN_' + a | translate }}</option> }
-                                            </select>
-                                        </td>
-                                        <td><input type="text" class="label" [ngModel]="column.label ?? ''" (ngModelChange)="patch(['table', 'columns', i, 'label'], $event || undefined)"></td>
-                                        <td class="scenes">
-                                            @for (s of tableScenes; track s) {
-                                                <label class="check" [title]="'DISPLAY.SETTINGS.SCENE_TYPE.' + s | translate">
-                                                    <input type="checkbox" [ngModel]="columnInScene(column, s)" (ngModelChange)="toggleColumnScene(i, s, $event)">
-                                                    {{ 'DISPLAY.SETTINGS.SCENE_SHORT.' + s | translate }}
-                                                </label>
-                                            }
-                                        </td>
-                                        <td class="actions">
-                                            <button class="ghost icon-only" [disabled]="i === 0" (click)="moveColumn(i, -1)" [title]="'DISPLAY.SETTINGS.MOVE_UP' | translate"><mat-icon>arrow_upward</mat-icon></button>
-                                            <button class="ghost icon-only" [disabled]="last" (click)="moveColumn(i, 1)" [title]="'DISPLAY.SETTINGS.MOVE_DOWN' | translate"><mat-icon>arrow_downward</mat-icon></button>
-                                            <button class="ghost icon-only" (click)="removeColumn(i)" [title]="'DISPLAY.SETTINGS.REMOVE' | translate"><mat-icon>close</mat-icon></button>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                        <div class="table-scroll">
+                            <table class="data columns">
+                                <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>{{ 'DISPLAY.SETTINGS.COLUMN' | translate }}</th>
+                                    <th>{{ 'DISPLAY.SETTINGS.WIDTH' | translate }}</th>
+                                    <th>{{ 'DISPLAY.SETTINGS.ALIGN' | translate }}</th>
+                                    <th>{{ 'DISPLAY.SETTINGS.LABEL' | translate }}</th>
+                                    <th>{{ 'DISPLAY.SETTINGS.SHOW_IN' | translate }}</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                    @for (column of p.table.columns; track $index; let i = $index; let last = $last) {
+                                        <tr>
+                                            <td><input type="checkbox" [ngModel]="column.visible" (ngModelChange)="patch(['table', 'columns', i, 'visible'], $event)" [title]="'DISPLAY.SETTINGS.VISIBLE' | translate"></td>
+                                            <td>{{ 'DISPLAY.COLUMN.' + column.id | translate }}</td>
+                                            <td><input type="number" min="0.2" max="12" step="0.1" class="tiny" [ngModel]="column.width" (ngModelChange)="patchNumber(['table', 'columns', i, 'width'], $event, 0.2, 12)"></td>
+                                            <td>
+                                                <select [ngModel]="column.align" (ngModelChange)="patch(['table', 'columns', i, 'align'], $event)">
+                                                    @for (a of ['left', 'center', 'right']; track a) { <option [ngValue]="a">{{ 'DISPLAY.SETTINGS.ALIGN_' + a | translate }}</option> }
+                                                </select>
+                                            </td>
+                                            <td><input type="text" class="label" [ngModel]="column.label ?? ''" (ngModelChange)="patch(['table', 'columns', i, 'label'], $event || undefined)"></td>
+                                            <td class="scenes">
+                                                @for (s of tableScenes; track s) {
+                                                    <label class="check" [title]="'DISPLAY.SETTINGS.SCENE_TYPE.' + s | translate">
+                                                        <input type="checkbox" [ngModel]="columnInScene(column, s)" (ngModelChange)="toggleColumnScene(i, s, $event)">
+                                                        {{ 'DISPLAY.SETTINGS.SCENE_SHORT.' + s | translate }}
+                                                    </label>
+                                                }
+                                            </td>
+                                            <td class="actions">
+                                                <button class="ghost icon-only" [disabled]="i === 0" (click)="moveColumn(i, -1)" [title]="'DISPLAY.SETTINGS.MOVE_UP' | translate"><mat-icon>arrow_upward</mat-icon></button>
+                                                <button class="ghost icon-only" [disabled]="last" (click)="moveColumn(i, 1)" [title]="'DISPLAY.SETTINGS.MOVE_DOWN' | translate"><mat-icon>arrow_downward</mat-icon></button>
+                                                <button class="ghost icon-only" (click)="removeColumn(i)" [title]="'DISPLAY.SETTINGS.REMOVE' | translate"><mat-icon>close</mat-icon></button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
                         <div class="button-row add-row">
                             <select #addCol (change)="addColumn(addCol)" [attr.aria-label]="'DISPLAY.SETTINGS.ADD_COLUMN' | translate">
                                 <option value="" selected>+ {{ 'DISPLAY.SETTINGS.ADD_COLUMN' | translate }}</option>

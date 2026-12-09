@@ -27,45 +27,47 @@
         }
 
         @if (p.ranked.length) {
-            <table class="data">
-                <thead>
-                <tr>
-                    <th class="num">{{ 'LINEUP.PREVIEW.RANK' | translate }}</th>
-                    <th>{{ 'DISPLAY.COLUMN.name' | translate }}</th>
-                    <th class="num">{{ 'LINEUP.SCORE.' + p.round.score | translate }}</th>
-                    @if (p.round.from.events?.length) {
-                        <th class="num">{{ 'LINEUP.PREVIEW.SOURCE_EVENT' | translate }}</th>
-                    }
-                    <th>{{ 'DISPLAY.COLUMN.style' | translate }}</th>
-                    <th>{{ 'LINEUP.PREVIEW.STATUS' | translate }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                    @for (c of visibleRanked(); track c.key) {
-                        <tr [class.out]="status(c) === 'out'">
-                            <td class="num">{{ c.rank ? c.rank + '.' : '' }}</td>
-                            <td>{{ c.name }}</td>
-                            <td class="num">{{ scoreText(c) }}</td>
-                            @if (p.round.from.events?.length) {
-                                <td class="num">{{ c.sourceEvent ?? '' }}</td>
-                            }
-                            <td>{{ c.styleKey ? ('COMMON.STYLE.' + c.styleKey + '.NAME' | translate) : '' }}</td>
-                            <td>
-                                @if (isTieCandidate(c)) {
-                                    <label>
-                                        <input type="checkbox" [checked]="isChosen(c)" (change)="toggleChoice(c, $any($event.target).checked)">
-                                        {{ 'LINEUP.PREVIEW.ADVANCES' | translate }}
-                                    </label>
-                                } @else if (status(c) === 'advances') {
-                                    <span class="status-badge success">{{ 'LINEUP.PREVIEW.ADVANCES' | translate }}</span>
-                                } @else {
-                                    <span class="status-badge">{{ 'LINEUP.PREVIEW.OUT' | translate }}</span>
+            <div class="table-scroll">
+                <table class="data">
+                    <thead>
+                    <tr>
+                        <th class="num">{{ 'LINEUP.PREVIEW.RANK' | translate }}</th>
+                        <th>{{ 'DISPLAY.COLUMN.name' | translate }}</th>
+                        <th class="num">{{ 'LINEUP.SCORE.' + p.round.score | translate }}</th>
+                        @if (p.round.from.events?.length) {
+                            <th class="num">{{ 'LINEUP.PREVIEW.SOURCE_EVENT' | translate }}</th>
+                        }
+                        <th>{{ 'DISPLAY.COLUMN.style' | translate }}</th>
+                        <th>{{ 'LINEUP.PREVIEW.STATUS' | translate }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        @for (c of visibleRanked(); track c.key) {
+                            <tr [class.out]="status(c) === 'out'">
+                                <td class="num">{{ c.rank ? c.rank + '.' : '' }}</td>
+                                <td>{{ c.name }}</td>
+                                <td class="num">{{ scoreText(c) }}</td>
+                                @if (p.round.from.events?.length) {
+                                    <td class="num">{{ c.sourceEvent ?? '' }}</td>
                                 }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                                <td>{{ c.styleKey ? ('COMMON.STYLE.' + c.styleKey + '.NAME' | translate) : '' }}</td>
+                                <td>
+                                    @if (isTieCandidate(c)) {
+                                        <label>
+                                            <input type="checkbox" [checked]="isChosen(c)" (change)="toggleChoice(c, $any($event.target).checked)">
+                                            {{ 'LINEUP.PREVIEW.ADVANCES' | translate }}
+                                        </label>
+                                    } @else if (status(c) === 'advances') {
+                                        <span class="status-badge success">{{ 'LINEUP.PREVIEW.ADVANCES' | translate }}</span>
+                                    } @else {
+                                        <span class="status-badge">{{ 'LINEUP.PREVIEW.OUT' | translate }}</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
             @if (p.ranked.length > visibleRanked().length || showAll()) {
                 <div class="button-row">
                     <button class="ghost" (click)="showAll.set(!showAll())">
@@ -78,40 +80,42 @@
 
         @if (!p.tie && diff().length) {
             <h3 class="section-title">{{ 'LINEUP.PREVIEW.CHANGES' | translate: {heat: heat()} }}</h3>
-            <table class="data">
-                <thead>
-                <tr>
-                    <th class="num">{{ 'DISPLAY.COLUMN.lane' | translate }}</th>
-                    <th>{{ 'DISPLAY.COLUMN.name' | translate }}</th>
-                    <th>{{ 'DISPLAY.COLUMN.style' | translate }}</th>
-                    <th>{{ 'LINEUP.PREVIEW.CHANGE' | translate }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                    @for (row of diff(); track $index) {
-                        <tr [class.out]="row.kind === 'removed'">
-                            <td class="num">{{ row.lane ?? row.previousLane }}</td>
-                            <td>{{ row.name }}</td>
-                            <td>{{ (row.style ?? row.previousStyle) ? ('COMMON.STYLE.' + (row.style ?? row.previousStyle) + '.NAME' | translate) : '' }}</td>
-                            <td>
-                                @switch (row.kind) {
-                                    @case ('new') { <span class="status-badge info">{{ 'LINEUP.CHANGE.new' | translate }}</span> }
-                                    @case ('removed') {
-                                        <span class="status-badge" [class.danger]="row.hasResults">
-                                            {{ (row.hasResults ? 'LINEUP.CHANGE.removedWithResults' : 'LINEUP.CHANGE.removed') | translate }}
-                                        </span>
+            <div class="table-scroll">
+                <table class="data">
+                    <thead>
+                    <tr>
+                        <th class="num">{{ 'DISPLAY.COLUMN.lane' | translate }}</th>
+                        <th>{{ 'DISPLAY.COLUMN.name' | translate }}</th>
+                        <th>{{ 'DISPLAY.COLUMN.style' | translate }}</th>
+                        <th>{{ 'LINEUP.PREVIEW.CHANGE' | translate }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of diff(); track $index) {
+                            <tr [class.out]="row.kind === 'removed'">
+                                <td class="num">{{ row.lane ?? row.previousLane }}</td>
+                                <td>{{ row.name }}</td>
+                                <td>{{ (row.style ?? row.previousStyle) ? ('COMMON.STYLE.' + (row.style ?? row.previousStyle) + '.NAME' | translate) : '' }}</td>
+                                <td>
+                                    @switch (row.kind) {
+                                        @case ('new') { <span class="status-badge info">{{ 'LINEUP.CHANGE.new' | translate }}</span> }
+                                        @case ('removed') {
+                                            <span class="status-badge" [class.danger]="row.hasResults">
+                                                {{ (row.hasResults ? 'LINEUP.CHANGE.removedWithResults' : 'LINEUP.CHANGE.removed') | translate }}
+                                            </span>
+                                        }
+                                        @default {
+                                            @if (row.moved) { <span class="status-badge warning">{{ 'LINEUP.CHANGE.moved' | translate: {from: row.previousLane, to: row.lane} }}</span> }
+                                            @if (row.restyled) { <span class="status-badge warning">{{ 'LINEUP.CHANGE.restyled' | translate }}</span> }
+                                            @if (!row.moved && !row.restyled) { <span class="muted">{{ 'LINEUP.CHANGE.unchanged' | translate }}</span> }
+                                        }
                                     }
-                                    @default {
-                                        @if (row.moved) { <span class="status-badge warning">{{ 'LINEUP.CHANGE.moved' | translate: {from: row.previousLane, to: row.lane} }}</span> }
-                                        @if (row.restyled) { <span class="status-badge warning">{{ 'LINEUP.CHANGE.restyled' | translate }}</span> }
-                                        @if (!row.moved && !row.restyled) { <span class="muted">{{ 'LINEUP.CHANGE.unchanged' | translate }}</span> }
-                                    }
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
 
         @if (blocked()) {

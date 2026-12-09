@@ -97,6 +97,11 @@
           "type": "fixed",
           "de": "Die Wettkampf-Seite lud bei Wettkämpfen ohne Starts endlos.",
           "en": "The event page kept loading for events without starts."
+        },
+        {
+          "type": "improved",
+          "de": "Breite Tabellen lassen sich in schmalen Fenstern seitlich scrollen, statt abgeschnitten zu werden.",
+          "en": "Wide tables scroll sideways in narrow windows instead of being cut off."
         }
       ]
     }
