@@ -1175,18 +1175,19 @@
         },
         "LANES": {
             "seeded": "seeded (middle first)",
-            "keep": "as in the previous heat",
+            "keep": "as in the source heat",
             "fixed": "fixed lanes by place"
         },
         "STYLE": {
             "event": "event's stroke",
             "fromBestEvent": "stroke of the best race",
-            "keep": "as in the previous heat"
+            "keep": "as in the source heat"
         },
         "ROUND": {
             "HEAT": "Heat {{heat}}",
             "FROM_EVENTS": "from events {{events}}",
             "FROM_HEAT": "from heat {{heat}}",
+            "FROM_EVENT_HEAT": "from event {{event}} heat {{heat}}",
             "TAKE": "the best {{n}}",
             "DROP": "without the last {{n}}"
         },
@@ -1196,6 +1197,8 @@
             "SOURCE": "Source",
             "SOURCE_EVENTS": "Events",
             "SOURCE_HEAT": "Heat",
+            "SOURCE_HEAT_EVENT": "Event",
+            "SOURCE_HEAT_EVENT_HINT": "this",
             "SCORE": "Score",
             "COUNT": "Count",
             "LANES": "Lanes",
@@ -1218,17 +1221,18 @@
             "SOURCE_ONE": "Source: enter events (or a heat).",
             "SOURCE_EVENT_INVALID": "Invalid event number.",
             "SOURCE_IS_TARGET": "The target event can't be a source.",
-            "SOURCE_HEAT_INVALID": "The source heat must be an earlier heat.",
+            "SOURCE_HEAT_INVALID": "Invalid source heat (a heat of this event must be an earlier one).",
+            "SOURCE_HEAT_EVENT_INVALID": "Invalid event of the source heat.",
             "SCORE_INVALID": "Invalid score.",
             "SCORE_NEEDS_HEAT": "\"Points\" and \"Time\" need a heat as source.",
             "SCORE_NEEDS_EVENTS": "\"Best points\" and \"Points total\" need events as source.",
             "COUNT_INVALID": "Invalid count.",
             "TAKE_AND_DROP": "Either \"the best\" or \"without the last\", not both.",
             "LANES_INVALID": "Invalid lanes.",
-            "LANES_KEEP_NEEDS_HEAT": "\"As in the previous heat\" needs a heat as source.",
+            "LANES_KEEP_NEEDS_HEAT": "\"As in the source heat\" needs a heat as source.",
             "LANE_ORDER_INVALID": "Fixed lanes: enter lane numbers without duplicates.",
             "STYLE_INVALID": "Invalid stroke.",
-            "STYLE_KEEP_NEEDS_HEAT": "Stroke \"as in the previous heat\" needs a heat as source.",
+            "STYLE_KEEP_NEEDS_HEAT": "Stroke \"as in the source heat\" needs a heat as source.",
             "STYLE_BEST_NEEDS_EVENTS": "\"Stroke of the best race\" needs events as source."
         },
         "PROPOSAL": {
@@ -1269,7 +1273,7 @@
             "unchanged": "unchanged"
         },
         "PROMPT": {
-            "TEXT": "Event {{event}} heat {{finished}} finished. Prepare heat {{heat}} by the start list rule?",
+            "TEXT": "Event {{finishedEvent}} heat {{finished}} finished. Prepare event {{event}} heat {{heat}} by the start list rule?",
             "ACTION": "Prepare"
         },
         "PAGE": {

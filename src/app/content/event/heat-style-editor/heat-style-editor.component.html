@@ -5,34 +5,36 @@
             <span>{{ 'EVENT.STYLE_EDITOR.SAVE_ERROR' | translate }}: {{ error() }}</span>
         </div>
     }
-    <table class="data">
-        <thead>
-        <tr>
-            <th>{{ 'DISPLAY.COLUMN.lane' | translate }}</th>
-            <th>{{ 'DISPLAY.COLUMN.name' | translate }}</th>
-            <th>{{ 'DISPLAY.COLUMN.year' | translate }}</th>
-            <th>{{ 'DISPLAY.COLUMN.team' | translate }}</th>
-            <th>{{ 'DISPLAY.COLUMN.style' | translate }}</th>
-        </tr>
-        </thead>
-        <tbody>
-            @for (start of starts(); track start._id) {
-                <tr>
-                    <td class="lane">{{ start.lane }}</td>
-                    <td>{{ start.athlete_name }}</td>
-                    <td class="year">{{ start.athlete_year || '' }}</td>
-                    <td class="muted">{{ start.athlete_team_name }}</td>
-                    <td class="style">
-                        <select [value]="start.style" [disabled]="saving() !== null"
-                                (change)="setStyle(start, $any($event.target).value)">
-                            <option value="">{{ 'EVENT.STYLE_EDITOR.AS_EVENT' | translate }}@if (eventStyle()) { ({{ 'COMMON.STYLE.' + eventStyle() + '.NAME' | translate }})}</option>
-                            @for (key of styleKeys; track key) {
-                                <option [value]="key" [selected]="start.style === key">{{ 'COMMON.STYLE.' + key + '.NAME' | translate }}</option>
-                            }
-                        </select>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="table-scroll">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>{{ 'DISPLAY.COLUMN.lane' | translate }}</th>
+                <th>{{ 'DISPLAY.COLUMN.name' | translate }}</th>
+                <th>{{ 'DISPLAY.COLUMN.year' | translate }}</th>
+                <th>{{ 'DISPLAY.COLUMN.team' | translate }}</th>
+                <th>{{ 'DISPLAY.COLUMN.style' | translate }}</th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (start of starts(); track start._id) {
+                    <tr>
+                        <td class="lane">{{ start.lane }}</td>
+                        <td>{{ start.athlete_name }}</td>
+                        <td class="year">{{ start.athlete_year || '' }}</td>
+                        <td class="muted">{{ start.athlete_team_name }}</td>
+                        <td class="style">
+                            <select [value]="start.style" [disabled]="saving() !== null"
+                                    (change)="setStyle(start, $any($event.target).value)">
+                                <option value="">{{ 'EVENT.STYLE_EDITOR.AS_EVENT' | translate }}@if (eventStyle()) { ({{ 'COMMON.STYLE.' + eventStyle() + '.NAME' | translate }})}</option>
+                                @for (key of styleKeys; track key) {
+                                    <option [value]="key" [selected]="start.style === key">{{ 'COMMON.STYLE.' + key + '.NAME' | translate }}</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </sr-group-box>

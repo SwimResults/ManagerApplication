@@ -12,7 +12,7 @@ no decorative colour. Colour is for state (running, error, selected) and the one
 | --- | --- |
 | [`src/styles/_tokens.scss`](../src/styles/_tokens.scss) | all colours, fonts, sizes, radii as CSS variables; light values plus a dark set for `prefers-color-scheme: dark` |
 | [`src/styles/_controls.scss`](../src/styles/_controls.scss) | plain elements: `button` (+ `.primary`, `.danger`, `.ghost`, `.icon-only`, `.large`), `input`, `select`, `textarea`, checkboxes, tables, `.status-badge`, `.notice`, `details`, scrollbars, text helpers (`.muted`, `.faint`, `.small`, `.mono`) |
-| [`src/styles/_page.scss`](../src/styles/_page.scss) | page layout: `.page`, `.page-header`/`.page-actions`, `.page-grid`/`.span-2`, `.form-grid`, `.button-row`, `.section-title`, `.service-list`/`.service-row`, `.kv`, `.log-box`, `.empty-state`, `.pane-header`, `table.data` |
+| [`src/styles/_page.scss`](../src/styles/_page.scss) | page layout: `.page`, `.page-header`/`.page-actions`, `.page-grid`/`.span-2`, `.form-grid`, `.button-row`, `.section-title`, `.service-list`/`.service-row`, `.kv`, `.log-box`, `.empty-state`, `.pane-header`, `table.data`, `.table-scroll` |
 | [`src/styles.scss`](../src/styles.scss) | entry point; Angular Material theme (azure, system font, density) and token overrides, angular-split gutters |
 | [`src/material.scss`](../src/material.scss) | Material component tweaks (dialogs, menus, snackbar, progress bar) |
 | `src/colors.scss` | old SCSS colour variables; only unused WebApplication copies still use them |
@@ -35,7 +35,8 @@ no decorative colour. Colour is for state (running, error, selected) and the one
   Don't add a badge where the next control already says it (e.g. "not logged in" next to the login button).
   Messages under a heading are `.notice <variant>` with a `mat-icon`.
 - **Panels are `<sr-group-box boxTitle="…">`**. Put title-bar actions in it with the `box-actions` attribute,
-  and use `flush` for tables or lists that run edge to edge. A coloured left edge is `--box-accent` on the host.
+  and use `flush` for tables or lists that run edge to edge. Wrap every `table.data` in `<div class="table-scroll">`: the
+  group box clips its content, so a table wider than the box would be cut off instead of scrolling sideways. A coloured left edge is `--box-accent` on the host.
 - **Strings go through ngx-translate**, also for new labels and tooltips (`public/i18n/{de,en}.json`).
 
 ## Page skeleton
@@ -61,7 +62,7 @@ no decorative colour. Colour is for state (running, error, selected) and the one
 
         <sr-group-box class="span-2" flush boxTitle="Läufe">
             <button box-actions class="ghost">Alle laden</button>
-            <table class="data">…</table>
+            <div class="table-scroll"><table class="data">…</table></div>
         </sr-group-box>
     </div>
 </div>

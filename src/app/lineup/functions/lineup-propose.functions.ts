@@ -6,14 +6,14 @@ import {baseTimeTableFor, PointsEvent, pointsFor, withStyle} from '../../core/po
 import {PointsCourse} from '../../core/points/points-base-times';
 import {nanosecondsToAlge} from '../../display/functions/display-format.functions';
 import {LineupRound, LineupRule} from '../model/lineup-rule';
-import {roundForHeat} from './lineup-rule.functions';
+import {roundForHeat, sourceEventOf} from './lineup-rule.functions';
 
 export interface RuleEvent extends PointsEvent {
   number: number;
 }
 
 export interface RuleData {
-  /** Target and source events by number. */
+  /** Target and source events (also of source heats) by number. */
   events: Record<number, RuleEvent>;
   /** All starts (every heat) by event number. */
   starts: Record<number, Start[]>;
@@ -133,13 +133,18 @@ function candidatesFromEvents(round: LineupRound, data: RuleData): Candidate[] {
 }
 
 function candidatesFromHeat(rule: LineupRule, round: LineupRound, data: RuleData): Candidate[] {
-  const event = data.events[rule.target.event];
-  return activeStarts(data.starts[rule.target.event]).filter(s => s.heat_number === round.from.heat).map(start => ({
+  const number = sourceEventOf(rule, round);
+  const event = data.events[number];
+  const otherEvent = number !== rule.target.event;
+  // a heat of another event brings its style along when it differs from the target event's
+  const targetStyle = data.events[rule.target.event]?.styleKey;
+  const styleOf = (start: Start) => start.style || (otherEvent && event?.styleKey !== targetStyle ? event?.styleKey : undefined);
+  return activeStarts(data.starts[number]).filter(s => s.heat_number === round.from.heat).map(start => ({
     key: athleteKey(start),
     start,
     name: start.athlete_name?.trim() ?? '',
     score: round.score === 'time' ? finalTimeOf(start) : pointsOfStart(start, event, data),
-    styleKey: start.style || undefined,
+    styleKey: styleOf(start),
     fromLane: start.lane,
   }));
 }

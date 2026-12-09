@@ -14,9 +14,10 @@ export function toRuleEvent(event: MeetingEvent): RuleEvent {
   };
 }
 
-/** Event numbers a rule reads: the target and all source events. */
+/** Event numbers a rule reads: the target, all source events and the events of source heats. */
 export function ruleEventNumbers(rule: LineupRule): number[] {
-  return [...new Set([rule.target.event, ...rule.rounds.flatMap(r => r.from.events ?? [])])].sort((a, b) => a - b);
+  const sources = rule.rounds.flatMap(r => [...(r.from.events ?? []), ...(r.from.event !== undefined ? [r.from.event] : [])]);
+  return [...new Set([rule.target.event, ...sources])].sort((a, b) => a - b);
 }
 
 /** Loads what proposeLineup needs from the API: the rule's events and all their starts (every call reads fresh). */

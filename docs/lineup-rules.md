@@ -1,6 +1,6 @@
 # Start list rules (lineups)
 
-Last reviewed: 2026-12-01
+Last reviewed: 2026-12-09
 
 A start list rule describes how the heats of a **target event** are filled, for formats such as a points battle:
 the best 8 by World Aquatics points from a list of earlier events qualify, each in the style of their best event,
@@ -35,13 +35,16 @@ has results, and creates the heat if it doesn't exist.
 }
 ```
 
+A heat of **another event** is a source too: `"from": {"event": 20, "heat": 3}` (e.g. the final, event 41, from the
+semi-final heat 3 of event 20). Without `event` the heat is one of the target event.
+
 | Key | Values | Meaning |
 | --- | --- | --- |
-| `from` | `{events: [..]}` or `{heat: n}` | athletes with a start in these events of the meeting, or in heat `n` of the target event (must be an earlier heat) |
+| `from` | `{events: [..]}` or `{heat: n, event?: m}` | athletes with a start in these events of the meeting, or in heat `n` of event `m` (any heat; without `event`: of the target event, and then it must be an earlier heat) |
 | `score` | `bestPoints`, `sumPoints` (from events) · `points`, `time` (from a heat) | best / sum of points over the events · points / final time in the heat |
 | `take` / `drop` | number (one of them, or none = all) | keep the best `take` · remove the worst `drop` |
 | `lanes` | `seeded` · `keep` (from a heat) · `fixed` + `laneOrder` | seeding order of the pool (8 lanes: 4 5 3 6 2 7 1 8) · same lane as in the source heat · lanes by rank |
-| `style` | `event` · `fromBestEvent` (from events) · `keep` (from a heat) | no own style · style of the best-scoring event (start's own style, else the event's) · as in the source heat |
+| `style` | `event` · `fromBestEvent` (from events) · `keep` (from a heat) | no own style · style of the best-scoring event (start's own style, else the event's) · as in the source heat (start's own style; from another event, else that event's style if it differs from the target event's) |
 
 `ruleProblems()` lists what makes a rule unusable (codes = i18n keys below `LINEUP.PROBLEM`).
 
@@ -65,6 +68,7 @@ change against the heat's current starts (new / kept, moved, restyled / removed,
 which the server refuses).
 
 Heat rounds read the source heat's times from the API, so the finished heat's results must have been pushed first.
+Scores of a heat from another event use that event's style and gender.
 
 ## UI
 
@@ -76,14 +80,14 @@ Heat rounds read the source heat's times from the API, so the finished heat's re
   still have to be entered) or "Importieren". Per rule: one row per round with a summary and "Vorschlag";
   "Bearbeiten", "Exportieren" (`.srrules`, same format as the stored file), "Löschen".
 - **Editor** (`ui/lineup-rule-editor.component`): name and one table row per round (heat, source, score, count,
-  lanes, style). Problems are listed below; saving needs a valid rule. Switching the source sets matching defaults.
+  lanes, style). A heat source has an event field ("WK", empty = this event) and the heat number. Problems are listed below; saving needs a valid rule. Switching the source sets matching defaults.
 - **Proposal** (`ui/lineup-proposal.component`): loads fresh data, shows the ranking (the athletes who advance, the
   tied ones and 3 below the cut; "Alle anzeigen" for the rest) with score, source event and style. A tie at the cut
   shows checkboxes; "Übernehmen" stays disabled until exactly the free places are chosen. Below: the changes to the
   heat. Removing starts that have results is blocked. "Übernehmen" sends the line-up (`setHeatLineup`) and reloads.
 - **Prompt** (`service/lineup-prompt.service`, started in `AppComponent`, main window only): when the timing system
-  finishes a heat of a target event and a round is built from that heat, a snack bar offers "Vorbereiten" →
-  `#/lineup/<n>?prepare=<heat>` opens that proposal. Nothing is applied automatically.
+  finishes a heat (of any event) and a round is built from that heat, a snack bar offers "Vorbereiten" →
+  `#/lineup/<target event>?prepare=<heat>` opens that proposal. Nothing is applied automatically.
 - Imported rules are moved to the current meeting and event with new ids; check their source events.
 
 ## Storage
@@ -111,7 +115,7 @@ state next to the event dropdown and, on a conflict, lets the operator choose th
 | File | Contents |
 | --- | --- |
 | `model/lineup-rule.ts` | `LineupRule`, `LineupRound`, allowed values, file format, `exampleRule()` |
-| `functions/lineup-rule.functions.ts` | `ruleProblems`, `roundForHeat`, `roundsAfterHeat`, `parseRulesFile` |
+| `functions/lineup-rule.functions.ts` | `ruleProblems`, `roundForHeat`, `roundsAfterHeat`, `sourceEventOf`, `parseRulesFile` |
 | `functions/lineup-propose.functions.ts` | `proposeLineup`, `rankCandidates`, `seedingOrder`, `pointsOfStart`, `toLineupEntries`, `diffLineup` |
 | `service/lineup-rules.service.ts` | load/save rules (IPC or localStorage), `rulesFor(meeting, event)`; sync kind `lineup-rules` |
 | `service/lineup-data.service.ts` | loads the rule's events and starts and the meeting's pool for a proposal |

@@ -160,6 +160,35 @@ describe('lineup proposal', () => {
     });
   });
 
+  describe('from a heat of another event', () => {
+    // event 40 (no style) heat 1 is filled from event 7 (backstroke) heat 2, e.g. a final from a semi-final
+    const rule: LineupRule = {...RULE, rounds: [{heat: 1, from: {event: 7, heat: 2}, score: 'points', take: 2, lanes: 'keep', style: 'keep'}]};
+    const semi = [
+      start({event: 7, heat: 2, lane: 3, name: 'Anna', time: 66}),
+      start({event: 7, heat: 2, lane: 4, name: 'Berta', time: 64}),
+      start({event: 7, heat: 2, lane: 5, name: 'Clara', time: 61, style: 'BUTTERFLY'}),
+      start({event: 7, heat: 1, lane: 4, name: 'Dora', time: 60}),
+      start({event: 40, heat: 1, lane: 4, name: 'Emma', time: 50}),
+    ];
+
+    it('ranks only that heat, scored with its event, and brings its lanes and style along', () => {
+      const p = proposeLineup(rule, 1, data(semi));
+      expect(p.ranked.map(c => c.name)).toEqual(['Clara', 'Berta', 'Anna']);
+      expect(p.entries.map(e => [e.lane, e.name, e.styleKey])).toEqual([[4, 'Berta', 'BACKSTROKE'], [5, 'Clara', 'BUTTERFLY']]);
+    });
+
+    it('sets no own style when the source event has the target event\'s style', () => {
+      const d = data(semi);
+      d.events = {...EVENTS, 40: {...EVENTS[40], styleKey: 'BACKSTROKE'}};
+      expect(proposeLineup(rule, 1, d).entries.map(e => e.styleKey)).toEqual([undefined, 'BUTTERFLY']);
+    });
+
+    it('can fill a heat with a lower number than the source heat', () => {
+      const final = {...rule, rounds: [{...rule.rounds[0], from: {event: 7, heat: 1}, score: 'time' as const, lanes: 'seeded' as const}]};
+      expect(proposeLineup(final, 1, data(semi)).entries.map(e => [e.lane, e.name])).toEqual([[4, 'Dora']]);
+    });
+  });
+
   it('style mode "event" clears own styles', () => {
     const rule = {...RULE, rounds: [{...RULE.rounds[0], style: 'event' as const}]};
     const p = proposeLineup(rule, 1, data([start({event: 7, name: 'A', points: 500})]));

@@ -40,8 +40,8 @@
         },
         {
           "type": "new",
-          "de": "Startlisten-Regeln für Vor-, Zwischen- und Ausscheidungsläufe: Die App schlägt die Startliste vor (Punkte oder Zeit, Bahnen, Lagen), zeigt Gleichstände an der Grenze zur Auswahl und bietet nach einem beendeten Lauf an, den nächsten vorzubereiten. Übernommen wird nur nach Bestätigung.",
-          "en": "Start list rules for qualification, semi-final and elimination heats: the app proposes the start list (points or time, lanes, styles), shows ties at the cut for you to resolve, and offers to prepare the next heat after a finished one. Nothing is applied without confirmation."
+          "de": "Startlisten-Regeln für Vor-, Zwischen- und Ausscheidungsläufe: Die App schlägt die Startliste vor (Punkte oder Zeit, Bahnen, Lagen), zeigt Gleichstände an der Grenze zur Auswahl und bietet nach einem beendeten Lauf an, den nächsten vorzubereiten. Ein Lauf kann aus früheren Wettkämpfen oder aus einem Lauf eines beliebigen Wettkampfs gefüllt werden, zum Beispiel ein Finale aus einem Halbfinale. Übernommen wird nur nach Bestätigung.",
+          "en": "Start list rules for qualification, semi-final and elimination heats: the app proposes the start list (points or time, lanes, styles), shows ties at the cut for you to resolve, and offers to prepare the next heat after a finished one. A heat can be filled from earlier events or from a heat of any event, for example a final from a semi-final. Nothing is applied without confirmation."
         },
         {
           "type": "new",
@@ -97,6 +97,11 @@
           "type": "fixed",
           "de": "Die Wettkampf-Seite lud bei Wettkämpfen ohne Starts endlos.",
           "en": "The event page kept loading for events without starts."
+        },
+        {
+          "type": "improved",
+          "de": "Breite Tabellen lassen sich in schmalen Fenstern seitlich scrollen, statt abgeschnitten zu werden.",
+          "en": "Wide tables scroll sideways in narrow windows instead of being cut off."
         }
       ]
     }

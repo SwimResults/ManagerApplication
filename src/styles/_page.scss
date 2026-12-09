@@ -186,6 +186,13 @@ table.data {
     width: 100%;
 }
 
+// wrap tables in it so a table wider than its panel scrolls sideways instead of being cut off:
+// <div class="table-scroll"><table class="data">…</table></div>
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 // small buttons in panel title bars (sr-group-box box-actions)
 .box-actions button {
     min-height: 22px;

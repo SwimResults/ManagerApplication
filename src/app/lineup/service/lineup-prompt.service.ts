@@ -12,22 +12,27 @@ import {roundsAfterHeat} from '../functions/lineup-rule.functions';
 import {LineupRulesService} from './lineup-rules.service';
 
 export interface LineupPrompt {
-  event: number;
+  /** Event of the finished heat. */
+  finishedEvent: number;
   finishedHeat: number;
+  /** Target event and heat to prepare. */
+  event: number;
   heat: number;
   rule: LineupRule;
 }
 
-/** Rounds of the meeting's rules that are built from the finished heat. */
+/** Rounds of the meeting's rules that are built from the finished heat (of the target event or any other). */
 export function promptsAfterFinish(rules: LineupRule[], meeting: string, event: number, heat: number): LineupPrompt[] {
   return rules
-    .filter(r => r.meeting === meeting && r.target.event === event)
-    .flatMap(rule => roundsAfterHeat(rule, heat).map(round => ({event, finishedHeat: heat, heat: round.heat, rule})));
+    .filter(r => r.meeting === meeting)
+    .flatMap(rule => roundsAfterHeat(rule, event, heat).map(round => ({
+      finishedEvent: event, finishedHeat: heat, event: rule.target.event, heat: round.heat, rule,
+    })));
 }
 
 /**
- * After a heat of a rule's target event finished, offers to prepare the next heat (snack bar → start lists page with the
- * proposal open). Nothing is applied without the operator. Main window only.
+ * After a heat that a rule's round is built from finished, offers to prepare that round's heat (snack bar → start lists
+ * page of the target event with the proposal open). Nothing is applied without the operator. Main window only.
  */
 @Injectable({
   providedIn: 'root'
@@ -55,7 +60,9 @@ export class LineupPromptService implements OnDestroy {
   }
 
   private show(prompt: LineupPrompt) {
-    const text = this.translate.instant('LINEUP.PROMPT.TEXT', {event: prompt.event, finished: prompt.finishedHeat, heat: prompt.heat});
+    const text = this.translate.instant('LINEUP.PROMPT.TEXT', {
+      finishedEvent: prompt.finishedEvent, finished: prompt.finishedHeat, event: prompt.event, heat: prompt.heat,
+    });
     const ref = this.snackBar.open(text, this.translate.instant('LINEUP.PROMPT.ACTION'), {duration: 60_000});
     ref.onAction().subscribe(() => void this.router.navigate(['/lineup', prompt.event], {queryParams: {prepare: prompt.heat}}));
   }

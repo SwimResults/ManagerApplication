@@ -168,51 +168,53 @@
         }
 
         <sr-group-box class="span-2" flush boxTitle="{{ 'MANUAL_TIMING.LANES.TITLE' | translate }}">
-            <table class="data lanes">
-                <thead>
-                <tr>
-                    <th class="lane">{{ 'MANUAL_TIMING.LANES.LANE' | translate }}</th>
-                    <th>{{ 'MANUAL_TIMING.LANES.ATHLETE' | translate }}</th>
-                    <th class="meter">{{ 'MANUAL_TIMING.LANES.METER' | translate }}</th>
-                    <th class="time">{{ 'MANUAL_TIMING.LANES.TIME' | translate }}</th>
-                    <th class="finished">{{ 'MANUAL_TIMING.LANES.FINISHED' | translate }}</th>
-                    <th class="actions"></th>
-                    <th>{{ 'MANUAL_TIMING.LANES.SPLITS' | translate }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                    @for (row of rows; track row.lane) {
-                        <tr [class.empty]="!row.name">
-                            <td class="lane">{{ row.lane }}</td>
-                            <td class="athlete">
-                                <div>{{ row.name || '–' }}@if (row.year) { <span class="muted"> ({{ row.year }})</span> }</div>
-                                @if (row.team) { <div class="muted small">{{ row.team }}</div> }
-                            </td>
-                            <td class="meter">
-                                <input type="number" min="1" [step]="lapLength" [(ngModel)]="row.meter" (ngModelChange)="onMeterChanged(row)">
-                            </td>
-                            <td class="time">
-                                <input type="text" [placeholder]="'MANUAL_TIMING.LANES.TIME_PLACEHOLDER' | translate" [(ngModel)]="row.timeInput" (keydown.enter)="sendTyped(row)">
-                                @if (row.error) { <div class="row-error">{{ row.error | translate }}</div> }
-                            </td>
-                            <td class="finished"><input type="checkbox" [(ngModel)]="row.finished"></td>
-                            <td class="actions">
-                                <button class="icon-only" [disabled]="!running" (click)="takeTime(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.TAKE_HINT' | translate }}">
-                                    <mat-icon>timer</mat-icon>
-                                </button>
-                                <button class="icon-only" [disabled]="!row.timeInput" (click)="sendTyped(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.SEND_HINT' | translate }}">
-                                    <mat-icon>send</mat-icon>
-                                </button>
-                            </td>
-                            <td class="splits">
-                                @for (split of splitsFor(row.lane); track split.meter) {
-                                    <span class="split">{{ split.meter }}m {{ split.time }}</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+            <div class="table-scroll">
+                <table class="data lanes">
+                    <thead>
+                    <tr>
+                        <th class="lane">{{ 'MANUAL_TIMING.LANES.LANE' | translate }}</th>
+                        <th>{{ 'MANUAL_TIMING.LANES.ATHLETE' | translate }}</th>
+                        <th class="meter">{{ 'MANUAL_TIMING.LANES.METER' | translate }}</th>
+                        <th class="time">{{ 'MANUAL_TIMING.LANES.TIME' | translate }}</th>
+                        <th class="finished">{{ 'MANUAL_TIMING.LANES.FINISHED' | translate }}</th>
+                        <th class="actions"></th>
+                        <th>{{ 'MANUAL_TIMING.LANES.SPLITS' | translate }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of rows; track row.lane) {
+                            <tr [class.empty]="!row.name">
+                                <td class="lane">{{ row.lane }}</td>
+                                <td class="athlete">
+                                    <div>{{ row.name || '–' }}@if (row.year) { <span class="muted"> ({{ row.year }})</span> }</div>
+                                    @if (row.team) { <div class="muted small">{{ row.team }}</div> }
+                                </td>
+                                <td class="meter">
+                                    <input type="number" min="1" [step]="lapLength" [(ngModel)]="row.meter" (ngModelChange)="onMeterChanged(row)">
+                                </td>
+                                <td class="time">
+                                    <input type="text" [placeholder]="'MANUAL_TIMING.LANES.TIME_PLACEHOLDER' | translate" [(ngModel)]="row.timeInput" (keydown.enter)="sendTyped(row)">
+                                    @if (row.error) { <div class="row-error">{{ row.error | translate }}</div> }
+                                </td>
+                                <td class="finished"><input type="checkbox" [(ngModel)]="row.finished"></td>
+                                <td class="actions">
+                                    <button class="icon-only" [disabled]="!running" (click)="takeTime(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.TAKE_HINT' | translate }}">
+                                        <mat-icon>timer</mat-icon>
+                                    </button>
+                                    <button class="icon-only" [disabled]="!row.timeInput" (click)="sendTyped(row)" matTooltip="{{ 'MANUAL_TIMING.LANES.SEND_HINT' | translate }}">
+                                        <mat-icon>send</mat-icon>
+                                    </button>
+                                </td>
+                                <td class="splits">
+                                    @for (split of splitsFor(row.lane); track split.meter) {
+                                        <span class="split">{{ split.meter }}m {{ split.time }}</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </sr-group-box>
 
         <sr-group-box class="span-2" boxTitle="{{ 'MANUAL_TIMING.LOG.TITLE' | translate }}">

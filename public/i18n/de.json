@@ -1179,18 +1179,19 @@
         },
         "LANES": {
             "seeded": "gesetzt (Mitte zuerst)",
-            "keep": "wie im Lauf davor",
+            "keep": "wie im Quell-Lauf",
             "fixed": "feste Bahnen nach Platz"
         },
         "STYLE": {
             "event": "Lage des Wettkampfs",
             "fromBestEvent": "Lage der besten Strecke",
-            "keep": "wie im Lauf davor"
+            "keep": "wie im Quell-Lauf"
         },
         "ROUND": {
             "HEAT": "Lauf {{heat}}",
             "FROM_EVENTS": "aus WK {{events}}",
             "FROM_HEAT": "aus Lauf {{heat}}",
+            "FROM_EVENT_HEAT": "aus WK {{event}} Lauf {{heat}}",
             "TAKE": "die besten {{n}}",
             "DROP": "ohne die letzten {{n}}"
         },
@@ -1200,6 +1201,8 @@
             "SOURCE": "Quelle",
             "SOURCE_EVENTS": "Wettkämpfe",
             "SOURCE_HEAT": "Lauf",
+            "SOURCE_HEAT_EVENT": "WK",
+            "SOURCE_HEAT_EVENT_HINT": "dieser",
             "SCORE": "Wertung",
             "COUNT": "Anzahl",
             "LANES": "Bahnen",
@@ -1222,17 +1225,18 @@
             "SOURCE_ONE": "Quelle: Wettkämpfe angeben (oder einen Lauf).",
             "SOURCE_EVENT_INVALID": "Ungültige Wettkampfnummer.",
             "SOURCE_IS_TARGET": "Der Ziel-Wettkampf kann nicht Quelle sein.",
-            "SOURCE_HEAT_INVALID": "Der Quell-Lauf muss ein früherer Lauf sein.",
+            "SOURCE_HEAT_INVALID": "Ungültiger Quell-Lauf (ein Lauf dieses Wettkampfs muss ein früherer sein).",
+            "SOURCE_HEAT_EVENT_INVALID": "Ungültiger Wettkampf des Quell-Laufs.",
             "SCORE_INVALID": "Ungültige Wertung.",
             "SCORE_NEEDS_HEAT": "„Punkte“ und „Zeit“ gehen nur mit einem Lauf als Quelle.",
             "SCORE_NEEDS_EVENTS": "„Beste Punkte“ und „Punktesumme“ gehen nur mit Wettkämpfen als Quelle.",
             "COUNT_INVALID": "Ungültige Anzahl.",
             "TAKE_AND_DROP": "Nur „die besten“ oder „ohne die letzten“, nicht beides.",
             "LANES_INVALID": "Ungültige Bahnen.",
-            "LANES_KEEP_NEEDS_HEAT": "„Wie im Lauf davor“ geht nur mit einem Lauf als Quelle.",
+            "LANES_KEEP_NEEDS_HEAT": "„Wie im Quell-Lauf“ geht nur mit einem Lauf als Quelle.",
             "LANE_ORDER_INVALID": "Feste Bahnen: Bahnnummern ohne Doppelte angeben.",
             "STYLE_INVALID": "Ungültige Lage.",
-            "STYLE_KEEP_NEEDS_HEAT": "Lage „wie im Lauf davor“ geht nur mit einem Lauf als Quelle.",
+            "STYLE_KEEP_NEEDS_HEAT": "Lage „wie im Quell-Lauf“ geht nur mit einem Lauf als Quelle.",
             "STYLE_BEST_NEEDS_EVENTS": "„Lage der besten Strecke“ geht nur mit Wettkämpfen als Quelle."
         },
         "PROPOSAL": {
@@ -1273,7 +1277,7 @@
             "unchanged": "unverändert"
         },
         "PROMPT": {
-            "TEXT": "WK {{event}} Lauf {{finished}} ist beendet. Lauf {{heat}} nach Startlisten-Regel vorbereiten?",
+            "TEXT": "WK {{finishedEvent}} Lauf {{finished}} ist beendet. WK {{event}} Lauf {{heat}} nach Startlisten-Regel vorbereiten?",
             "ACTION": "Vorbereiten"
         },
         "PAGE": {

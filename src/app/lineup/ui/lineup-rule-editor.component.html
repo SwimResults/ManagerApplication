@@ -4,85 +4,96 @@
         <input id="lineup-rule-name" type="text" [value]="rule.name" (input)="setName($any($event.target).value)">
     </div>
 
-    <table class="data">
-        <thead>
-        <tr>
-            <th>{{ 'LINEUP.EDITOR.HEAT' | translate }}</th>
-            <th>{{ 'LINEUP.EDITOR.SOURCE' | translate }}</th>
-            <th>{{ 'LINEUP.EDITOR.SCORE' | translate }}</th>
-            <th>{{ 'LINEUP.EDITOR.COUNT' | translate }}</th>
-            <th>{{ 'LINEUP.EDITOR.LANES' | translate }}</th>
-            <th>{{ 'LINEUP.EDITOR.STYLE' | translate }}</th>
-            <th></th>
-        </tr>
-        </thead>
-        <tbody>
-            @for (round of rule.rounds; track $index; let i = $index) {
-                <tr>
-                    <td class="heat">
-                        <input type="number" min="1" [value]="round.heat"
-                               (change)="patchRound(i, {heat: +$any($event.target).value})">
-                    </td>
-                    <td>
-                        <select [value]="sourceMode(round)" (change)="setSourceMode(i, $any($event.target).value)">
-                            <option value="events" [selected]="sourceMode(round) === 'events'">{{ 'LINEUP.EDITOR.SOURCE_EVENTS' | translate }}</option>
-                            <option value="heat" [selected]="sourceMode(round) === 'heat'">{{ 'LINEUP.EDITOR.SOURCE_HEAT' | translate }}</option>
-                        </select>
-                        @if (sourceMode(round) === 'events') {
-                            <input class="events" type="text" [value]="eventsText(round)"
-                                   [placeholder]="'LINEUP.EDITOR.EVENTS_HINT' | translate"
-                                   (change)="setEvents(i, $any($event.target).value)">
-                        } @else {
-                            <input class="events" type="number" min="1" [value]="round.from.heat"
-                                   (change)="setSourceHeat(i, $any($event.target).value)">
-                        }
-                    </td>
-                    <td>
-                        <select (change)="patchRound(i, {score: $any($event.target).value})">
-                            @for (key of scoreKeys; track key) {
-                                <option [value]="key" [selected]="round.score === key">{{ 'LINEUP.SCORE.' + key | translate }}</option>
+    <div class="table-scroll">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>{{ 'LINEUP.EDITOR.HEAT' | translate }}</th>
+                <th>{{ 'LINEUP.EDITOR.SOURCE' | translate }}</th>
+                <th>{{ 'LINEUP.EDITOR.SCORE' | translate }}</th>
+                <th>{{ 'LINEUP.EDITOR.COUNT' | translate }}</th>
+                <th>{{ 'LINEUP.EDITOR.LANES' | translate }}</th>
+                <th>{{ 'LINEUP.EDITOR.STYLE' | translate }}</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (round of rule.rounds; track $index; let i = $index) {
+                    <tr>
+                        <td class="heat">
+                            <input type="number" min="1" [value]="round.heat"
+                                   (change)="patchRound(i, {heat: +$any($event.target).value})">
+                        </td>
+                        <td>
+                            <select [value]="sourceMode(round)" (change)="setSourceMode(i, $any($event.target).value)">
+                                <option value="events" [selected]="sourceMode(round) === 'events'">{{ 'LINEUP.EDITOR.SOURCE_EVENTS' | translate }}</option>
+                                <option value="heat" [selected]="sourceMode(round) === 'heat'">{{ 'LINEUP.EDITOR.SOURCE_HEAT' | translate }}</option>
+                            </select>
+                            @if (sourceMode(round) === 'events') {
+                                <input class="events" type="text" [value]="eventsText(round)"
+                                       [placeholder]="'LINEUP.EDITOR.EVENTS_HINT' | translate"
+                                       (change)="setEvents(i, $any($event.target).value)">
+                            } @else {
+                                <div class="heat-source">
+                                    <label>{{ 'LINEUP.EDITOR.SOURCE_HEAT_EVENT' | translate }}
+                                        <input type="number" min="1" [value]="round.from.event ?? ''"
+                                               [placeholder]="'LINEUP.EDITOR.SOURCE_HEAT_EVENT_HINT' | translate"
+                                               (change)="setSourceHeatEvent(i, $any($event.target).value)">
+                                    </label>
+                                    <label>{{ 'LINEUP.EDITOR.SOURCE_HEAT' | translate }}
+                                        <input type="number" min="1" [value]="round.from.heat"
+                                               (change)="setSourceHeat(i, $any($event.target).value)">
+                                    </label>
+                                </div>
                             }
-                        </select>
-                    </td>
-                    <td class="count">
-                        <select (change)="setCountMode(i, $any($event.target).value)">
-                            @for (mode of countModes; track mode) {
-                                <option [value]="mode" [selected]="countMode(round) === mode">{{ 'LINEUP.COUNT.' + mode | translate }}</option>
+                        </td>
+                        <td>
+                            <select (change)="patchRound(i, {score: $any($event.target).value})">
+                                @for (key of scoreKeys; track key) {
+                                    <option [value]="key" [selected]="round.score === key">{{ 'LINEUP.SCORE.' + key | translate }}</option>
+                                }
+                            </select>
+                        </td>
+                        <td class="count">
+                            <select (change)="setCountMode(i, $any($event.target).value)">
+                                @for (mode of countModes; track mode) {
+                                    <option [value]="mode" [selected]="countMode(round) === mode">{{ 'LINEUP.COUNT.' + mode | translate }}</option>
+                                }
+                            </select>
+                            @if (countMode(round) !== 'all') {
+                                <input type="number" min="0" [value]="countValue(round)"
+                                       (change)="setCount(i, countMode(round), +$any($event.target).value)">
                             }
-                        </select>
-                        @if (countMode(round) !== 'all') {
-                            <input type="number" min="0" [value]="countValue(round)"
-                                   (change)="setCount(i, countMode(round), +$any($event.target).value)">
-                        }
-                    </td>
-                    <td>
-                        <select (change)="patchRound(i, {lanes: $any($event.target).value})">
-                            @for (mode of laneModes; track mode) {
-                                <option [value]="mode" [selected]="round.lanes === mode">{{ 'LINEUP.LANES.' + mode | translate }}</option>
+                        </td>
+                        <td>
+                            <select (change)="patchRound(i, {lanes: $any($event.target).value})">
+                                @for (mode of laneModes; track mode) {
+                                    <option [value]="mode" [selected]="round.lanes === mode">{{ 'LINEUP.LANES.' + mode | translate }}</option>
+                                }
+                            </select>
+                            @if (round.lanes === 'fixed') {
+                                <input class="lane-order" type="text" [value]="(round.laneOrder ?? []).join(', ')"
+                                       [placeholder]="'LINEUP.EDITOR.LANE_ORDER_HINT' | translate"
+                                       (change)="setLaneOrder(i, $any($event.target).value)">
                             }
-                        </select>
-                        @if (round.lanes === 'fixed') {
-                            <input class="lane-order" type="text" [value]="(round.laneOrder ?? []).join(', ')"
-                                   [placeholder]="'LINEUP.EDITOR.LANE_ORDER_HINT' | translate"
-                                   (change)="setLaneOrder(i, $any($event.target).value)">
-                        }
-                    </td>
-                    <td>
-                        <select (change)="patchRound(i, {style: $any($event.target).value})">
-                            @for (mode of styleModes; track mode) {
-                                <option [value]="mode" [selected]="round.style === mode">{{ 'LINEUP.STYLE.' + mode | translate }}</option>
-                            }
-                        </select>
-                    </td>
-                    <td>
-                        <button class="ghost icon-only" (click)="removeRound(i)" [title]="'LINEUP.EDITOR.REMOVE_ROUND' | translate">
-                            <mat-icon>delete</mat-icon>
-                        </button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                        </td>
+                        <td>
+                            <select (change)="patchRound(i, {style: $any($event.target).value})">
+                                @for (mode of styleModes; track mode) {
+                                    <option [value]="mode" [selected]="round.style === mode">{{ 'LINEUP.STYLE.' + mode | translate }}</option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <button class="ghost icon-only" (click)="removeRound(i)" [title]="'LINEUP.EDITOR.REMOVE_ROUND' | translate">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
     <div class="button-row">
         <button class="ghost" (click)="addRound()"><mat-icon>add</mat-icon> {{ 'LINEUP.EDITOR.ADD_ROUND' | translate }}</button>
     </div>

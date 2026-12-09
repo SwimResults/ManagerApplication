@@ -32,10 +32,23 @@ describe('lineup rules', () => {
     expect(codes(withRound(1, {style: 'fromBestEvent'}))).toContain('1:STYLE_BEST_NEEDS_EVENTS');
   });
 
+  it('accepts any heat of another event as source, but only earlier heats of the target event', () => {
+    expect(codes(withRound(1, {from: {event: 20, heat: 2}}))).toEqual([]);
+    expect(codes(withRound(1, {from: {event: 20, heat: 5}}))).toEqual([]);
+    expect(codes(withRound(1, {from: {event: 40, heat: 2}}))).toContain('1:SOURCE_HEAT_INVALID');
+    expect(codes(withRound(1, {from: {event: 40, heat: 1}}))).toEqual([]);
+    expect(codes(withRound(1, {from: {event: 0, heat: 1}}))).toContain('1:SOURCE_HEAT_EVENT_INVALID');
+    expect(codes(withRound(0, {from: {events: [3], event: 20}}))).toContain('0:SOURCE_HEAT_EVENT_INVALID');
+  });
+
   it('finds rounds by heat and by source heat', () => {
     expect(roundForHeat(RULE, 2)?.from.heat).toBe(1);
-    expect(roundsAfterHeat(RULE, 2).map(r => r.heat)).toEqual([3]);
-    expect(roundsAfterHeat(RULE, 3)).toEqual([]);
+    expect(roundsAfterHeat(RULE, 40, 2).map(r => r.heat)).toEqual([3]);
+    expect(roundsAfterHeat(RULE, 40, 3)).toEqual([]);
+    expect(roundsAfterHeat(RULE, 20, 2)).toEqual([]);
+    const fromOther = withRound(1, {from: {event: 20, heat: 2}});
+    expect(roundsAfterHeat(fromOther, 20, 2).map(r => r.heat)).toEqual([2]);
+    expect(roundsAfterHeat(fromOther, 40, 1)).toEqual([]);
   });
 
   it('reads a stored file and keeps only known fields', () => {
@@ -45,6 +58,8 @@ describe('lineup rules', () => {
     const parsed = parseRulesFile(raw);
     expect(parsed.file!.rules).toEqual([RULE]);
     expect(parsed.warnings.length).toBe(1);
+    const other = withRound(1, {from: {event: 20, heat: 2}});
+    expect(parseRulesFile(JSON.parse(JSON.stringify(createRulesFile([other])))).file!.rules).toEqual([other]);
   });
 
   it('rejects other files and newer versions', () => {
