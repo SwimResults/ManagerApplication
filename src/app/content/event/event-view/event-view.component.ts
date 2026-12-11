@@ -174,7 +174,8 @@ export class EventViewComponent implements OnInit, OnDestroy {
                     next: (data => {
                         this.resultStarts = [];
                         for (const age of data) {
-                            if (age.starts) {
+                            // ranked: the server sends the starts of the imported ranking, sorted, with their place
+                            if (age.starts && !age.ranked) {
                                 age.starts = age.starts.sort((a, b) => {
                                     const aS = new StartImpl(a);
                                     const bS = new StartImpl(b);
@@ -187,38 +188,6 @@ export class EventViewComponent implements OnInit, OnDestroy {
                                     return aS.getResultMilliseconds() - bS.getResultMilliseconds();
                                 })
 
-                                // TODO: reassign ranks for all age groups, not working because of starters being not in the ranking:
-                                // https://bsv-sws.de/images/ergebnisdienst/bm2025/proto_wk002.pdf
-                                // Assign ranks
-                                // let currentRank = 1;
-                                // let lastTime: number | null = null;
-                                // let skippedRanks = 0;
-                                //
-                                // for (let i = 0; i < age.starts.length; i++) {
-                                //     const start = age.starts[i];
-                                //     const startImpl = new StartImpl(start);
-                                //
-                                //     if (startImpl.disqualification.reason || !startImpl.getResultMilliseconds()) {
-                                //         start.rank = 0;
-                                //         skippedRanks++;
-                                //         continue;
-                                //     }
-                                //
-                                //     const time = startImpl.getResultMilliseconds();
-                                //
-                                //     if (lastTime === null) {
-                                //         start.rank = currentRank;
-                                //     } else if (time === lastTime) {
-                                //         start.rank = currentRank;
-                                //         skippedRanks++;
-                                //     } else {
-                                //         currentRank += skippedRanks + 1;
-                                //         start.rank = currentRank;
-                                //         skippedRanks = 0;
-                                //     }
-                                //
-                                //     lastTime = time;
-                                // }
                             }
                             this.resultStarts.push(age)
                         }
