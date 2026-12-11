@@ -8,6 +8,7 @@ import {SerialComService, SerialConnectionStatus, SerialMessage, SerialPortConfi
 import {TimingStateService} from './timing-state.service';
 import {OmegaLivetimingSettings, OmegaLivetimingSettingsImpl, OmegaParserMode} from '../model/omega-livetiming-settings.model';
 import {millisecondsToAlgeTime} from '../function/manual-timing.functions';
+import {isDisplayWindow} from '../../display/functions/display-window.functions';
 
 interface OSM6Part1Frame {
   messageType: string;
@@ -102,6 +103,10 @@ export class OmegaService {
     });
 
     this.serialMessageSubscription = this.serialComService.messages.subscribe(message => {
+      // Serial frames reach every window, but only the main window times; display windows get the heat from it.
+      if (this.electronService.isElectron && isDisplayWindow()) {
+        return;
+      }
       this.processSerialMessage(message);
     });
   }
