@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "next",
+      "date": null,
+      "items": [
+        {
+          "type": "improved",
+          "de": "Ergebnisse eines Wettkampfs zeigen je Wertung genau die Platzierungen aus der importierten Ergebnisdatei (Lenex oder DSV). Wer in mehreren Wertungen startet, etwa Jahrgang und Offene Wertung, erscheint in jeder mit dem richtigen Platz.",
+          "en": "An event's results show, per ranking, exactly the places from the imported result file (Lenex or DSV). Swimmers ranked in several rankings, such as their age group and the open ranking, appear in each with the right place."
+        }
+      ]
+    },
+    {
       "version": "1.0.0",
       "date": "2026-12-09",
       "summary": {
