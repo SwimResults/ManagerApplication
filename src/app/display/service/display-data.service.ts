@@ -11,6 +11,7 @@ import {
   eventsAfter, nextHeatInEvent, plannedStartOf, toDisplayEvent, toDisplayMeeting, toDisplayStart, Translator
 } from '../functions/display-model.functions';
 import {DisplayModelService} from './display-model.service';
+import {isDisplayUrl, isDisplayWindow} from '../functions/display-window.functions';
 import {DisplayConfigService} from './display-config.service';
 import {DisplayMeetingStatus, DisplayTimeline} from '../model/display-model';
 
@@ -39,15 +40,8 @@ interface CachedStarts {
 
 const keyOf = (event: number, heat: number) => `${event}/${heat}`;
 
-/** Router URL of a display window: `/display`, `/display/<profile>`, with query; not `/display-setup`. */
-export function isDisplayUrl(url: string): boolean {
-  return /^\/display(\/|\?|$)/.test(url);
-}
-
-/** True in a display window (main.js loads it with `#/display` in the URL). */
-export function isDisplayWindow(): boolean {
-  return isDisplayUrl(window.location.hash.replace(/^#/, ''));
-}
+// kept here for the existing imports; they live in display-window.functions so core services can use them
+export {isDisplayUrl, isDisplayWindow};
 
 function timingNames(heat: CurrentHeatModel): Record<number, string> {
   const names: Record<number, string> = {};
