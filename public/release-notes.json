@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "next",
+      "date": null,
+      "items": [
+        {
+          "type": "fixed",
+          "de": "Live-Zeitnahme: Zwischen- und Endzeiten fehlten manchmal in der Live-Tabelle und auf der Anzeige, obwohl sie bei SwimResults angekommen waren. Das trat vor allem mit OMEGA bei knappen Zieleinläufen auf und wenn die Anzeige geöffnet war. Jetzt bleiben alle Zeiten erhalten, und das Öffnen einer Anzeige löscht den laufenden Lauf nicht mehr.",
+          "en": "Live timing: split and finish times were sometimes missing from the live table and the display, even though they had reached SwimResults. This happened mostly with OMEGA when swimmers finished close together and while the display was open. All times are now kept, and opening a display no longer clears the running heat."
+        }
+      ]
+    },
+    {
       "version": "1.0.0",
       "date": "2026-12-09",
       "summary": {
