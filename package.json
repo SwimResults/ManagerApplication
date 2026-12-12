@@ -1,6 +1,6 @@
 {
     "name": "swim-results-manager",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "main": "main.js",
     "description": "SwimResultsManager is a desktop application for Alge Livetiming with SwimResults.",
     "author": "Konrad Weiß",

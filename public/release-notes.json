@@ -1,11 +1,11 @@
 {
   "releases": [
     {
-      "version": "next",
-      "date": null,
+      "version": "1.0.2",
+      "date": "2026-12-12",
       "summary": {
-        "de": "Die Anzeige und die Live-Tabelle zeigen mit OMEGA die richtigen Namen aus der Startliste.",
-        "en": "With OMEGA, the display and the live table show the right names from the start list."
+        "de": "Fehlerbehebungen für OMEGA: Die Ergebnisliste auf der Anzeige und die Live-Tabelle zeigen die richtigen Namen aus der Startliste.",
+        "en": "Fixes for OMEGA: the result list on the display and the live table show the right names from the start list."
       },
       "items": [
         {
