@@ -79,7 +79,7 @@ DisplayConfigService ─────────── display:set-config ─►
 - **Merge per lane** (`buildDisplayLanes`): name, team and year come from timing or API by `config.nameSource`
   (`timingFirst` default, `apiFirst`, `apiOnly`, `timingOnly`), field by field. Timing names left over from the
   previous heat are ignored until they change (ALGE sends the new heat number before the new names; OMEGA sends no
-  names, so names from an earlier source stay unchanged in the timing state). The result of the finish snapshot ignores
+  names and clears leftover ones, so its lanes take the start list). The result of the finish snapshot ignores
   the same names as the live lanes did. Lanes:
   `first_lane`…`first_lane + lanes − 1` of the meeting's location (default 1–8; `0` from the API counts as unset),
   plus any lane with data. Splits are keyed by **metres** for all sources.

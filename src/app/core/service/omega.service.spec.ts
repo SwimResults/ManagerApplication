@@ -129,6 +129,28 @@ describe('OmegaService', () => {
     expect(finished[0].heat.competitors.get(3)!.splits.size).toBe(2);
   });
 
+  it('clears names left over from another source when a new heat comes in', () => {
+    const competitor = timingState.getOrCreateCompetitor(1);
+    competitor.first_name = 'Old';
+    competitor.last_name = 'Name';
+    competitor.team = 'SC Aue';
+    feed(READY_NEXT_HEAT);
+
+    expect(timingState.currentHeatValue.heat).toBe(4);
+    expect(competitor.first_name).toBe('');
+    expect(competitor.last_name).toBe('');
+    expect(competitor.team).toBe('');
+  });
+
+  it('clears leftover names on the start frame of the same heat', () => {
+    feed(SAMPLE_HEAT.slice(0, 1));
+    timingState.mutateCurrentHeat(h => { h.event = 1; h.heat = 3; });
+    timingState.getOrCreateCompetitor(2).first_name = 'Old';
+    feed(SAMPLE_HEAT.slice(1, 3));
+
+    expect(started[0].heat.competitors.get(2)!.first_name).toBe('');
+  });
+
   describe('running time (OSM6 has none, so it is counted locally)', () => {
     let clock: number;
     beforeEach(() => {
