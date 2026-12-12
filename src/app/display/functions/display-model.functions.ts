@@ -57,8 +57,11 @@ export interface DisplayModelInput {
   laneCount?: number;
   /** API data for the timing state's current event/heat. */
   current?: DisplayApiHeat;
-  /** Last finish snapshot (timing) with the API data of its heat. */
-  finish?: {heat: CurrentHeatModel; at: string; api?: DisplayApiHeat};
+  /**
+   * Last finish snapshot (timing) with the API data of its heat, and the timing names that were left over from the
+   * heat before it (ignored, as in the live lanes).
+   */
+  finish?: {heat: CurrentHeatModel; at: string; api?: DisplayApiHeat; staleTimingNames?: Record<number, string>};
   next?: {event: DisplayEvent; heat: DisplayHeatInfo; starts: DisplayStart[]};
   timeline?: DisplayTimeline;
   meetingStatus?: DisplayMeetingStatus;
@@ -328,6 +331,7 @@ export function buildDisplayModel(input: DisplayModelInput): DisplayModel {
     const resultLanes = buildDisplayLanes(snapshot, input.finish.api?.starts ?? [], {
       firstLane, laneCount, nameSource: options.nameSource,
       raceDistance: raceDistanceOf(snapshot, snapshotEvent, true),
+      staleTimingNames: input.finish.staleTimingNames,
       points: pointsContextOf(snapshotEvent, input.meeting),
     });
     result = {
