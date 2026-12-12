@@ -75,10 +75,13 @@ DisplayConfigService ─────────── display:set-config ─►
 - **API data** is cached per meeting: event (`getEventByMeetingAndNumber`, also the whole list for the event order),
   start list per heat (`getStartsByMeetingAndEventAndHeat`), heat count per event (`getEventHeatInfo`). A response
   that arrives after a meeting change is dropped. The **live status** (`LiveService.getLiveStatus`) is polled every
-  30 s for the break scene. No meeting or API errors → the model has timing data only.
+  30 s for the break scene. No meeting or API errors → the model has timing data only. The start list of the timing
+  state's current heat is also published as `currentStarts`, for the names in the live table of the main window.
 - **Merge per lane** (`buildDisplayLanes`): name, team and year come from timing or API by `config.nameSource`
   (`timingFirst` default, `apiFirst`, `apiOnly`, `timingOnly`), field by field. Timing names left over from the
-  previous heat are ignored until they change (ALGE sends the new heat number before the new names). Lanes:
+  previous heat are ignored until they change (ALGE sends the new heat number before the new names; OMEGA sends no
+  names and clears leftover ones, so its lanes take the start list). The result of the finish snapshot ignores
+  the same names as the live lanes did. Lanes:
   `first_lane`…`first_lane + lanes − 1` of the meeting's location (default 1–8; `0` from the API counts as unset),
   plus any lane with data. Splits are keyed by **metres** for all sources.
 - **Finish:** a lane is finished when it has a split at the race distance (timing distance, else API distance; for
