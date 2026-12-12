@@ -33,10 +33,10 @@
             </tr>
         </thead>
         <tbody>
-            @for (competitor of getCompetitorsSorted(currentHeat); track competitor.lane) {
+            @for (competitor of rows; track competitor.lane) {
                 <tr>
                     <td class="lane-col">{{ competitor.lane }}</td>
-                    <td class="name">{{ competitor.first_name + " " + competitor.last_name }}</td>
+                    <td class="name">{{ competitor.name }}</td>
                     <td class="muted">{{ competitor.team }}</td>
                     <td class="num">{{ competitor.lapM || '' }}</td>
                     <td class="num">{{ competitor.lap || '' }}</td>

@@ -1,6 +1,6 @@
 import {inject, Injectable, OnDestroy} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
-import {Subscription, timer} from 'rxjs';
+import {BehaviorSubject, Subscription, timer} from 'rxjs';
 import {EventService, HeatService, LiveService, LiveStatus, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {ElectronService} from '../../core/service/electron.service';
@@ -39,6 +39,7 @@ interface CachedStarts {
 }
 
 const keyOf = (event: number, heat: number) => `${event}/${heat}`;
+const NO_STARTS: DisplayStart[] = [];
 
 // kept here for the existing imports; they live in display-window.functions so core services can use them
 export {isDisplayUrl, isDisplayWindow};
@@ -72,6 +73,10 @@ export class DisplayDataService implements OnDestroy {
   private electron = inject(ElectronService);
   private displayModel = inject(DisplayModelService);
   private displayConfig = inject(DisplayConfigService);
+
+  private currentStartsSubject = new BehaviorSubject<{event: number; heat: number; starts: DisplayStart[]}>({event: 0, heat: 0, starts: NO_STARTS});
+  /** Start list of the timing state's current heat (empty while loading, without a meeting or on errors). */
+  currentStarts = this.currentStartsSubject.asObservable();
 
   /** Build options. `nameSource` follows the display config; sort key/ranking are re-applied per profile by the renderer. */
   options: DisplayBuildOptions = {...DEFAULT_BUILD_OPTIONS};
@@ -332,9 +337,17 @@ export class DisplayDataService implements OnDestroy {
     };
   }
 
+  private publishCurrentStarts(heat: CurrentHeatModel) {
+    const starts = (this.meeting && this.starts.get(keyOf(heat.event, heat.heat))?.starts) || NO_STARTS;
+    const last = this.currentStartsSubject.value;
+    if (last.event === heat.event && last.heat === heat.heat && last.starts === starts) return;
+    this.currentStartsSubject.next({event: heat.event, heat: heat.heat, starts});
+  }
+
   private rebuild() {
     if (!this.started) return;
     const heat = this.timingState.currentHeatValue;
+    this.publishCurrentStarts(heat);
 
     let next: DisplayModelInput['next'];
     if (this.next) {

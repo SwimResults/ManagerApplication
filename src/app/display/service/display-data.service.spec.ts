@@ -207,6 +207,21 @@ describe('DisplayDataService', () => {
     expect(model.result!.lanes[0].name).toBe('Ben Schmidt');
   });
 
+  it('publishes the start list of the current timing heat', () => {
+    let list: {event: number; heat: number; starts: {lane: number; name: string}[]} | undefined;
+    service.currentStarts.subscribe(l => list = l);
+    service.start();
+    selectMeeting();
+    setHeat(1, 1);
+    expect(list).toEqual(jasmine.objectContaining({event: 1, heat: 1, starts: []}));
+
+    startRequests.get('1/1')!.next([start(2, 'Ben Schmidt')]);
+    expect(list!.starts.map(s => [s.lane, s.name])).toEqual([[2, 'Ben Schmidt']]);
+
+    setHeat(1, 2);
+    expect(list).toEqual(jasmine.objectContaining({event: 1, heat: 2, starts: []}));
+  });
+
   it('uses the name source of the display config', async () => {
     const config = TestBed.inject(DisplayConfigService);
     service.start();

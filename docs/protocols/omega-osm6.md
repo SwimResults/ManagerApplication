@@ -103,6 +103,8 @@ The `[LF]` marker from the spec does **not** always appear in real data. The par
 - When the next heat becomes ready, the previous heat is finished automatically.
 - OSM6 carries no names. Athlete names come from the SwimResults start list of the heat. Names still in the timing
   state (from manual timing, ALGE or a restored state) are cleared when a new event/heat arrives and on the start frame.
+  The live table at the bottom of the main window shows the start list names too (`DisplayDataService.currentStarts`,
+  merged by `getLiveTableRows`), with a row for every lane of the start list, before its first time arrives.
 - Per-lane time storage is reset on each heat start frame.
 - OSM6 has no running-time frame, so the running time (`runningTime`, shown by the live display) is counted locally from the receipt of the start frame, updated every 200 ms. It freezes on the finish (Official end or Ready) and is cleared when a Ready for a different heat arrives. It lags the real start by the transmission delay (well under a second). In UNT4 mode the rolling frames set it instead.
 
