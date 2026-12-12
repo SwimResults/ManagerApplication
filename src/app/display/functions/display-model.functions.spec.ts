@@ -244,6 +244,19 @@ describe('display model functions', () => {
       expect(model.result!.lanes.slice(2).every(l => l.empty)).toBeTrue();
     });
 
+    it('ignores timing names left over from the previous heat in the result, like in the live lanes', () => {
+      const snapshot = heat(h => competitor(h, 1, 'Old', 'Name', [[100, 630000]]));
+      const model = buildDisplayModel({
+        version: 3,
+        timing: {heat: snapshot, state: State.READY},
+        current: {event: API_EVENT, starts: [START_1]},
+        staleTimingNames: {1: 'Old Name'},
+        finish: {heat: snapshot, at: '2026-11-29T10:01:00Z', api: {event: API_EVENT, starts: [START_1]}, staleTimingNames: {1: 'Old Name'}},
+      });
+      expect(model.lanes[0].name).toBe('Anna Müller');
+      expect(model.result!.lanes[0].name).toBe('Anna Müller');
+    });
+
     it('keeps the result but leaves phase finished once the next heat is set', () => {
       const snapshot = heat(h => competitor(h, 1, 'Anna', 'Müller', [[100, 630000]]));
       const model = buildDisplayModel({

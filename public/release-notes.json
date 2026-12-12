@@ -1,6 +1,21 @@
 {
   "releases": [
     {
+      "version": "next",
+      "date": null,
+      "summary": {
+        "de": "Fehlerbehebung für die Anzeige: Die Ergebnisliste zeigt wieder die richtigen Namen.",
+        "en": "A fix for the display: the result list shows the right names again."
+      },
+      "items": [
+        {
+          "type": "fixed",
+          "de": "Anzeige: Die sortierte Ergebnisliste zeigte manchmal die Namen aus einem früheren Lauf, obwohl die Live-Tabelle die richtigen Namen hatte. Das trat vor allem mit OMEGA auf. Die Ergebnisliste zeigt jetzt dieselben Namen wie die Live-Tabelle.",
+          "en": "Display: the sorted result list sometimes showed the names from an earlier heat, even though the live table had the right names. This happened mostly with OMEGA. The result list now shows the same names as the live table."
+        }
+      ]
+    },
+    {
       "version": "1.0.1",
       "date": "2026-12-11",
       "summary": {

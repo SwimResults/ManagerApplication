@@ -93,7 +93,7 @@ export class DisplayDataService implements OnDestroy {
   private currentKey = '';
   private lastTimingNames: Record<number, string> = {};
   private staleTimingNames: Record<number, string> = {};
-  private finish?: {heat: CurrentHeatModel; at: string};
+  private finish?: {heat: CurrentHeatModel; at: string; staleTimingNames: Record<number, string>};
   private timeline: DisplayTimeline = {};
   private meetingStatus?: DisplayMeetingStatus;
   private liveStatusSubscription?: Subscription;
@@ -117,7 +117,9 @@ export class DisplayDataService implements OnDestroy {
       this.rebuild();
     }));
     this.subscriptions.add(this.timingState.heatFinished.subscribe(e => {
-      this.finish = {heat: e.heat, at: e.at};
+      // The result uses the names the live lanes showed: names left over from the previous heat stay ignored.
+      const sameHeat = keyOf(e.heat.event, e.heat.heat) === this.currentKey;
+      this.finish = {heat: e.heat, at: e.at, staleTimingNames: sameHeat ? {...this.staleTimingNames} : {}};
       this.timeline = {...this.timeline, finishedAt: e.at};
       this.ensureHeat(e.heat.event, e.heat.heat);
       this.rebuild();
