@@ -10,8 +10,8 @@
       "items": [
         {
           "type": "fixed",
-          "de": "Anzeige: Die sortierte Ergebnisliste zeigte manchmal die Namen aus einem früheren Lauf, obwohl die Live-Tabelle die richtigen Namen hatte. Das trat vor allem mit OMEGA auf. Die Ergebnisliste zeigt jetzt dieselben Namen wie die Live-Tabelle.",
-          "en": "Display: the sorted result list sometimes showed the names from an earlier heat, even though the live table had the right names. This happened mostly with OMEGA. The result list now shows the same names as the live table."
+          "de": "Anzeige: Die sortierte Ergebnisliste zeigte mit OMEGA manchmal die Namen aus einem früheren Lauf, obwohl die Live-Tabelle der Anzeige die richtigen Namen hatte. Mit OMEGA kommen die Namen jetzt immer aus der Startliste von SwimResults, und alte Namen aus einem früheren Lauf werden beim nächsten Lauf entfernt.",
+          "en": "Display: with OMEGA, the sorted result list sometimes showed the names from an earlier heat, even though the display's live table had the right names. With OMEGA, names now always come from the SwimResults start list, and old names from an earlier heat are removed when the next heat comes in."
         }
       ]
     },
