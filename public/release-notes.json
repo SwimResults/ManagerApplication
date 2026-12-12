@@ -4,10 +4,15 @@
       "version": "next",
       "date": null,
       "summary": {
-        "de": "Fehlerbehebung für die Anzeige: Die Ergebnisliste zeigt wieder die richtigen Namen.",
-        "en": "A fix for the display: the result list shows the right names again."
+        "de": "Die Anzeige und die Live-Tabelle zeigen mit OMEGA die richtigen Namen aus der Startliste.",
+        "en": "With OMEGA, the display and the live table show the right names from the start list."
       },
       "items": [
+        {
+          "type": "improved",
+          "de": "Live-Tabelle unten im Hauptfenster: Mit OMEGA stehen dort jetzt die Namen und Vereine aus der Startliste von SwimResults, und jede Bahn der Startliste erscheint schon vor der ersten Zeit. Sendet die Zeitnahme selbst Namen (ALGE, manuelle Zeitnahme), werden weiterhin diese angezeigt.",
+          "en": "Live table at the bottom of the main window: with OMEGA it now shows the names and clubs from the SwimResults start list, and every lane of the start list appears before its first time. If the timing system sends names itself (ALGE, manual timing), those are still shown."
+        },
         {
           "type": "fixed",
           "de": "Anzeige: Die sortierte Ergebnisliste zeigte mit OMEGA manchmal die Namen aus einem früheren Lauf, obwohl die Live-Tabelle der Anzeige die richtigen Namen hatte. Mit OMEGA kommen die Namen jetzt immer aus der Startliste von SwimResults, und alte Namen aus einem früheren Lauf werden beim nächsten Lauf entfernt.",
