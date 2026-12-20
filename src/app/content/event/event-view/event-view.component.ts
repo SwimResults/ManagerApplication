@@ -187,7 +187,11 @@ export class EventViewComponent implements OnInit, OnDestroy {
 
                                     return aS.getResultMilliseconds() - bS.getResultMilliseconds();
                                 })
-
+                            } else if (age.starts) {
+                                // a disqualification set after the import keeps no place
+                                for (const start of age.starts) {
+                                    if (new StartImpl(start).disqualification.reason) start.rank = 0;
+                                }
                             }
                             this.resultStarts.push(age)
                         }
