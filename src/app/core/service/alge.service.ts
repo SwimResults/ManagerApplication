@@ -4,6 +4,7 @@ import {Competitor, CurrentHeatModel} from '../model/current-heat.model';
 import {ConnectionState, State} from '../model/state.model';
 import {ImportService} from './import.service';
 import {TimingStateService} from './timing-state.service';
+import {isDisplayWindow} from '../../display/functions/display-window.functions';
 
 @Injectable({
   providedIn: 'root'
@@ -32,7 +33,12 @@ export class AlgeService {
     this.currentHeat = this.timingStateService.currentHeat;
     this.state = this.timingStateService.state;
     this.setupTimeoutCheck();
-    this.setupIpcSync();
+    if (this.isElectron()) {
+      const ipcRenderer = this.getIpcRenderer();
+      if (ipcRenderer) {
+        this.connectIpc(ipcRenderer, !isDisplayWindow());
+      }
+    }
   }
 
   sendMessage(msg: string) {
@@ -202,79 +208,67 @@ export class AlgeService {
     });
   }
 
-  // IPC Synchronization - NEW REQUEST-RESPONSE PATTERN
-  // Only listen for state change notifications and query the main process for data
+  // IPC synchronisation of the timing state between windows (see docs/ipc-communication.md).
+  // One writer: the main window parses the timing data and sends every change to the main process, which passes it
+  // on to the other windows. Display windows only take it. If a display window wrote too, an older copy of the heat
+  // (it is always one IPC round trip behind) could overwrite lane times that had just arrived.
 
-  private setupIpcSync() {
-    if (!this.isElectron()) {
+  /**
+   * Connects this window's timing state to the main process. `primary`: this window does the timing (the main
+   * window); otherwise it is a display window that only follows.
+   */
+  connectIpc(ipcRenderer: any, primary: boolean) {
+    if (primary) {
+      // After a reload, first pick up what main still has (unless timing data arrives in the meantime), then start
+      // writing. Writing first would replace main's heat with this window's empty one before the read.
+      void this.fetchInitialStateFromMain(ipcRenderer, true).finally(() => this.writeToMain(ipcRenderer));
       return;
     }
 
-    const ipcRenderer = this.getIpcRenderer();
-    if (!ipcRenderer) {
-      return;
-    }
+    // Main sends each change with its value, in order; taking the value directly (instead of reading it back with
+    // alge:get-*) keeps a later answer from replacing a newer heat.
+    ipcRenderer.on('alge:state-changed:heat', (_event: any, heat: any) => {
+      this.receivedFromMain = true;
+      this.ngZone.run(() => this.timingStateService.setCurrentHeat(this.deserializeHeat(heat ?? {})));
+    });
+    ipcRenderer.on('alge:state-changed:state', (_event: any, state: any) => {
+      this.receivedFromMain = true;
+      this.ngZone.run(() => this.timingStateService.setState(state));
+    });
+    ipcRenderer.on('alge:state-changed:alge-state', (_event: any, algeState: any) => {
+      this.ngZone.run(() => this.algeStateSubject.next(algeState));
+    });
+    ipcRenderer.on('alge:state-changed:udp-active', (_event: any, active: any) => {
+      this.ngZone.run(() => this.udpActiveSubject.next(active));
+    });
 
-    // OUTGOING: Send state updates to main process (for initial sync only)
+    // a newly opened display window shows the current state at once
+    void this.fetchInitialStateFromMain(ipcRenderer, false);
+  }
+
+  /** Main window: send every change of the timing state to the main process. */
+  private writeToMain(ipcRenderer: any) {
     this.currentHeat.subscribe(heat => {
       this.sendStateUpdateToMain('alge:update-current-heat', this.serializeHeat(heat), ipcRenderer);
     });
-
     this.state.subscribe(state => {
       this.sendStateUpdateToMain('alge:update-state', state, ipcRenderer);
     });
-
     this.algeState.subscribe(algeState => {
       this.sendStateUpdateToMain('alge:update-alge-state', algeState, ipcRenderer);
     });
-
     this.udpActive.subscribe(active => {
       this.sendStateUpdateToMain('alge:update-udp-active', active, ipcRenderer);
     });
-
-    // INCOMING: Listen for state change notifications from main process
-    // When state changes, query the main process for the latest data
-    ipcRenderer.on('alge:state-changed:heat', async () => {
-      console.log('[AlgeService] Heat changed notification, querying main process');
-      try {
-        const latestHeat = await ipcRenderer.invoke('alge:get-current-heat');
-        this.ngZone.run(() => {
-          this.timingStateService.setCurrentHeat(this.deserializeHeat(latestHeat));
-        });
-      } catch (error) {
-        console.error('[AlgeService] Error fetching latest heat:', error);
-      }
-    });
-
-    ipcRenderer.on('alge:state-changed:state', (event: any, state: any) => {
-      console.log('[AlgeService] State changed:', state);
-      this.ngZone.run(() => {
-        this.timingStateService.setState(state);
-      });
-    });
-
-    ipcRenderer.on('alge:state-changed:alge-state', (event: any, algeState: any) => {
-      console.log('[AlgeService] Alge state changed:', algeState);
-      this.ngZone.run(() => {
-        this.algeStateSubject.next(algeState);
-      });
-    });
-
-    ipcRenderer.on('alge:state-changed:udp-active', (event: any, active: any) => {
-      console.log('[AlgeService] UDP active changed:', active);
-      this.ngZone.run(() => {
-        this.udpActiveSubject.next(active);
-      });
-    });
-
-    // Fetch initial state from main process on startup
-    // This ensures secondary windows (like display window) get current state immediately
-    this.fetchInitialStateFromMain(ipcRenderer);
   }
 
-  private async fetchInitialStateFromMain(ipcRenderer: any) {
+  /** Set once a display window got a change from main; its startup read is older then and is dropped. */
+  private receivedFromMain = false;
+
+  private async fetchInitialStateFromMain(ipcRenderer: any, primary: boolean) {
+    const heatBefore = this.timingStateService.currentHeatValue;
+    const stateBefore = this.timingStateService.stateValue;
     try {
-      console.log('[AlgeService] Fetching initial state from main process');
       const [initialHeat, initialState, initialAlgeState, initialUdpActive] = await Promise.all([
         ipcRenderer.invoke('alge:get-current-heat'),
         ipcRenderer.invoke('alge:get-state'),
@@ -282,26 +276,38 @@ export class AlgeService {
         ipcRenderer.invoke('alge:get-udp-active')
       ]);
 
-      // Run all state updates inside NgZone to trigger change detection
+      // Primary: only if no timing data has changed the heat or state since the read started.
+      // Display window: only if no newer change has arrived from main in the meantime.
+      const untouched = primary
+        ? this.timingStateService.currentHeatValue === heatBefore
+          && this.isEmptyHeat(heatBefore)
+          && this.timingStateService.stateValue === stateBefore
+        : !this.receivedFromMain;
+      if (!untouched) {
+        return;
+      }
+
       this.ngZone.run(() => {
-          if (initialHeat && Object.keys(initialHeat).length > 0) {
-            this.timingStateService.setCurrentHeat(this.deserializeHeat(initialHeat));
+        if (initialHeat && Object.keys(initialHeat).length > 0) {
+          this.timingStateService.setCurrentHeat(this.deserializeHeat(initialHeat));
         }
         if (initialState) {
-            this.timingStateService.setState(initialState);
+          this.timingStateService.setState(initialState);
         }
-        if (initialAlgeState) {
+        if (!primary && initialAlgeState) {
           this.algeStateSubject.next(initialAlgeState);
         }
-        if (initialUdpActive !== undefined) {
+        if (!primary && initialUdpActive !== undefined) {
           this.udpActiveSubject.next(initialUdpActive);
         }
       });
-
-      console.log('[AlgeService] Initial state fetched from main process');
     } catch (error) {
       console.warn('[AlgeService] Error fetching initial state:', error);
     }
+  }
+
+  private isEmptyHeat(heat: CurrentHeatModel): boolean {
+    return !heat.event && !heat.heat && heat.competitors.size === 0 && heat.runningTime < 0;
   }
 
   private isElectron(): boolean {

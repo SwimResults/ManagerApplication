@@ -120,7 +120,7 @@ any number, any screen, also pixel-exact for LED walls) only render it with thei
 compute their scene (live → results → next heat, breaks) themselves; only manual scene pins are shared. Profiles are
 edited on `#/display-setup`. Everything about it: [display.md](display.md).
 
-**Timing state in other windows:** the renderer sends `alge:update-*` to main. Main stores the value and broadcasts `alge:state-changed:*`, and every window re-reads with `alge:get-*`. Details: [ipc-communication.md](ipc-communication.md).
+**Timing state in other windows:** only the main window writes it: it sends `alge:update-*` to main, main stores the value and sends `alge:state-changed:*` with the value to the other windows (not back to the sender). Display windows only follow. Details: [ipc-communication.md](ipc-communication.md).
 
 ## Meeting settings sync
 
@@ -160,7 +160,7 @@ badge and conflict notice on its page.
 | --- | --- |
 | `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `display:embed-images`, `lineup-rules:get`, `lineup-rules:set`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
 | `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `display:update-model` (deduped by `version`) |
-| main → renderer | `alge:state-changed:<type>`, `display:model-changed`, `display:config-changed` and `display:scene-changed` and `lineup-rules:changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error`, `omega-settings:changed`, `serial-out:status`, `omega-output:settings-changed` |
+| main → renderer | `alge:state-changed:<type>` (with the value, to all windows except the sender), `display:model-changed`, `display:config-changed` and `display:scene-changed` and `lineup-rules:changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error`, `omega-settings:changed`, `serial-out:status`, `omega-output:settings-changed` |
 
 When you add a channel, update both sides and this table.
 

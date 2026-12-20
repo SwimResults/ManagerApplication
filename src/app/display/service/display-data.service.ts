@@ -1,6 +1,6 @@
 import {inject, Injectable, OnDestroy} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
-import {Subscription, timer} from 'rxjs';
+import {BehaviorSubject, Subscription, timer} from 'rxjs';
 import {EventService, HeatService, LiveService, LiveStatus, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {ElectronService} from '../../core/service/electron.service';
@@ -11,6 +11,7 @@ import {
   eventsAfter, nextHeatInEvent, plannedStartOf, toDisplayEvent, toDisplayMeeting, toDisplayStart, Translator
 } from '../functions/display-model.functions';
 import {DisplayModelService} from './display-model.service';
+import {isDisplayUrl, isDisplayWindow} from '../functions/display-window.functions';
 import {DisplayConfigService} from './display-config.service';
 import {DisplayMeetingStatus, DisplayTimeline} from '../model/display-model';
 
@@ -38,16 +39,10 @@ interface CachedStarts {
 }
 
 const keyOf = (event: number, heat: number) => `${event}/${heat}`;
+const NO_STARTS: DisplayStart[] = [];
 
-/** Router URL of a display window: `/display`, `/display/<profile>`, with query; not `/display-setup`. */
-export function isDisplayUrl(url: string): boolean {
-  return /^\/display(\/|\?|$)/.test(url);
-}
-
-/** True in a display window (main.js loads it with `#/display` in the URL). */
-export function isDisplayWindow(): boolean {
-  return isDisplayUrl(window.location.hash.replace(/^#/, ''));
-}
+// kept here for the existing imports; they live in display-window.functions so core services can use them
+export {isDisplayUrl, isDisplayWindow};
 
 function timingNames(heat: CurrentHeatModel): Record<number, string> {
   const names: Record<number, string> = {};
@@ -79,6 +74,10 @@ export class DisplayDataService implements OnDestroy {
   private displayModel = inject(DisplayModelService);
   private displayConfig = inject(DisplayConfigService);
 
+  private currentStartsSubject = new BehaviorSubject<{event: number; heat: number; starts: DisplayStart[]}>({event: 0, heat: 0, starts: NO_STARTS});
+  /** Start list of the timing state's current heat (empty while loading, without a meeting or on errors). */
+  currentStarts = this.currentStartsSubject.asObservable();
+
   /** Build options. `nameSource` follows the display config; sort key/ranking are re-applied per profile by the renderer. */
   options: DisplayBuildOptions = {...DEFAULT_BUILD_OPTIONS};
 
@@ -99,7 +98,7 @@ export class DisplayDataService implements OnDestroy {
   private currentKey = '';
   private lastTimingNames: Record<number, string> = {};
   private staleTimingNames: Record<number, string> = {};
-  private finish?: {heat: CurrentHeatModel; at: string};
+  private finish?: {heat: CurrentHeatModel; at: string; staleTimingNames: Record<number, string>};
   private timeline: DisplayTimeline = {};
   private meetingStatus?: DisplayMeetingStatus;
   private liveStatusSubscription?: Subscription;
@@ -123,7 +122,9 @@ export class DisplayDataService implements OnDestroy {
       this.rebuild();
     }));
     this.subscriptions.add(this.timingState.heatFinished.subscribe(e => {
-      this.finish = {heat: e.heat, at: e.at};
+      // The result uses the names the live lanes showed: names left over from the previous heat stay ignored.
+      const sameHeat = keyOf(e.heat.event, e.heat.heat) === this.currentKey;
+      this.finish = {heat: e.heat, at: e.at, staleTimingNames: sameHeat ? {...this.staleTimingNames} : {}};
       this.timeline = {...this.timeline, finishedAt: e.at};
       this.ensureHeat(e.heat.event, e.heat.heat);
       this.rebuild();
@@ -336,9 +337,17 @@ export class DisplayDataService implements OnDestroy {
     };
   }
 
+  private publishCurrentStarts(heat: CurrentHeatModel) {
+    const starts = (this.meeting && this.starts.get(keyOf(heat.event, heat.heat))?.starts) || NO_STARTS;
+    const last = this.currentStartsSubject.value;
+    if (last.event === heat.event && last.heat === heat.heat && last.starts === starts) return;
+    this.currentStartsSubject.next({event: heat.event, heat: heat.heat, starts});
+  }
+
   private rebuild() {
     if (!this.started) return;
     const heat = this.timingState.currentHeatValue;
+    this.publishCurrentStarts(heat);
 
     let next: DisplayModelInput['next'];
     if (this.next) {

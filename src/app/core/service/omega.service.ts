@@ -8,6 +8,7 @@ import {SerialComService, SerialConnectionStatus, SerialMessage, SerialPortConfi
 import {TimingStateService} from './timing-state.service';
 import {OmegaLivetimingSettings, OmegaLivetimingSettingsImpl, OmegaParserMode} from '../model/omega-livetiming-settings.model';
 import {millisecondsToAlgeTime} from '../function/manual-timing.functions';
+import {isDisplayWindow} from '../../display/functions/display-window.functions';
 
 interface OSM6Part1Frame {
   messageType: string;
@@ -102,6 +103,10 @@ export class OmegaService {
     });
 
     this.serialMessageSubscription = this.serialComService.messages.subscribe(message => {
+      // Serial frames reach every window, but only the main window times; display windows get the heat from it.
+      if (this.electronService.isElectron && isDisplayWindow()) {
+        return;
+      }
       this.processSerialMessage(message);
     });
   }
@@ -277,6 +282,7 @@ export class OmegaService {
         }
 
         this.timingStateService.mutateCurrentHeat(heat => {
+          if (heat.event !== frame.event || heat.heat !== frame.heat) this.clearNames(heat);
           heat.event = frame.event;
           heat.heat = frame.heat;
           heat.runningTime = -1;
@@ -455,6 +461,7 @@ export class OmegaService {
 
   private applyHeatMetadata(frame: OSM6Part1Frame) {
     this.timingStateService.mutateCurrentHeat(heat => {
+      if (heat.event !== frame.event || heat.heat !== frame.heat) this.clearNames(heat);
       heat.event = frame.event;
       heat.heat = frame.heat;
       if (frame.lapNumber > 0) {
@@ -467,6 +474,7 @@ export class OmegaService {
     this.messageSubject.next('OMEGA: start signal received, resetting heat times');
     this.pendingFinishAfterPart2 = false;
     this.timingStateService.setState(State.RUNNING);
+    this.clearNames(this.timingStateService.currentHeatValue);
     this.timingStateService.currentHeatValue.competitors.forEach(competitor => {
       competitor.splits = new Map<number, number>();
       competitor.lap = 0;
@@ -503,6 +511,19 @@ export class OmegaService {
     });
     this.importService.stopHeat(this.timingStateService.currentHeatValue.event, this.timingStateService.currentHeatValue.heat);
     this.timingStateService.setCurrentHeat(this.timingStateService.currentHeatValue);
+  }
+
+  /**
+   * OMEGA sends only event and heat; the names come from the SwimResults start list. Names still in the timing state
+   * (from manual timing, ALGE or a restored state) belong to another heat, so they are removed.
+   */
+  private clearNames(heat: CurrentHeatModel) {
+    heat.competitors.forEach(competitor => {
+      competitor.first_name = '';
+      competitor.last_name = '';
+      competitor.team = '';
+      competitor.year = undefined;
+    });
   }
 
   private startRunningClock() {

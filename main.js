@@ -838,10 +838,13 @@ function writeSerialOutput(bytes) {
 }
 
 // Notify all windows that state changed
-function broadcastStateChange(changeType, data) {
-  console.log(`[MainProcess] State changed: ${changeType}`, data);
+// Not to the sender: it already has the value. Sending it back made the main window replace its heat with an older
+// copy, which lost lane times that had arrived in between.
+function broadcastStateChange(changeType, data, sender) {
   BrowserWindow.getAllWindows().forEach(window => {
-    window.webContents.send(`alge:state-changed:${changeType}`, data);
+    if (window.webContents !== sender) {
+      window.webContents.send(`alge:state-changed:${changeType}`, data);
+    }
   });
 }
 
@@ -1258,7 +1261,7 @@ ipcMain.handle('serial-out:close', async () => closeSerialOutput())
 ipcMain.handle('serial-out:write', async (event, bytes) => writeSerialOutput(bytes))
 
 // === MAIN PROCESS UPDATES STATE ===
-// These are called by the main window when UDP data arrives
+// Only the main window sends these (it parses the timing data); display windows follow.
 // Only broadcast if the value actually changed
 
 ipcMain.on('alge:update-current-heat', (event, heat) => {
@@ -1269,7 +1272,7 @@ ipcMain.on('alge:update-current-heat', (event, heat) => {
     if (heatChanged) {
         console.log('[MainProcess] Updating current heat:', heat.heat, heat.event);
         sharedState.currentHeat = heat;
-        broadcastStateChange('heat', heat);
+        broadcastStateChange('heat', heat, event.sender);
     }
 });
 
@@ -1277,7 +1280,7 @@ ipcMain.on('alge:update-state', (event, state) => {
     if (sharedState.state !== state) {
         console.log('[MainProcess] Updating state:', state);
         sharedState.state = state;
-        broadcastStateChange('state', state);
+        broadcastStateChange('state', state, event.sender);
     }
 });
 
@@ -1285,7 +1288,7 @@ ipcMain.on('alge:update-alge-state', (event, algeState) => {
     if (sharedState.algeState !== algeState) {
         console.log('[MainProcess] Updating alge state:', algeState);
         sharedState.algeState = algeState;
-        broadcastStateChange('alge-state', algeState);
+        broadcastStateChange('alge-state', algeState, event.sender);
     }
 });
 
@@ -1293,7 +1296,7 @@ ipcMain.on('alge:update-udp-active', (event, active) => {
     if (sharedState.udpActive !== active) {
         console.log('[MainProcess] Updating UDP active:', active);
         sharedState.udpActive = active;
-        broadcastStateChange('udp-active', active);
+        broadcastStateChange('udp-active', active, event.sender);
     }
 });
 

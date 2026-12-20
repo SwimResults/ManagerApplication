@@ -187,6 +187,41 @@ describe('DisplayDataService', () => {
     expect(model.result).toBeUndefined();
   });
 
+  it('shows the start list names in the result when the timing keeps the names of an earlier heat (OMEGA)', () => {
+    service.start();
+    selectMeeting();
+    setHeat(1, 1, {1: 'Old Name'});
+    // OMEGA sends no names: the competitors keep theirs, only the heat number changes
+    timing.mutateCurrentHeat(h => h.heat = 2);
+    startRequests.get('1/2')!.next([start(1, 'Ben Schmidt')]);
+    timing.setState(State.RUNNING);
+    timing.emitHeatStarted('omega');
+    timing.getOrCreateCompetitor(1).splits.set(100, 650000);
+    timing.emitHeatFinished('omega');
+    timing.currentHeatValue.competitors.forEach(c => c.splits.clear());
+    timing.setState(State.READY);
+    timing.setCurrentHeat(timing.currentHeatValue);
+
+    expect(model.lanes[0].name).toBe('Ben Schmidt');
+    expect(model.result!.heat).toBe(2);
+    expect(model.result!.lanes[0].name).toBe('Ben Schmidt');
+  });
+
+  it('publishes the start list of the current timing heat', () => {
+    let list: {event: number; heat: number; starts: {lane: number; name: string}[]} | undefined;
+    service.currentStarts.subscribe(l => list = l);
+    service.start();
+    selectMeeting();
+    setHeat(1, 1);
+    expect(list).toEqual(jasmine.objectContaining({event: 1, heat: 1, starts: []}));
+
+    startRequests.get('1/1')!.next([start(2, 'Ben Schmidt')]);
+    expect(list!.starts.map(s => [s.lane, s.name])).toEqual([[2, 'Ben Schmidt']]);
+
+    setHeat(1, 2);
+    expect(list).toEqual(jasmine.objectContaining({event: 1, heat: 2, starts: []}));
+  });
+
   it('uses the name source of the display config', async () => {
     const config = TestBed.inject(DisplayConfigService);
     service.start();

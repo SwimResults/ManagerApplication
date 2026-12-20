@@ -2,6 +2,16 @@
 
 import {WindowAssignment} from '../model/display-profile';
 
+/** Router URL of a display window: `/display`, `/display/<profile>`, with query; not `/display-setup`. */
+export function isDisplayUrl(url: string): boolean {
+  return /^\/display(\/|\?|$)/.test(url);
+}
+
+/** True in a display window (main.js loads it with `#/display` in the URL). */
+export function isDisplayWindow(): boolean {
+  return isDisplayUrl(window.location.hash.replace(/^#/, ''));
+}
+
 export interface DisplayScreen {
   id: number;
   /** 1-based, as shown by "identify screens". */

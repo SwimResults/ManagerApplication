@@ -41,3 +41,40 @@ export function getCompetitorsSorted(heat: CurrentHeatModel): Competitor[] {
         return a.lane - b.lane;
     });
 }
+
+/** A start list entry of the current heat, for the names in the live table. */
+export interface LiveTableStart {
+    lane: number;
+    name: string;
+    team?: string;
+}
+
+export interface LiveTableRow {
+    lane: number;
+    name: string;
+    team: string;
+    lap: number;
+    lapM: number;
+    splits: Map<number, number>;
+}
+
+/**
+ * Rows of the live table: every lane with timing data or a start, in lane order. Name and team from the timing
+ * system if it sends them (ALGE, manual timing), else from the SwimResults start list (OMEGA sends no names).
+ */
+export function getLiveTableRows(heat: CurrentHeatModel, starts: LiveTableStart[]): LiveTableRow[] {
+    const lanes = new Set<number>([...(heat.competitors?.keys() ?? []), ...starts.map(s => s.lane)]);
+    return [...lanes].sort((a, b) => a - b).map(lane => {
+        const competitor = heat.competitors?.get(lane);
+        const start = starts.find(s => s.lane === lane);
+        const timingName = `${competitor?.first_name ?? ''} ${competitor?.last_name ?? ''}`.trim();
+        return {
+            lane,
+            name: timingName || start?.name || '',
+            team: (timingName ? competitor?.team?.trim() : '') || start?.team || '',
+            lap: competitor?.lap ?? 0,
+            lapM: competitor?.lapM ?? 0,
+            splits: competitor?.splits ?? new Map<number, number>(),
+        };
+    });
+}
