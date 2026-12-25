@@ -24,7 +24,7 @@
         "make-win32": "electron-forge make --platform win32",
         "make-mac": "electron-forge make --platform darwin --arch universal",
         "release-notes:check": "node scripts/release-notes.js check",
-        "test:scripts": "node --test scripts/release-notes.test.js scripts/ci-version.test.js"
+        "test:scripts": "node --test scripts/release-notes.test.js scripts/ci-version.test.js electron/main-process.test.js"
     },
     "private": true,
     "dependencies": {

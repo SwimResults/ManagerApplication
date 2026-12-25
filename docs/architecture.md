@@ -128,6 +128,11 @@ Express rewrites `/auth` → `/#/auth?...` and `/auth/logout` → `/#/auth/logou
 - **Switched off:** while live timing is off, nothing is sent and nothing new is collected.
 - **UI:** `sr-timing-queue` on the three live timing pages and an entry in the status bar, only if something is stuck or refused.
 
+### Keeping the computer awake
+
+Main blocks sleep ([`electron/sleep-blocker.js`](../electron/sleep-blocker.js)) while live timing, the ALGE UDP listener or the
+OMEGA port is on. With an open display window the screens stay on too.
+
 ### Automatic import
 
 [`FileWatcherService`](../src/app/core/service/file-watcher.service.ts) checks the file every 5 seconds and imports a change once
@@ -179,12 +184,21 @@ the meeting's managers), so the organisers can change them on another PC.
 To add a kind: implement `SyncableKind` in the owning service, register it in `AppComponent`, and put the status
 badge and conflict notice on its page.
 
+## Start and settings file
+
+- **One running SRM** (`requestSingleInstanceLock`): starting it again shows the window of the first one.
+- **Port 3000** is fixed, because the login only accepts this address. If it's in use, a message offers to try again. The
+  server starts once; opening the window again (macOS Dock) uses the same one.
+- **`settings.json`** is written via a temp file, with a copy in `settings.json.bak`
+  ([`electron/json-store.js`](../electron/json-store.js)). A broken file is replaced by the copy and kept as `settings.json.broken-<time>`.
+- The modules in `electron/` don't need Electron and are tested in `electron/main-process.test.js` (`npm run test:scripts`).
+
 ## IPC channels (`main.js`)
 
 | Kind | Channels |
 | --- | --- |
 | `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `display:embed-images`, `lineup-rules:get`, `lineup-rules:set`, `timing-queue:get`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
-| `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `timing-queue:set`, `display:update-model` (deduped by `version`) |
+| `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `timing-queue:set`, `live-timing:active`, `display:update-model` (deduped by `version`) |
 | main → renderer | `alge:state-changed:<type>` (with the value, to all windows except the sender), `display:model-changed`, `display:config-changed` and `display:scene-changed` and `lineup-rules:changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error`, `omega-settings:changed`, `serial-out:status`, `omega-output:settings-changed` |
 
 When you add a channel, update both sides and this table.

@@ -1,5 +1,6 @@
 import {Injectable, NgZone} from '@angular/core';
 import {BehaviorSubject, interval, Observable, ReplaySubject, Subject, Subscription, switchMap, timer} from 'rxjs';
+import {MAX_LOG_MESSAGES} from '../function/live-timing.functions';
 import {CurrentHeatModel} from '../model/current-heat.model';
 import {ConnectionState, State} from '../model/state.model';
 import {ElectronService} from './electron.service';
@@ -45,7 +46,7 @@ export class OmegaService {
   // Every write is broadcast to all windows over IPC, so keep this coarse (same as manual timing).
   private static readonly RUNNING_TIME_PUSH_MS = 200;
 
-  private messageSubject = new ReplaySubject<string>();
+  private messageSubject = new ReplaySubject<string>(MAX_LOG_MESSAGES);
   message = this.messageSubject.asObservable();
 
   private omegaStateSubject = new BehaviorSubject<ConnectionState>(ConnectionState.DISCONNECTED);
