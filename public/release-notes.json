@@ -23,6 +23,26 @@
           "type": "fixed",
           "de": "Automatischer Import: Ein fehlgeschlagener Import wird jetzt wiederholt, und Änderungen während eines laufenden Imports gehen nicht mehr verloren. Eine Datei wird erst importiert, wenn das andere Programm sie fertig geschrieben hat. Neben dem Schalter steht, ob der letzte Import geklappt hat.",
           "en": "Automatic import: a failed import is now tried again, and changes during a running import are no longer missed. A file is only imported once the other program has finished writing it. Next to the switch you can see whether the last import worked."
+        },
+        {
+          "type": "improved",
+          "de": "Der Computer geht nicht mehr in den Ruhezustand, solange die Live-Zeitnahme läuft oder eine Anzeige geöffnet ist. Bei geöffneter Anzeige bleiben auch die Bildschirme an.",
+          "en": "The computer no longer goes to sleep while live timing is running or a display is open. With an open display the screens stay on too."
+        },
+        {
+          "type": "fixed",
+          "de": "Wird SwimResults Manager ein zweites Mal gestartet, erscheint jetzt das bereits geöffnete Fenster. Blockiert ein anderes Programm den Start, sagt eine Meldung, was zu tun ist.",
+          "en": "Starting SwimResults Manager a second time now shows the window that is already open. If another program blocks the start, a message says what to do."
+        },
+        {
+          "type": "fixed",
+          "de": "Einstellungen gehen nicht mehr verloren, wenn der Computer beim Speichern abstürzt oder der Strom ausfällt.",
+          "en": "Settings are no longer lost if the computer crashes or loses power while saving."
+        },
+        {
+          "type": "fixed",
+          "de": "Das Protokoll der Zeitnahme behält nur noch die letzten 500 Meldungen, damit das Programm an langen Tagen nicht immer mehr Speicher braucht.",
+          "en": "The timing log only keeps the last 500 messages, so the program no longer needs more and more memory on long days."
         }
       ]
     },

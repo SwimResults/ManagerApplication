@@ -205,4 +205,16 @@ describe('TimingQueueService', () => {
         expect(names()).toEqual(['L1', 'L3']);
         expect(file.waiting).toEqual([]);
     }));
+
+    it('tells main whether live timing is active, off at the start', () => {
+        const active: boolean[] = [];
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({providers: [{provide: TIMING_QUEUE_STORE, useValue: {
+            load: () => Promise.resolve(null), save: () => undefined, setActive: (a: boolean) => active.push(a)
+        }}]});
+        const service = TestBed.inject(TimingQueueService);
+        service.setActive(true);
+        service.setActive(false);
+        expect(active).toEqual([false, true, false]);
+    });
 });

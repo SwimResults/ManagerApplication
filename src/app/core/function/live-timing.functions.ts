@@ -1,6 +1,9 @@
 import {ConnectionState, State} from '../model/state.model';
 import {Competitor, CurrentHeatModel} from '../model/current-heat.model';
 
+/** The log of timing messages keeps only the last ones, else it grows all day. */
+export const MAX_LOG_MESSAGES = 500;
+
 export function getClassForState(state: State): string {
     switch (state) {
         case State.NOT_RUNNING:

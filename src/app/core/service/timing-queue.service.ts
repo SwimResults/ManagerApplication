@@ -39,6 +39,8 @@ export interface TimingResult {
 export interface TimingQueueStore {
     load(): Promise<unknown>;
     save(content: {waiting: TimingRequest[], failed: TimingRequest[]}): void;
+    /** Main keeps the computer awake while live timing is active. */
+    setActive?(active: boolean): void;
 }
 
 /** Keeps the queue in a file of the main process (main.js). Null in the browser and in display windows. */
@@ -50,6 +52,7 @@ export const TIMING_QUEUE_STORE = new InjectionToken<TimingQueueStore | null>('T
         return {
             load: () => electron.ipcRenderer.invoke('timing-queue:get'),
             save: content => electron.ipcRenderer.send('timing-queue:set', content),
+            setActive: active => electron.ipcRenderer.send('live-timing:active', active),
         };
     }
 });
@@ -86,6 +89,7 @@ export class TimingQueueService {
     readonly result = this.resultSubject.asObservable();
 
     constructor() {
+        this.store?.setActive?.(false); // after a reload live timing is off
         void this.load();
         window.addEventListener('online', () => this.retryNow());
     }
@@ -98,6 +102,7 @@ export class TimingQueueService {
     /** Nothing is sent while live timing is switched off; waiting requests stay. */
     setActive(active: boolean) {
         this.active = active;
+        this.store?.setActive?.(active);
         this.publish();
         this.retryNow();
     }

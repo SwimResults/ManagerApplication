@@ -1,8 +1,11 @@
-const {app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme, screen} = require('electron/main')
+const {app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme, powerSaveBlocker, screen} = require('electron/main')
 const path = require('node:path')
 const fs = require('node:fs')
 const dgram = require('node:dgram')
 const express = require('express')
+const {SettingsStore, writeJsonAtomic} = require('./electron/json-store')
+const {SleepBlocker} = require('./electron/sleep-blocker')
+const {listen, serverErrorTexts} = require('./electron/http-server')
 
 let SerialPort = null
 try {
@@ -62,15 +65,16 @@ function getSettingsPath() {
     return path.join(app.getPath('userData'), SETTINGS_FILE_NAME);
 }
 
+let settingsStore = null;
+
+function getSettingsStore() {
+    settingsStore ??= new SettingsStore(getSettingsPath());
+    return settingsStore;
+}
+
 function readSettingsFile() {
     try {
-        const settingsPath = getSettingsPath();
-        if (!fs.existsSync(settingsPath)) {
-            return {};
-        }
-
-        const raw = fs.readFileSync(settingsPath, 'utf-8');
-        return JSON.parse(raw);
+        return getSettingsStore().read();
     } catch (error) {
         console.warn('[MainProcess] Failed to read settings file:', error);
         return {};
@@ -78,12 +82,7 @@ function readSettingsFile() {
 }
 
 function writeSettingsFile(updater) {
-    const settingsPath = getSettingsPath();
-    const current = readSettingsFile();
-    const next = updater(current) ?? current;
-
-    fs.writeFileSync(settingsPath, JSON.stringify(next, null, 2), 'utf-8');
-    return next;
+    return getSettingsStore().update(updater);
 }
 
 function normalizeOmegaSettings(settings) {
@@ -476,6 +475,7 @@ function updateSerialStatus(partialStatus) {
         ...partialStatus
     }
     broadcastSerialStatus()
+    updateSleepBlocker()
 }
 
 function normalizeSerialConfig(config) {
@@ -875,13 +875,70 @@ function startHttpServer() {
         res.sendFile(path.join(distPath, 'index.html'))
     })
 
-    return new Promise((resolve) => {
-        httpApp.listen(HTTP_PORT, '127.0.0.1', () => {
-            console.log(`HTTP server listening on http://127.0.0.1:${HTTP_PORT}`)
-            resolve()
-        })
+    return listen(httpApp, HTTP_PORT)
+}
+
+let httpServer = null
+let openingMainWindow = false
+let mainWindow = null
+
+/**
+ * Shows the main window, or opens it. The server is started once and stays for the whole run. The port can't change,
+ * because the login (Keycloak) only accepts this address.
+ */
+async function openMainWindow() {
+    if (mainWindow) {
+        if (mainWindow.isMinimized()) mainWindow.restore()
+        mainWindow.show()
+        mainWindow.focus()
+        return
+    }
+    if (openingMainWindow) return
+    openingMainWindow = true
+    try {
+        while (!httpServer) {
+            try {
+                httpServer = await startHttpServer()
+                console.log(`HTTP server listening on http://127.0.0.1:${HTTP_PORT}`)
+            } catch (error) {
+                console.error('[MainProcess] HTTP server could not be started:', error)
+                const texts = serverErrorTexts(error, HTTP_PORT, app.getLocale())
+                const {response} = await dialog.showMessageBox({
+                    type: 'error',
+                    title: texts.title,
+                    message: texts.message,
+                    detail: texts.detail,
+                    buttons: [texts.retry, texts.quit],
+                    defaultId: 0,
+                    cancelId: 1
+                })
+                if (response === 1) {
+                    app.quit()
+                    return
+                }
+            }
+        }
+        createWindow()
+    } finally {
+        openingMainWindow = false
+    }
+}
+
+const sleepBlocker = new SleepBlocker(powerSaveBlocker)
+let liveTimingActive = false
+
+function updateSleepBlocker() {
+    sleepBlocker.update({
+        displayOpen: displayWindows.size > 0,
+        timing: liveTimingActive || sharedState.udpActive || serialState.status.isListening
     })
 }
+
+// the main window tells whether times are sent to SwimResults
+ipcMain.on('live-timing:active', (event, active) => {
+    liveTimingActive = active === true
+    updateSleepBlocker()
+})
 
 function createWindow() {
     console.log('createWindow');
@@ -901,10 +958,16 @@ function createWindow() {
         title: "SwimResults Manager"
     })
 
+    mainWindow = win
     win.loadURL(`http://127.0.0.1:${HTTP_PORT}`)
 
     // the main window builds the display model; without it the displays would freeze, so close them too
     win.on('closed', () => {
+        mainWindow = null
+        // the sending of times and the UDP socket live in this window
+        liveTimingActive = false
+        sharedState.udpActive = false
+        updateSleepBlocker()
         displayWindows.forEach(entry => {
             if (!entry.window.isDestroyed()) entry.window.close();
         });
@@ -954,19 +1017,6 @@ function isDisplayEnvelope(value) {
     return !!value && typeof value === 'object' && value.format === DISPLAY_CONFIG_FORMAT &&
         typeof value.version === 'number' &&
         (Array.isArray(value.profiles) || (!!value.meetings && typeof value.meetings === 'object' && !Array.isArray(value.meetings)));
-}
-
-/** Write via a temp file so a crash never leaves a half-written config. */
-function writeJsonAtomic(filePath, data) {
-    const tmp = `${filePath}.tmp`;
-    const file = fs.openSync(tmp, 'w');
-    try {
-        fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8');
-        fs.fsyncSync(file); // on the disk before the rename, else a power cut can leave an empty file
-    } finally {
-        fs.closeSync(file);
-    }
-    fs.renameSync(tmp, filePath);
 }
 
 /**
@@ -1331,6 +1381,7 @@ ipcMain.on('alge:update-udp-active', (event, active) => {
     if (sharedState.udpActive !== active) {
         console.log('[MainProcess] Updating UDP active:', active);
         sharedState.udpActive = active;
+        updateSleepBlocker();
         broadcastStateChange('udp-active', active, event.sender);
     }
 });
@@ -1455,8 +1506,10 @@ function createDisplayWindow(options = {}) {
         pixel,
         title: common.title
     });
+    updateSleepBlocker();
     window.on('closed', () => {
         displayWindows.delete(id);
+        updateSleepBlocker();
         broadcastToAll('display:windows-changed');
     });
     window.on('moved', () => {
@@ -1541,7 +1594,7 @@ ipcMain.handle('display:identify-screens', async () => {
     return {success: true};
 });
 
-app.whenReady().then(() => {
+function startApp() {
     loadPersistedViewMode();
     loadPersistedTheme();
     loadPersistedOmegaSettings();
@@ -1561,18 +1614,22 @@ app.whenReady().then(() => {
     });
     createApplicationMenu();
 
-    startHttpServer().then(() => {
-        createWindow()
-    })
+    void openMainWindow()
 
-    app.on('activate', () => {
-        if (BrowserWindow.getAllWindows().length === 0) {
-            startHttpServer().then(() => {
-                createWindow()
-            })
-        }
+    // macOS: click on the Dock icon
+    app.on('activate', () => void openMainWindow())
+}
+
+// Only one running SRM: a second one would need the same port and write the same files. Starting it again shows the
+// window of the first one.
+if (app.requestSingleInstanceLock()) {
+    app.on('second-instance', () => {
+        if (app.isReady()) void openMainWindow()
     })
-})
+    app.whenReady().then(startApp)
+} else {
+    app.quit()
+}
 
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {

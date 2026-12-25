@@ -21,6 +21,7 @@ module.exports = {
     appCategoryType: 'public.app-category.sports',
     // only what runs: main.js, electron/, the Angular build and node_modules (the renderer also uses window.require)
     ignore: [
+      /^\/electron\/.*\.test\.js$/,
       /^\/(src|docs|scripts|public|\.angular|\.github|\.vscode|\.idea|dist-release)(\/|$)/,
       /^\/dist\/(?!swim-results-manager(\/|$))/,
       /^\/(tsconfig[^/]*\.json|angular\.json|AGENTS\.md|CLAUDE\.md|README\.md|LICENSE|\.editorconfig|\.gitignore)$/,

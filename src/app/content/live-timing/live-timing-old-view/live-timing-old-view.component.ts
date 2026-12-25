@@ -9,7 +9,7 @@ import {ElectronService} from '../../../core/service/electron.service';
 import {ImportService} from '../../../core/service/import.service';
 import {AlgeService} from '../../../core/service/alge.service';
 import {FormsModule} from '@angular/forms';
-import {getClassForConnectionState} from '../../../core/function/live-timing.functions';
+import {getClassForConnectionState, MAX_LOG_MESSAGES} from '../../../core/function/live-timing.functions';
 import {TimingQueueComponent} from '../timing-queue/timing-queue.component';
 import {DisplayControlComponent} from '../../../display/control/display-control.component';
 
@@ -61,7 +61,7 @@ export class LiveTimingOldViewComponent {
     ) {
         this.messageSubscription = this.algeService.message.subscribe(msg => {
             if (this.collectLog)
-                this.messages = [msg, ...this.messages];
+                this.messages = [msg, ...this.messages].slice(0, MAX_LOG_MESSAGES);
         })
 
         this.udpActiveSubscription = this.algeService.udpActive.subscribe(state => {

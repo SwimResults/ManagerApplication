@@ -4,16 +4,17 @@ import {Competitor, CurrentHeatModel} from '../model/current-heat.model';
 import {ConnectionState, State} from '../model/state.model';
 import {ImportService} from './import.service';
 import {TimingStateService} from './timing-state.service';
+import {MAX_LOG_MESSAGES} from '../function/live-timing.functions';
 import {isDisplayWindow} from '../../display/functions/display-window.functions';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AlgeService {
-  private messageSubject = new ReplaySubject<string>();
+  private messageSubject = new ReplaySubject<string>(MAX_LOG_MESSAGES);
   public message = this.messageSubject.asObservable();
 
-  private udpActiveSubject = new ReplaySubject<boolean>();
+  private udpActiveSubject = new ReplaySubject<boolean>(1);
   public udpActive = this.udpActiveSubject.asObservable();
 
   public currentHeat: Observable<CurrentHeatModel>;

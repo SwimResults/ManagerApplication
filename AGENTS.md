@@ -15,7 +15,7 @@ Electron + Angular 20 desktop app ("SwimResults Manager"). Pool-side timing hard
 
 ## Where things are
 
-- `main.js`: the whole Electron main process (windows, Express :3000, IPC, serial, `settings.json` persistence)
+- `main.js`: the Electron main process (windows, Express :3000, IPC, serial). Tested parts of it (settings file, sleep, server start) are in `electron/`
 - `src/app/core/service/`: logic. `alge.service` (ALGE), `omega.service` (OMEGA), `import.service` (push timing), `file-watcher.service` (auto import), `electron.service` (Node/IPC bridge)
 - REST clients and API models: the shared library `@swimresults/angular` (github.com/SwimResults/swimresults-angular), configured in `app.config.ts`. Only app-specific models stay in `src/app/core/model/`
 - `src/app/content/`: feature pages. `src/app/layout/`: shell + reusable UI elements
@@ -31,6 +31,7 @@ npm run electron-build-local   # dev build + run in Electron
 npm run build                  # production Angular build (required before npm start / make)
 npm test                       # Karma/Jasmine (watch)
 npm run test:ci                # Karma, single run, headless Chrome
+npm run test:scripts           # Node tests: scripts/ and electron/
 ```
 
 ## Rules

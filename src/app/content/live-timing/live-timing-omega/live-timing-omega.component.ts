@@ -11,7 +11,7 @@ import {ElectronService} from '../../../core/service/electron.service';
 import {ImportService} from '../../../core/service/import.service';
 import {OmegaService} from '../../../core/service/omega.service';
 import {SerialConnectionStatus, SerialParity, SerialPortInfo} from '../../../core/service/serial-com.service';
-import {getClassForConnectionState} from '../../../core/function/live-timing.functions';
+import {getClassForConnectionState, MAX_LOG_MESSAGES} from '../../../core/function/live-timing.functions';
 import {createEmptyCurrentHeat} from '../../../core/service/timing-state.service';
 import {OmegaParserMode} from '../../../core/model/omega-livetiming-settings.model';
 import {TimingQueueComponent} from '../timing-queue/timing-queue.component';
@@ -87,7 +87,7 @@ export class LiveTimingOmegaComponent implements OnInit {
 
     this.messageSubscription = this.omegaService.message.subscribe(msg => {
       if (this.collectLog) {
-        this.messages = [msg, ...this.messages];
+        this.messages = [msg, ...this.messages].slice(0, MAX_LOG_MESSAGES);
       }
     });
 
@@ -251,7 +251,7 @@ export class LiveTimingOmegaComponent implements OnInit {
   protected readonly getClassForConnectionState = getClassForConnectionState;
 
   private pushSystemMessage(message: string) {
-    this.messages = [message, ...this.messages];
+    this.messages = [message, ...this.messages].slice(0, MAX_LOG_MESSAGES);
   }
 
 }
