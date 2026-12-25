@@ -85,7 +85,8 @@ export class AlgeService {
           });
           this.timingStateService.currentHeatValue.competitors.forEach(c => {c.first_name = ""; c.last_name = ""; c.team = ""; c.lap = 0; c.lapM = 0; c.splits = new Map<number, number>();})
 
-          this.importService.stopHeat(this.timingStateService.currentHeatValue.event, this.timingStateService.currentHeatValue.heat);
+          // the heat that was started: ALGE may already have announced the next one
+          this.importService.stopHeat();
           shouldEmitHeat = true;
         }
 

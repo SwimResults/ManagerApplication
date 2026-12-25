@@ -1,10 +1,17 @@
 import {inject, Injectable, OnDestroy} from '@angular/core';
-import {BehaviorSubject, Observable, PartialObserver, Subject, Subscription, throwError} from 'rxjs';
+import {BehaviorSubject, Observable, Subject, Subscription, throwError} from 'rxjs';
 import {ImportConfig} from '../model/import-config.model';
 import {ConnectionState} from '../model/state.model';
 import {HttpClient} from '@angular/common/http';
 import {CurrentMeetingService} from './current-meeting.service';
 import {MeetingImpl} from '@swimresults/angular';
+import {formatAlgeTime} from '../function/manual-timing.functions';
+import {describeError, TimingAction, TimingQueueService, TimingResult} from './timing-queue.service';
+
+export interface TimedHeat {
+    event: number;
+    heat: number;
+}
 
 /** One request sent to the live-timing endpoint, for activity logs in the UI. */
 export interface LiveTimingActivity {
@@ -27,6 +34,10 @@ export class ImportService implements OnDestroy {
     public config = this.configSubject.asObservable();
 
     private currentMeetingService = inject(CurrentMeetingService)
+    private queue = inject(TimingQueueService);
+
+    /** The heat that was started last in the current meeting. */
+    private startedHeat?: TimedHeat;
 
     private liveTimingActiveSubject = new BehaviorSubject<boolean>(false);
     public liveTimingActive = this.liveTimingActiveSubject.asObservable();
@@ -44,9 +55,13 @@ export class ImportService implements OnDestroy {
     constructor(
         private httpClient: HttpClient
     ) {
+        this.queue.connect((request, age) => this.post(this.liveTimingUrl(request.meeting),
+            {password: this.configSubject.value.password, ...request.data, age}));
         this.meetingSubscription = this.currentMeetingService.currentMeeting.subscribe(meeting => {
+            if (meeting?.meet_id !== this.currentMeeting?.meet_id) this.startedHeat = undefined;
             this.currentMeeting = meeting;
-        })
+        });
+        this.meetingSubscription.add(this.queue.result.subscribe(result => this.onQueueResult(result)));
     }
 
     ngOnDestroy() {
@@ -59,10 +74,15 @@ export class ImportService implements OnDestroy {
 
     setLiveTimingActive(active: boolean) {
         this.liveTimingActiveSubject.next(active);
+        this.queue.setActive(active);
     }
 
     log(msg: string) {
         console.log(msg);
+    }
+
+    private liveTimingUrl(meeting: string): string {
+        return this.configSubject.value.apiUrl + "import/v1/alge/meet/" + meeting;
     }
 
     post(url: string, data: any): Observable<any> {
@@ -72,8 +92,7 @@ export class ImportService implements OnDestroy {
     sendData(data: any): Observable<string> {
         if (this.liveTimingActiveSubject.value) {
             if (this.currentMeeting) {
-
-                return this.post(this.configSubject.value.apiUrl + "import/v1/alge/meet/" + this.currentMeeting.meet_id, data);
+                return this.post(this.liveTimingUrl(this.currentMeeting.meet_id!), data);
             } else {
                 console.log("no meeting selected for live timing");
                 return throwError(() => new Error("live timing has no meeting."));
@@ -134,91 +153,75 @@ export class ImportService implements OnDestroy {
         this.log(`start heat: E: ${event} H: ${heat}`);
         this.playImportSound('start');
 
-        let json = {
-            'password': this.configSubject.value.password,
-            'action': 'START',
-            'event': event,
-            'heat': heat
-        }
-
-        const description = `E${event} H${heat}`;
-        this.sendData(json).subscribe({
-            next: value => {
-                console.log("response: " + value);
-                this.srStateSubject.next(value);
-                this.emitActivity('START', description, true, value);
-            },
-            error: error => {
-                const errorMessage = this.errorMessage(error);
-                console.error(`[ImportService] START failed for event=${event}, heat=${heat}. Parsed frames were present but import start request failed.`, error);
-                this.log(`START failed: E=${event} H=${heat} reason=${errorMessage}`);
-                this.srStateSubject.next(ConnectionState.DISCONNECTED);
-                this.emitActivity('START', description, false, errorMessage);
-            }
-        })
+        this.startedHeat = event > 0 && heat > 0 ? {event, heat} : undefined;
+        this.push('START', `E${event} H${heat}`, {event, heat});
     }
 
-    laneTime(lane: number, time: number, meter: number, done: boolean) {
+    /** `heat`: the heat of this time; without it, it belongs to the heat that was started last. */
+    laneTime(lane: number, time: number, meter: number, done: boolean, heat?: TimedHeat) {
         let doneString = done ? "yes" : "";
         this.log(`lane time (${lane}): ${time} ${meter}m ${doneString}`)
         this.playImportSound('lane');
 
-        let json = {
-            'password': this.configSubject.value.password,
-            'action': 'time',
-            'lane': lane,
-            'time': time,
-            'meter': meter,
-            'finished': doneString
-        }
-
-        this.sendData(json).subscribe(this.responseHandler('time', `L${lane} ${meter}m ${time}${done ? ' (finished)' : ''}`))
+        const timedHeat = this.knownHeat(heat);
+        this.push('time', `${heatText(timedHeat)}L${lane} ${meter}m ${formatAlgeTime(time)}${done ? ' (finished)' : ''}`,
+            {...timedHeat, lane, time, meter, finished: doneString});
     }
 
-    stopHeat(event: number, heat: number) {
+    /** Without event and heat it's the heat that was started last. */
+    stopHeat(event?: number, heat?: number) {
         this.log(`stop heat: E: ${event} H: ${heat}`)
         this.playImportSound('stop');
 
-        let json = {
-            'password': this.configSubject.value.password,
-            'action': 'STOP'
-        }
-
-        this.sendData(json).subscribe(this.responseHandler('STOP', `E${event} H${heat}`))
+        const timedHeat = this.knownHeat(event && heat ? {event, heat} : undefined);
+        this.push('STOP', heatText(timedHeat).trim(), {...timedHeat});
     }
 
     sendPing() {
-        let json = {
-            'action': 'PING',
-        }
-
-        this.sendData(json).subscribe(this.responseHandler('PING', ''))
-    }
-
-    private responseHandler(action: LiveTimingActivity['action'], description: string): PartialObserver<string> {
-        return {
+        this.sendData({'action': 'PING'}).subscribe({
             next: value => {
-                console.log("response: " + value);
                 this.srStateSubject.next(value);
-                this.emitActivity(action, description, true, value);
+                this.emitActivity('PING', '', true, value);
+                this.queue.retryNow(); // the server is reachable
             },
             error: error => {
                 this.srStateSubject.next(ConnectionState.DISCONNECTED);
-                this.emitActivity(action, description, false, this.errorMessage(error));
+                this.emitActivity('PING', '', false, describeError(error));
             }
-        };
+        });
+    }
+
+    /** The given heat, else the one started last. Undefined if neither is known, then the server decides. */
+    private knownHeat(heat?: TimedHeat): TimedHeat | undefined {
+        return heat && heat.event > 0 && heat.heat > 0 ? {event: heat.event, heat: heat.heat} : this.startedHeat;
+    }
+
+    /** Hands a request to the queue, which sends it in order and keeps it if the server can't be reached. */
+    private push(action: TimingAction, description: string, data: Record<string, unknown>) {
+        const problem = !this.liveTimingActiveSubject.value ? 'live timing is not active.'
+            : !this.currentMeeting?.meet_id ? 'live timing has no meeting.' : null;
+        if (problem) {
+            this.srStateSubject.next(ConnectionState.DISCONNECTED);
+            this.emitActivity(action, description, false, problem);
+            return;
+        }
+        this.queue.add({meeting: this.currentMeeting!.meet_id!, action, description, data: {action, ...data}});
+    }
+
+    private onQueueResult({request, outcome, response}: TimingResult) {
+        // a refused request was answered, so the server is connected
+        this.srStateSubject.next(outcome === 'offline' ? ConnectionState.DISCONNECTED : 'OK');
+        this.emitActivity(request.action, request.description, outcome === 'sent', response);
+        if (outcome !== 'sent') {
+            console.error(`[ImportService] ${request.action} ${request.description} of ${request.meeting}: ${outcome}, ${response}`);
+        }
     }
 
     private emitActivity(action: LiveTimingActivity['action'], description: string, ok: boolean, response: string) {
         this.activitySubject.next({time: new Date(), action, description, ok, response});
     }
+}
 
-    private errorMessage(error: unknown): string {
-        if (error && typeof error === 'object' && 'status' in error) {
-            const httpError = error as {status: number, error?: unknown, message?: string};
-            const body = typeof httpError.error === 'string' && httpError.error ? `: ${httpError.error}` : '';
-            return `HTTP ${httpError.status}${body}`;
-        }
-        return error instanceof Error ? error.message : String(error);
-    }
+function heatText(heat?: TimedHeat): string {
+    return heat ? `E${heat.event} H${heat.heat} ` : '';
 }

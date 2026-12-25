@@ -1,5 +1,5 @@
 import {Component, Input, inject, OnDestroy, OnInit} from '@angular/core';
-import {FileMetadata, FileWatcherService} from '../../../core/service/file-watcher.service';
+import {AutoImportState, FileMetadata, FileWatcherService} from '../../../core/service/file-watcher.service';
 import {Subscription} from 'rxjs';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {MatIcon} from "@angular/material/icon";
@@ -31,6 +31,8 @@ export class AutoImportToolComponent implements OnDestroy, OnInit {
     changeLog: string[] = [];
 
     autoImportActive: boolean = false;
+    state: AutoImportState = 'IDLE';
+    readonly stateClass: Record<AutoImportState, string> = {IDLE: '', RUNNING: '', DONE: 'success', RETRY: 'warning', FAILED: 'error'};
 
     constructor() {
         this.fileNameSubscription = new Subscription();
@@ -55,6 +57,7 @@ export class AutoImportToolComponent implements OnDestroy, OnInit {
         this.autoImportActiveSubscription = this.fileWatcherService.autoImportActive$(this.importerId).subscribe(autoImport => {
             this.autoImportActive = autoImport;
         })
+        this.autoImportActiveSubscription.add(this.fileWatcherService.state$(this.importerId).subscribe(state => this.state = state));
     }
 
     ngOnDestroy() {

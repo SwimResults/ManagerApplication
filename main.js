@@ -959,7 +959,13 @@ function isDisplayEnvelope(value) {
 /** Write via a temp file so a crash never leaves a half-written config. */
 function writeJsonAtomic(filePath, data) {
     const tmp = `${filePath}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf-8');
+    const file = fs.openSync(tmp, 'w');
+    try {
+        fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8');
+        fs.fsyncSync(file); // on the disk before the rename, else a power cut can leave an empty file
+    } finally {
+        fs.closeSync(file);
+    }
     fs.renameSync(tmp, filePath);
 }
 
@@ -1093,6 +1099,35 @@ ipcMain.handle('lineup-rules:set', async (event, file) => {
         }
     });
     return {success: true};
+});
+
+// Live timing requests that SwimResults doesn't have yet, in timing-queue.json (userData), so that they survive a restart
+// (timing-queue.service.ts). Only the main window uses them.
+function getTimingQueuePath() {
+    return path.join(app.getPath('userData'), 'timing-queue.json');
+}
+
+ipcMain.handle('timing-queue:get', async () => {
+    const queuePath = getTimingQueuePath();
+    try {
+        return fs.existsSync(queuePath) ? JSON.parse(fs.readFileSync(queuePath, 'utf-8')) : null;
+    } catch (error) {
+        console.error('[MainProcess] Failed to read the waiting times:', error);
+        try {
+            fs.renameSync(queuePath, `${queuePath}.broken-${Date.now()}`); // keep it, it's written again with the next time
+        } catch (renameError) {
+            console.error('[MainProcess] Failed to keep the broken file:', renameError);
+        }
+        return null;
+    }
+});
+
+ipcMain.on('timing-queue:set', (event, content) => {
+    try {
+        writeJsonAtomic(getTimingQueuePath(), content);
+    } catch (error) {
+        console.error('[MainProcess] Failed to save the waiting times:', error);
+    }
 });
 
 ipcMain.handle('display:export', async (event, {envelope, defaultName}) => {

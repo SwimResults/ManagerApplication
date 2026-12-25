@@ -444,6 +444,22 @@
         "OK": "OK",
         "LISTENING": "Empfängt"
     },
+    "TIMING_QUEUE": {
+        "WAITING_ONE": "Eine Meldung wartet auf die Übertragung an SwimResults (seit {{time}}).",
+        "WAITING": "{{count}} Meldungen warten auf die Übertragung an SwimResults (seit {{time}}).",
+        "OFFLINE": "SwimResults ist nicht erreichbar. Alles wird automatisch gesendet, sobald es wieder geht.",
+        "INACTIVE": "Sie werden gesendet, sobald das Live Timing gestartet ist.",
+        "FAILED_ONE": "SwimResults hat eine Meldung nicht angenommen.",
+        "FAILED": "SwimResults hat {{count}} Meldungen nicht angenommen.",
+        "FAILED_HINT": "Häufigster Grund: Auf der Bahn steht niemand in der Startliste.",
+        "SEND_NOW": "Jetzt versuchen",
+        "SEND_AGAIN": "Erneut senden",
+        "REMOVE": "Verwerfen",
+        "REMOVE_CONFIRM": "Diese Meldungen nicht mehr an SwimResults senden? Die Zeiten sind dann dort nicht vorhanden.",
+        "MORE": "und {{count}} weitere",
+        "SHORT_WAITING": "{{count}} warten",
+        "SHORT_FAILED": "{{count}} abgelehnt"
+    },
     "MANUAL_TIMING": {
         "TITLE": "Manuelle Zeitnahme",
         "HARDWARE_ACTIVE": "ALGE oder OMEGA ist verbunden. Deren Daten und manuelle Eingaben schreiben in denselben Lauf.",
@@ -603,7 +619,13 @@
         "MODIFIED": "Geändert",
         "SIZE": "Größe",
         "NO_FILE": "Keine Datei ausgewählt.",
-        "CHANGELOG": "Änderungsprotokoll"
+        "CHANGELOG": "Änderungsprotokoll",
+        "STATE": {
+            "RUNNING": "Import läuft",
+            "DONE": "Importiert",
+            "RETRY": "Neuer Versuch folgt",
+            "FAILED": "Fehlgeschlagen"
+        }
     },
     "HOME": {
         "HINT": "Wähle links eine Funktion aus."

@@ -1,0 +1,35 @@
+@if (status | async; as s) {
+    <!-- while everything works, a message only waits for a moment: nothing to show then -->
+    @if (s.stuck) {
+        <div class="notice warning">
+            <mat-icon>schedule_send</mat-icon>
+            <span class="text">
+                {{ (s.waiting.length === 1 ? 'TIMING_QUEUE.WAITING_ONE' : 'TIMING_QUEUE.WAITING') | translate: {count: s.waiting.length, time: (s.waiting[0].at | date:'dd.MM. HH:mm:ss')} }}
+                {{ ((active | async) ? 'TIMING_QUEUE.OFFLINE' : 'TIMING_QUEUE.INACTIVE') | translate }}
+            </span>
+            @if (active | async) {
+                <button (click)="queue.retryNow()">{{ 'TIMING_QUEUE.SEND_NOW' | translate }}</button>
+            }
+            <button class="ghost" (click)="removeWaiting()">{{ 'TIMING_QUEUE.REMOVE' | translate }}</button>
+        </div>
+    }
+    @if (s.failed.length > 0) {
+        <div class="notice danger">
+            <mat-icon>error</mat-icon>
+            <div class="text">
+                {{ (s.failed.length === 1 ? 'TIMING_QUEUE.FAILED_ONE' : 'TIMING_QUEUE.FAILED') | translate: {count: s.failed.length} }}
+                {{ 'TIMING_QUEUE.FAILED_HINT' | translate }}
+                <ul>
+                    @for (request of s.failed.slice(-shownFailed).reverse(); track request.id) {
+                        <li><b>{{ request.at | date:'HH:mm:ss' }} {{ request.action }} {{ request.description }}</b>: <span class="small">{{ request.error }}</span></li>
+                    }
+                    @if (s.failed.length > shownFailed) {
+                        <li class="small">{{ 'TIMING_QUEUE.MORE' | translate: {count: s.failed.length - shownFailed} }}</li>
+                    }
+                </ul>
+            </div>
+            <button [disabled]="(active | async) === false" (click)="queue.sendFailedAgain()">{{ 'TIMING_QUEUE.SEND_AGAIN' | translate }}</button>
+            <button class="ghost" (click)="removeFailed()">{{ 'TIMING_QUEUE.REMOVE' | translate }}</button>
+        </div>
+    }
+}

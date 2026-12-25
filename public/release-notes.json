@@ -8,6 +8,21 @@
           "type": "improved",
           "de": "Ergebnisse eines Wettkampfs zeigen je Wertung genau die Platzierungen aus der importierten Ergebnisdatei (Lenex oder DSV). Wer in mehreren Wertungen startet, etwa Jahrgang und Offene Wertung, erscheint in jeder mit dem richtigen Platz.",
           "en": "An event's results show, per ranking, exactly the places from the imported result file (Lenex or DSV). Swimmers ranked in several rankings, such as their age group and the open ranking, appear in each with the right place."
+        },
+        {
+          "type": "improved",
+          "de": "Live-Zeitnahme ohne verlorene Zeiten: Ist das Internet oder SwimResults kurz weg, warten Starts, Zeiten und Zielankünfte im Programm und werden danach automatisch in der richtigen Reihenfolge gesendet, auch wenn das Programm zwischendurch geschlossen wurde. Oben auf den Live-Timing-Seiten und in der Statusleiste steht, wie viel noch wartet.",
+          "en": "Live timing without lost times: if the internet or SwimResults is gone for a while, starts, times and finishes wait in the program and are then sent automatically in the right order, even if the program was closed in between. The live timing pages and the status bar show how much is still waiting."
+        },
+        {
+          "type": "fixed",
+          "de": "Live-Zeitnahme: Zeiten konnten im falschen Lauf landen, wenn das Startsignal nicht bei SwimResults ankam. Jetzt gehört zu jeder Zeit ihr Wettkampf und Lauf.",
+          "en": "Live timing: times could end up in the wrong heat if the start signal didn't reach SwimResults. Every time now comes with its event and heat."
+        },
+        {
+          "type": "fixed",
+          "de": "Automatischer Import: Ein fehlgeschlagener Import wird jetzt wiederholt, und Änderungen während eines laufenden Imports gehen nicht mehr verloren. Eine Datei wird erst importiert, wenn das andere Programm sie fertig geschrieben hat. Neben dem Schalter steht, ob der letzte Import geklappt hat.",
+          "en": "Automatic import: a failed import is now tried again, and changes during a running import are no longer missed. A file is only imported once the other program has finished writing it. Next to the switch you can see whether the last import worked."
         }
       ]
     },

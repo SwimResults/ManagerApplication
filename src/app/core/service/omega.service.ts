@@ -317,7 +317,7 @@ export class OmegaService {
         competitor.lapM = meters;
         competitor.splits.set(meters, frame.time);
 
-        this.importService.laneTime(frame.lane, frame.time, meters, false);
+        this.importService.laneTime(frame.lane, frame.time, meters, false, this.shownHeat());
         this.timingStateService.setCurrentHeat(this.timingStateService.currentHeatValue);
         this.messageSubject.next(`UNT4: lane ${frame.lane}, lap ${lap}, time ${frame.time}`);
         break;
@@ -435,7 +435,7 @@ export class OmegaService {
     const done = part1.timeKind === 'A';
     competitor.lapM = meters;
     this.messageSubject.next(`[DEBUG] calculated meters: lap=${frame.lap} * interval=${this.settingsSubject.value.lapIntervalMeters}m = ${meters}m`);
-    this.importService.laneTime(frame.lane, frame.time, meters, done);
+    this.importService.laneTime(frame.lane, frame.time, meters, done, this.shownHeat());
     this.timingStateService.setCurrentHeat(this.timingStateService.currentHeatValue);
     this.messageSubject.next(`OMEGA: lane ${frame.lane}, lap ${frame.lap}, time ${frame.time}${done ? ' (final)' : ''}`);
     this.pendingPart1 = null;
@@ -468,6 +468,12 @@ export class OmegaService {
         heat.laps = frame.lapNumber;
       }
     });
+  }
+
+  /** Event and heat of the last frame. Right even if the start frame got lost. */
+  private shownHeat() {
+    const {event, heat} = this.timingStateService.currentHeatValue;
+    return {event, heat};
   }
 
   private beginHeat() {
