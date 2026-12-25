@@ -96,7 +96,10 @@ describe('osm6-encoder', () => {
 
             receive(osm6Part1({...HEAT, messageType: '2', timeKind: 'I', rank: 1}), osm6LaneTime(2, 1, 284500));
             receive(osm6Part1({...HEAT, messageType: '2', timeKind: 'A', rank: 1}), osm6LaneTime(2, 2, 623400));
-            expect(importService.laneTime.calls.allArgs()).toEqual([[2, 284500, 50, false], [2, 623400, 100, true]]);
+            expect(importService.laneTime.calls.allArgs()).toEqual([
+                [2, 284500, 50, false, {event: 1, heat: 3}],
+                [2, 623400, 100, true, {event: 1, heat: 3}],
+            ]);
             expect(importService.stopHeat).not.toHaveBeenCalled();
 
             receive(osm6Part1({...HEAT, messageType: '1', timeKind: ' ', rank: 0}), osm6BlankPart2());

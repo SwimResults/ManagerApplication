@@ -440,6 +440,22 @@
         "OK": "OK",
         "LISTENING": "Listening"
     },
+    "TIMING_QUEUE": {
+        "WAITING_ONE": "One message is waiting to be sent to SwimResults (since {{time}}).",
+        "WAITING": "{{count}} messages are waiting to be sent to SwimResults (since {{time}}).",
+        "OFFLINE": "SwimResults can't be reached. Everything is sent automatically as soon as it works again.",
+        "INACTIVE": "They are sent as soon as live timing is started.",
+        "FAILED_ONE": "SwimResults did not accept one message.",
+        "FAILED": "SwimResults did not accept {{count}} messages.",
+        "FAILED_HINT": "Most common reason: nobody in the start list is on that lane.",
+        "SEND_NOW": "Try now",
+        "SEND_AGAIN": "Send again",
+        "REMOVE": "Discard",
+        "REMOVE_CONFIRM": "Stop sending these messages to SwimResults? The times will be missing there.",
+        "MORE": "and {{count}} more",
+        "SHORT_WAITING": "{{count}} waiting",
+        "SHORT_FAILED": "{{count}} refused"
+    },
     "MANUAL_TIMING": {
         "TITLE": "Manual timing",
         "HARDWARE_ACTIVE": "ALGE or OMEGA is connected. Its data and manual input write to the same heat.",
@@ -599,7 +615,13 @@
         "MODIFIED": "Modified",
         "SIZE": "Size",
         "NO_FILE": "No file selected.",
-        "CHANGELOG": "Change log"
+        "CHANGELOG": "Change log",
+        "STATE": {
+            "RUNNING": "Importing",
+            "DONE": "Imported",
+            "RETRY": "Will try again",
+            "FAILED": "Failed"
+        }
     },
     "HOME": {
         "HINT": "Choose a function on the left."

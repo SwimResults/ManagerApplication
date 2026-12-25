@@ -127,7 +127,8 @@ export class ManualTimingService {
                 competitor.lap = lapLength > 0 ? Math.ceil(meter / lapLength) : competitor.lap + 1;
             }
         });
-        this.importService.laneTime(lane, time, meter, finished);
+        const {event, heat} = this.timingState.currentHeatValue;
+        this.importService.laneTime(lane, time, meter, finished, {event, heat});
         this.omegaOutput.laneTime(lane, time, meter, finished);
     }
 

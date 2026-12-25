@@ -9,6 +9,28 @@ export interface FileMetadata {
     lastModified: Date;
 }
 
+/** What the automatic import does; RETRY: failed, but it will try again. */
+export type AutoImportState = 'IDLE' | 'RUNNING' | 'DONE' | 'RETRY' | 'FAILED';
+
+/** A watched file. Versions are "modified/size". */
+interface Watch {
+    filePath: string;
+    /** version at the last check */
+    seen: string | null;
+    /** last version that needs no import anymore */
+    done: string | null;
+    attempts: number;
+    nextAttempt: number;
+}
+
+const CHECK_INTERVAL_MS = 5_000;
+const RETRY_DELAY_MS = 20_000;
+/** For problems with the file or the import itself; without connection it's tried without limit. */
+const MAX_ATTEMPTS = 5;
+/** An import that sent nothing for this long counts as failed. */
+const MAX_SILENCE_MS = 5 * 60_000;
+const TEMPORARY_STATUS = [0, 401, 408, 429, 502, 503, 504];
+
 @Injectable({
     providedIn: 'root'
 })
@@ -18,13 +40,15 @@ export class FileWatcherService implements OnDestroy {
     private fileMetadataMap = new Map<number, BehaviorSubject<FileMetadata | null>>();
     private autoImportActiveMap = new Map<number, BehaviorSubject<boolean>>();
     private watcherSubscriptionsMap = new Map<number, Subscription>();
-    private lastModifiedTimeMap = new Map<number, number>();
-    private autoImportInProgressMap = new Map<number, boolean>();
+    private stateMap = new Map<number, BehaviorSubject<AutoImportState>>();
+    private watches = new Map<number, Watch>();
     private changeLogMap = new Map<number, BehaviorSubject<string[]>>();
 
     // Global state
     private meetingSubscription?: Subscription;
-    private streamCompletionSubscriptionsMap = new Map<number, Subscription>();
+    /** Only one at a time: all importers share one progress stream, and the server allows one import per meeting. */
+    private running: {importerId: number, version: string, lastSign: number} | null = null;
+    private streamCompletionSubscription?: Subscription;
     private currentMeetingId: string | null = null;
     private readonly autoImportFeatures: string[] = [
         'event',
@@ -91,6 +115,21 @@ export class FileWatcherService implements OnDestroy {
         return this.getOrCreateAutoImportActive$(importerId).asObservable();
     }
 
+    private getOrCreateState$(importerId: number): BehaviorSubject<AutoImportState> {
+        if (!this.stateMap.has(importerId)) {
+            this.stateMap.set(importerId, new BehaviorSubject<AutoImportState>('IDLE'));
+        }
+        return this.stateMap.get(importerId)!;
+    }
+
+    state$(importerId: number): Observable<AutoImportState> {
+        return this.getOrCreateState$(importerId).asObservable();
+    }
+
+    private setState(importerId: number, state: AutoImportState): void {
+        this.getOrCreateState$(importerId).next(state);
+    }
+
     clearChangeLog(importerId: number): void {
         this.getOrCreateChangeLog$(importerId).next([]);
     }
@@ -126,127 +165,117 @@ export class FileWatcherService implements OnDestroy {
     }
 
     private setFile(importerId: number, filePath: string): void {
-        // Stop any existing watcher for this importer
         this.stopWatching(importerId);
+        this.stopImport(importerId);
 
-        // Update current file path
         this.getOrCreateFilePath$(importerId).next(filePath);
+        // the file as it is now counts as done, only changes are imported
+        const version = this.readVersion(importerId, filePath);
+        this.watches.set(importerId, {filePath, seen: version, done: version, attempts: 0, nextAttempt: 0});
+        this.setState(importerId, 'IDLE');
 
-        // Initialize metadata
-        this.updateFileMetadata(importerId, filePath);
-
-        // Start watching the file
-        this.startWatching(importerId, filePath);
+        this.startWatching(importerId);
     }
 
-    private startWatching(importerId: number, filePath: string): void {
-        // Check file every 10 seconds
-        const subscription = interval(10000).subscribe({
-            next: () => {
-                this.checkFileChanges(importerId, filePath).catch(error => {
-                    console.error('Error while checking file changes:', error);
-                });
-            }
-        });
-
-        this.watcherSubscriptionsMap.set(importerId, subscription);
+    private startWatching(importerId: number): void {
+        this.watcherSubscriptionsMap.set(importerId, interval(CHECK_INTERVAL_MS).subscribe(() => this.check(importerId)));
     }
 
     private stopWatching(importerId: number): void {
-        const subscription = this.watcherSubscriptionsMap.get(importerId);
-        if (subscription) {
-            subscription.unsubscribe();
-            this.watcherSubscriptionsMap.delete(importerId);
-        }
+        this.watcherSubscriptionsMap.get(importerId)?.unsubscribe();
+        this.watcherSubscriptionsMap.delete(importerId);
+        this.watches.delete(importerId);
     }
 
-    private updateFileMetadata(importerId: number, filePath: string): void {
+    /** Identifies the state of the file; null if it can't be read. Shows new metadata in the UI. */
+    private readVersion(importerId: number, filePath: string): string | null {
         const stats = this.electronService.getFileStats(filePath);
-
-        if (stats) {
-            const metadata: FileMetadata = {
-                size: stats.size,
-                lastModified: stats.mtime
-            };
-
-            this.appendToLog(importerId, `Dateiupdate erkannt um ${metadata.lastModified.toLocaleString()}`);
-
-            this.getOrCreateFileMetadata$(importerId).next(metadata);
-            this.lastModifiedTimeMap.set(importerId, stats.mtimeMs);
-        }
-    }
-
-    private async checkFileChanges(importerId: number, filePath: string): Promise<void> {
-        const stats = this.electronService.getFileStats(filePath);
-
         if (!stats) {
-            console.warn('File not found or cannot be accessed:', filePath);
+            return null;
+        }
+        const version = `${stats.mtimeMs}/${stats.size}`;
+        if (this.watches.get(importerId)?.seen !== version) {
+            this.appendToLog(importerId, `Dateiupdate erkannt um ${stats.mtime.toLocaleString()}`);
+            this.getOrCreateFileMetadata$(importerId).next({size: stats.size, lastModified: stats.mtime});
+        }
+        return version;
+    }
+
+    /**
+     * Imports a changed file as soon as it stays the same from one check to the next, because another program may still be
+     * writing it. A version only counts as done after a finished import, so nothing gets lost if one fails or is running.
+     */
+    private check(importerId: number): void {
+        const watch = this.watches.get(importerId);
+        if (!watch) {
             return;
         }
 
-        const lastModified = this.lastModifiedTimeMap.get(importerId) || 0;
-
-        // Check if file has been modified
-        if (stats.mtimeMs !== lastModified) {
-            console.log('File changed detected!');
-
-            // Update metadata
-            this.updateFileMetadata(importerId, filePath);
-
-            await this.handleAutoImport(importerId, filePath);
-
-            // Read and print first 10 lines
-            const lines = this.electronService.readFileLines(filePath, 10);
-            console.log('Erste 10 Zeilen der Datei:');
-            lines.forEach((line, index) => {
-                console.log(`${index + 1}: ${line}`);
-            });
+        const running = this.running;
+        if (running?.importerId === importerId && Date.now() - running.lastSign > MAX_SILENCE_MS) {
+            this.finishAutoImport(importerId, 'Import antwortet nicht mehr');
         }
-    }
 
-    private async handleAutoImport(importerId: number, filePath: string): Promise<void> {
+        const version = this.readVersion(importerId, watch.filePath);
+        if (version === null) {
+            return; // not there for a moment, e.g. while it's being replaced
+        }
+        if (version !== watch.seen) {
+            watch.seen = version;
+            watch.attempts = 0;
+            watch.nextAttempt = 0;
+            return;
+        }
+        if (version === watch.done) {
+            return;
+        }
         if (!this.getOrCreateAutoImportActive$(importerId).getValue()) {
+            watch.done = version; // switched off: changes until now aren't imported later
+            this.setState(importerId, 'IDLE');
             return;
         }
-
-        if (this.autoImportInProgressMap.get(importerId)) {
-            this.appendToLog(importerId, 'Automatischer Import übersprungen, da bereits ein Import läuft');
-            return;
+        if (this.running || Date.now() < watch.nextAttempt || watch.attempts >= MAX_ATTEMPTS) {
+            return; // the next check comes back to it
         }
-
-        if (!this.currentMeetingId) {
-            this.appendToLog(importerId, 'Automatischer Import übersprungen, da kein Wettkampf ausgewählt ist');
-            return;
-        }
-
-        const fileExtension = this.detectFileExtension(filePath);
-        if (!fileExtension) {
-            this.appendToLog(importerId, 'Automatischer Import übersprungen, da der Dateityp nicht erkannt werden konnte');
-            return;
-        }
-
-        const file = this.createFileFromPath(filePath, fileExtension);
-        if (!file) {
-            this.appendToLog(importerId, 'Automatischer Import übersprungen, da die Datei nicht gelesen werden konnte');
-            return;
-        }
-
-        await this.executeAutoImport(importerId, file, fileExtension);
+        void this.startAutoImport(importerId, watch, version);
     }
 
-    private async executeAutoImport(importerId: number, file: File, fileExtension: string): Promise<void> {
-        // Guard: ensure we have a meeting ID
+    private async startAutoImport(importerId: number, watch: Watch, version: string): Promise<void> {
         if (!this.currentMeetingId) {
-            this.appendToLog(importerId, 'Automatischer Import übersprungen, da kein Wettkampf ausgewählt ist');
+            this.refuseAutoImport(importerId, watch, version, 'da keine Veranstaltung ausgewählt ist');
             return;
         }
+        const fileExtension = this.detectFileExtension(watch.filePath);
+        if (!fileExtension) {
+            this.refuseAutoImport(importerId, watch, version, 'da der Dateityp nicht erkannt werden konnte');
+            return;
+        }
+        const file = this.createFileFromPath(watch.filePath, fileExtension);
+        if (!file) {
+            this.running = {importerId, version, lastSign: Date.now()};
+            this.finishAutoImport(importerId, 'die Datei konnte nicht gelesen werden');
+            return;
+        }
+        if (this.readVersion(importerId, watch.filePath) !== version) {
+            return; // changed while it was read
+        }
+        await this.executeAutoImport(importerId, version, file, fileExtension, this.currentMeetingId);
+    }
+
+    /** Trying again doesn't help until the file changes. */
+    private refuseAutoImport(importerId: number, watch: Watch, version: string, reason: string): void {
+        watch.done = version;
+        this.appendToLog(importerId, `Automatischer Import übersprungen, ${reason}`);
+        this.setState(importerId, 'FAILED');
+    }
+
+    private async executeAutoImport(importerId: number, version: string, file: File, fileExtension: string, meeting: string): Promise<void> {
+        const running = this.running = {importerId, version, lastSign: Date.now()};
+        this.setState(importerId, 'RUNNING');
 
         // Reset and prepare stream
         this.importFileService.closeStream();
         const sessionId = this.importFileService.generateStreamId();
-
-        this.autoImportInProgressMap.set(importerId, true);
-        this.resetStreamCompletionWatcher(importerId);
 
         const request: ImportFileRequest = {
             url: '',
@@ -255,65 +284,101 @@ export class FileWatcherService implements OnDestroy {
             file_type: this.autoImportListType.toUpperCase(),
             exclude_events: [],
             include_events: [],
-            meeting: this.currentMeetingId,
+            meeting,
             session_id: sessionId,
             features: [...this.autoImportFeatures]
         };
 
         try {
             await this.importFileService.openStream(sessionId);
+            if (this.running !== running) return;
             this.setupStreamCompletionWatcher(importerId);
             this.appendToLog(importerId, 'Automatischer Import gestartet');
 
             await firstValueFrom(this.importFileService.importFile(request, file));
-            //this.appendToLog(importerId, 'Automatischer Import abgeschlossen');
         } catch (error) {
+            if (this.running !== running) return;
             console.error('Auto import failed', error);
-            this.appendToLog(importerId, 'Automatischer Import fehlgeschlagen; siehe Konsole für Details');
-            this.finishAutoImport(importerId, true);
+            const status = (error as {status?: number} | null)?.status;
+            if (status === 409) {
+                this.finishAutoImport(importerId, 'es läuft bereits ein anderer Import für diese Veranstaltung', true);
+            } else if (status === undefined || TEMPORARY_STATUS.includes(status)) {
+                this.finishAutoImport(importerId, 'SwimResults ist nicht erreichbar', true);
+            } else {
+                this.finishAutoImport(importerId, `HTTP ${status}`);
+            }
         }
     }
 
     private setupStreamCompletionWatcher(importerId: number): void {
         const sub = new Subscription();
+        this.streamCompletionSubscription = sub;
+
+        sub.add(this.importFileService.log$.subscribe(event => {
+            this.signOfLife();
+            if (event.level === 'error') {
+                this.appendToLog(importerId, event.message);
+            }
+        }));
 
         sub.add(this.importFileService.progress$.subscribe(event => {
-            const pct = this.extractProgress(event);
-            if (pct >= 100) {
-                this.appendToLog(importerId, 'Automatischer Import abgeschlossen');
-                this.finishAutoImport(importerId, true);
+            this.signOfLife();
+            if (this.extractProgress(event) >= 100) {
+                this.finishAutoImport(importerId);
             }
         }));
 
         sub.add(this.importFileService.connection$.subscribe(active => {
             if (!active) {
-                this.finishAutoImport(importerId, false);
+                this.finishAutoImport(importerId, 'der Import wurde nicht beendet');
             }
         }));
-
-        this.streamCompletionSubscriptionsMap.set(importerId, sub);
     }
 
-    private resetStreamCompletionWatcher(importerId: number): void {
-        const subscription = this.streamCompletionSubscriptionsMap.get(importerId);
-        if (subscription) {
-            subscription.unsubscribe();
-            this.streamCompletionSubscriptionsMap.delete(importerId);
+    private signOfLife(): void {
+        if (this.running) this.running.lastSign = Date.now();
+    }
+
+    /**
+     * End of an import; without `problem` it was successful, otherwise it's tried again later. `temporary`: not the fault of
+     * the file, so it's tried until it works.
+     */
+    private finishAutoImport(importerId: number, problem?: string, temporary = false): void {
+        const running = this.running;
+        if (running?.importerId !== importerId) {
+            return;
         }
-    }
+        this.stopImport(importerId);
 
-    private finishAutoImport(importerId: number, closeStream: boolean): void {
-        const autoImportInProgress = this.autoImportInProgressMap.get(importerId) || false;
-        if (!autoImportInProgress) {
+        const watch = this.watches.get(importerId);
+        if (!watch) {
+            return;
+        }
+        if (!problem) {
+            watch.done = running.version;
+            watch.attempts = 0;
+            this.appendToLog(importerId, 'Automatischer Import abgeschlossen');
+            this.setState(importerId, 'DONE');
             return;
         }
 
-        this.autoImportInProgressMap.set(importerId, false);
-        this.resetStreamCompletionWatcher(importerId);
+        if (!temporary) watch.attempts++;
+        const giveUp = watch.attempts >= MAX_ATTEMPTS;
+        watch.nextAttempt = Date.now() + RETRY_DELAY_MS;
+        this.appendToLog(importerId, `Automatischer Import fehlgeschlagen: ${problem}. `
+            + (giveUp ? 'Nächster Versuch, wenn sich die Datei ändert.' : `Nächster Versuch in ${RETRY_DELAY_MS / 1000} Sekunden.`));
+        this.setState(importerId, giveUp ? 'FAILED' : 'RETRY');
+    }
 
-        if (closeStream) {
-            this.importFileService.closeStream();
+    /** Ends the running import of this importer in the app; the server isn't affected. */
+    private stopImport(importerId: number): void {
+        if (this.running?.importerId !== importerId) {
+            return;
         }
+        this.running = null;
+        this.streamCompletionSubscription?.unsubscribe();
+        this.streamCompletionSubscription = undefined;
+        this.importFileService.closeStream();
     }
 
     private extractProgress(event: any): number {
@@ -365,11 +430,7 @@ export class FileWatcherService implements OnDestroy {
             const mimeType = this.mapExtensionToMimeType(extension);
 
             // Wrap Node buffer as Uint8Array to satisfy File ctor typing
-            const lastModified = Array.from(this.lastModifiedTimeMap.values())[0] || Date.now();
-            return new File([new Uint8Array(fileBuffer)], fileName, {
-                type: mimeType,
-                lastModified: lastModified
-            });
+            return new File([new Uint8Array(fileBuffer)], fileName, {type: mimeType});
         } catch (error) {
             console.error('Error preparing file for import:', error);
             return null;
@@ -405,9 +466,10 @@ export class FileWatcherService implements OnDestroy {
 
     clearFile(importerId: number): void {
         this.stopWatching(importerId);
+        this.stopImport(importerId);
+        this.setState(importerId, 'IDLE');
         this.getOrCreateFilePath$(importerId).next(null);
         this.getOrCreateFileMetadata$(importerId).next(null);
-        this.lastModifiedTimeMap.delete(importerId);
     }
 
     ngOnDestroy(): void {
@@ -415,9 +477,7 @@ export class FileWatcherService implements OnDestroy {
         this.watcherSubscriptionsMap.forEach(sub => sub.unsubscribe());
         this.watcherSubscriptionsMap.clear();
 
-        // Clean up all stream completion watchers
-        this.streamCompletionSubscriptionsMap.forEach(sub => sub.unsubscribe());
-        this.streamCompletionSubscriptionsMap.clear();
+        this.streamCompletionSubscription?.unsubscribe();
 
         if (this.meetingSubscription) {
             this.meetingSubscription.unsubscribe();

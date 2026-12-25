@@ -6,6 +6,9 @@
     <mat-slide-toggle hideIcon (click)="toggleAutoImport()" [checked]="autoImportActive">
         {{ 'AUTO_IMPORT.ACTIVE' | translate }}
     </mat-slide-toggle>
+    @if (state !== 'IDLE') {
+        <span class="status-badge {{ stateClass[state] }}">{{ 'AUTO_IMPORT.STATE.' + state | translate }}</span>
+    }
 </div>
 
 @if (fileName || fileMeta) {

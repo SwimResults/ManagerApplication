@@ -10,6 +10,7 @@ import {ImportService} from '../../../core/service/import.service';
 import {AlgeService} from '../../../core/service/alge.service';
 import {FormsModule} from '@angular/forms';
 import {getClassForConnectionState} from '../../../core/function/live-timing.functions';
+import {TimingQueueComponent} from '../timing-queue/timing-queue.component';
 import {DisplayControlComponent} from '../../../display/control/display-control.component';
 
 @Component({
@@ -18,7 +19,7 @@ import {DisplayControlComponent} from '../../../display/control/display-control.
         GroupBoxComponent,
         TranslatePipe,
         FormsModule,
-        DisplayControlComponent
+        DisplayControlComponent, TimingQueueComponent
     ],
     templateUrl: './live-timing-old-view.component.html',
     styleUrl: './live-timing-old-view.component.scss'

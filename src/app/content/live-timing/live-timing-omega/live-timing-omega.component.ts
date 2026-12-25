@@ -14,6 +14,7 @@ import {SerialConnectionStatus, SerialParity, SerialPortInfo} from '../../../cor
 import {getClassForConnectionState} from '../../../core/function/live-timing.functions';
 import {createEmptyCurrentHeat} from '../../../core/service/timing-state.service';
 import {OmegaParserMode} from '../../../core/model/omega-livetiming-settings.model';
+import {TimingQueueComponent} from '../timing-queue/timing-queue.component';
 import {DisplayControlComponent} from '../../../display/control/display-control.component';
 
 @Component({
@@ -23,7 +24,7 @@ import {DisplayControlComponent} from '../../../display/control/display-control.
     GroupBoxComponent,
     TranslatePipe,
     MatIcon,
-    DisplayControlComponent
+    DisplayControlComponent, TimingQueueComponent
   ],
   templateUrl: './live-timing-omega.component.html',
   styleUrl: './live-timing-omega.component.scss'

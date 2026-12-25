@@ -4,6 +4,7 @@ import {Subscription} from 'rxjs';
 import {ConnectionState} from '../../core/model/state.model';
 import {AlgeService} from '../../core/service/alge.service';
 import {ImportService} from '../../core/service/import.service';
+import {TimingQueueService, TimingQueueStatus} from '../../core/service/timing-queue.service';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {OmegaService} from '../../core/service/omega.service';
 import {ElectronService} from '../../core/service/electron.service';
@@ -24,6 +25,7 @@ export class StatusBarComponent implements OnDestroy {
     private algeService = inject(AlgeService);
     private omegaService = inject(OmegaService)
     private importService = inject(ImportService)
+    private timingQueue = inject(TimingQueueService)
     private currentMeetingService = inject(CurrentMeetingService)
     private electronService = inject(ElectronService)
     private releaseNotes = inject(ReleaseNotesService)
@@ -36,6 +38,7 @@ export class StatusBarComponent implements OnDestroy {
     algeState: ConnectionState = ConnectionState.DISCONNECTED;
     omegaState: ConnectionState = ConnectionState.DISCONNECTED;
     srState: ConnectionState | string = ConnectionState.DISCONNECTED;
+    queue: TimingQueueStatus = {waiting: [], failed: [], offline: false, stuck: false};
     meeting?: MeetingImpl
     appVersion: string = '...';
 
@@ -43,6 +46,7 @@ export class StatusBarComponent implements OnDestroy {
         this.algeStateSubscription = this.algeService.algeState.subscribe(algeState => this.algeState = algeState);
         this.omegaStateSubscription = this.omegaService.omegaState.subscribe(omegaState => this.omegaState = omegaState);
         this.srStateSubscription = this.importService.srState.subscribe(srState => this.srState = srState);
+        this.srStateSubscription.add(this.timingQueue.status.subscribe(queue => this.queue = queue));
         this.meetingSubscription = this.currentMeetingService.currentMeeting.subscribe(meeting => this.meeting = meeting);
 
         this.loadAppVersion();

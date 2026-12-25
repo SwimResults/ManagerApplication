@@ -1,0 +1,9 @@
+.notice { margin-bottom: var(--space-3); }
+
+.text { flex: 1; min-width: 0; }
+
+ul {
+    margin: var(--space-1) 0 0;
+    padding-left: 18px;
+    overflow-wrap: anywhere;
+}

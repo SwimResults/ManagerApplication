@@ -110,6 +110,31 @@ Express rewrites `/auth` → `/#/auth?...` and `/auth/logout` → `/#/auth/logou
 
 **OMEGA output (manual → OSM6):** optional, on the manual page. With the output port open, `ManualTimingService` also calls `OmegaOutputService` (Ready on heat selection, Start, split/finish times, Official end on finish). The encoder builds OSM6 frames as in the real capture, and main writes them to a second, write-only `SerialPort` (`serial-out:*`), independent of the OMEGA input port, plus a heartbeat every second. A second computer receives them on its OMEGA page (parser OSM6, lap interval = sender's pool length). Details: [protocols/omega-osm6.md](protocols/omega-osm6.md#6-sending-osm6-omega-output).
 
+### Sending to SwimResults
+
+`ImportService` turns starts, times and stops into requests and hands them to
+[`TimingQueueService`](../src/app/core/service/timing-queue.service.ts):
+
+- **Order:** one request after the other. The next one is sent when the server has answered.
+- **Heat:** every time and STOP carries event and heat. ALGE: the heat that was started; OMEGA: the heat of the frame;
+  manual: the selected heat. If none is known, they are left out and the server takes the heat that was started last.
+- **No connection** (no answer within 15 s, status 0, 401, 408, 425, 429, 502, 503, 504): the request stays first in line and is
+  tried again after 1, 2, 5 and then every 10 seconds, without limit. `age` tells the server how many milliseconds ago it
+  happened, so a late START gets the right start time.
+- **Refused** (422 and other 4xx, an `ERROR` answer, or 500 three times): it's put aside, so it doesn't hold up the others. The
+  user can send it again or discard it.
+- **On disk:** main keeps both lists in `timing-queue.json` (userData). After a restart they are sent as soon as live timing is
+  started. The import password isn't saved.
+- **Switched off:** while live timing is off, nothing is sent and nothing new is collected.
+- **UI:** `sr-timing-queue` on the three live timing pages and an entry in the status bar, only if something is stuck or refused.
+
+### Automatic import
+
+[`FileWatcherService`](../src/app/core/service/file-watcher.service.ts) checks the file every 5 seconds and imports a change once
+the file stays the same for one check. A version only counts as done when its import has finished. A failed import is tried again
+after 20 seconds: without limit if SwimResults can't be reached or another import is running (409), otherwise up to five times
+until the file changes. Only one automatic import runs at a time.
+
 **Start/finish signals:** every source calls `TimingStateService.emitHeatStarted(source)` on the start signal (after resetting splits) and `emitHeatFinished(source)` on the finish signal, **before** it clears anything (ALGE clears names and splits on `Ready`, OMEGA clears splits). Subscribers of `heatStarted` / `heatFinished` get a `HeatEvent` (`{heat, at, source}`) with a deep copy of the heat. A finish is only emitted if a heat actually ran (state `RUNNING` or splits present). These are local to the window that parses the source; they are not synced over IPC.
 
 Splits (`Competitor.splits`) are keyed by **metres** for all sources (OMEGA: lap × `lapIntervalMeters`).
@@ -158,8 +183,8 @@ badge and conflict notice on its page.
 
 | Kind | Channels |
 | --- | --- |
-| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `display:embed-images`, `lineup-rules:get`, `lineup-rules:set`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
-| `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `display:update-model` (deduped by `version`) |
+| `handle` (invoke) | `dialog:openFile`, `app:get-version`, `window:create-display`, `alge:get-current-heat`, `alge:get-state`, `alge:get-alge-state`, `alge:get-udp-active`, `display:get-model`, `display:set-scene`, `display:get-scenes`, `display:list-screens`, `display:list-windows`, `display:close-window`, `display:set-window-profile`, `display:identify-screens`, `display:get-config`, `display:set-config`, `display:export`, `display:import`, `display:embed-images`, `lineup-rules:get`, `lineup-rules:set`, `timing-queue:get`, `view-mode:get`, `view-mode:set`, `omega:get-settings`, `omega:set-settings`, `serial:list-ports`, `serial:get-status`, `serial:start-listening`, `serial:stop-listening`, `omega-output:get-settings`, `omega-output:set-settings`, `serial-out:get-status`, `serial-out:open`, `serial-out:close`, `serial-out:write` |
+| `on` (renderer → main) | `alge:update-current-heat`, `alge:update-state`, `alge:update-alge-state`, `alge:update-udp-active`, `timing-queue:set`, `display:update-model` (deduped by `version`) |
 | main → renderer | `alge:state-changed:<type>` (with the value, to all windows except the sender), `display:model-changed`, `display:config-changed` and `display:scene-changed` and `lineup-rules:changed` (to all windows except the sender), `display:windows-changed`, `display:screens-changed`, `view-mode:changed`, `serial:message`, `serial:status`, `serial:error`, `omega-settings:changed`, `serial-out:status`, `omega-output:settings-changed` |
 
 When you add a channel, update both sides and this table.
