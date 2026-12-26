@@ -1,12 +1,12 @@
 import {TranslatePipe} from '@ngx-translate/core';
 import { Component, Input } from '@angular/core';
 import {MatProgressBar} from '@angular/material/progress-bar';
-import {CommonModule} from '@angular/common';
+
 import {ProgressEvent} from '@swimresults/angular';
 
 @Component({
   selector: 'sr-import-progress',
-  imports: [MatProgressBar, CommonModule, TranslatePipe],
+  imports: [MatProgressBar, TranslatePipe],
   templateUrl: './import-progress.component.html',
   styleUrl: './import-progress.component.scss'
 })
