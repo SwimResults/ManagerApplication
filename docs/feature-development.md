@@ -98,8 +98,8 @@ rules: [releases.md](releases.md).
   layout (logos, banner, colours), tags, warnings, `unpublished`. The organizer id stays as stored.
 - Backend permissions (from `swimresults-api/specs/*.yaml`, `x-permission`):
   - `manager`: meeting, meeting series, event, incident and location writes, event certification (and the old `file` writes)
-  - `meeting` (manager with the meeting in `events`): file management (`file/meet/:m/...`), heat times, heat start, start estimation dates, live data/message
-  - `admin`: nearly all other writes (starts, heats, results, athletes, teams, age groups, notifications, …)
+  - `meeting` (manager with the meeting in `events`): file management (`file/meet/:m/...`), heat times, heat start, start estimation dates, live data/message, corrections of results
+  - `admin`: nearly all other writes (starts, heats, result imports, athletes, teams, age groups, notifications, …)
 - Known bug: `POST heat/:id/time` (`meeting` permission) has no meeting id to check, so it fails for managers and only
   admins can edit heat times. See the workspace `docs/architecture.md`, "Known contract drift".
 
@@ -142,6 +142,7 @@ If the route itself is new or re-permissioned, also update `swimresults-api/spec
 | Create/edit meetings: **done** (`#/meeting`, `#/new-meeting`, admins `#/meetings`); layout editing still missing | `POST/PUT/DELETE meeting`, `meeting/iteration/:id`, `meeting/approval/:id`, `meeting_series`, `location` | `MeetingService`, `MeetingSeriesService`, `LocationService` (0.3.0) | manager (`meeting` to edit, `admin` to approve) |
 | Event management | `POST/PUT/DELETE event`, `POST event/import`; age groups `POST/PUT/DELETE age_group` | certification only | manager / admin (age groups) |
 | Heat and participant management | `heat`, `start`, `registration` CRUD, `DELETE heat\|start/meet/:m/event/:e` | `updateHeatTime` only | admin (`meeting` for times) |
+| Correct results: **done** (pencil on `#/event/:n`, `ResultEditDialogComponent`) | `PUT/DELETE start/meet/:m/start/:id/result`, `POST …/result/move` | `ResultCorrectionService` in this app; move it to the library's `StartService` with its next release | meeting |
 | Schedule editing | `POST heat/meet/:m/events/start_estimation_date`, `POST incident/meet/:m/change_date` | missing | meeting / manager |
 | DSV/LENEX import | `POST import/file` (extension `DSV`/`LEF`) | `importFile` (already in the manual import UI) | – |
 | File list editing: **done** (`#/files`) | `GET/POST file/meet/:m`, `PUT/DELETE file/meet/:m/:id`, `POST file/meet/:m/:id/upload` | `FileService` (0.5.0) | meeting |

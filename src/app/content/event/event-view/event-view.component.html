@@ -68,6 +68,8 @@
                                 [config]="config"
                                 [athletes]="following"
                                 [fetching]="fetchingStarts"
+                                [editable]="canCorrect()"
+                                (editStart)="correctResult($event)"
                             ></sr-start-list>
                         }
                     </sr-panel>
@@ -87,6 +89,8 @@
                                 [config]="config"
                                 [athletes]="following"
                                 [fetching]="fetchingStarts"
+                                [editable]="canCorrect()"
+                                (editStart)="correctResult($event)"
                             ></sr-start-list>
                         }
                     </sr-panel>

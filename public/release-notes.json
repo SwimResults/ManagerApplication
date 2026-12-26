@@ -5,6 +5,11 @@
       "date": null,
       "items": [
         {
+          "type": "new",
+          "de": "Ergebnisse korrigieren: Auf der Seite eines Wettkampfs (erweiterte Ansicht, Ablaufplan, dann den Wettkampf öffnen) hat jeder Start einen Stift. Damit änderst oder entfernst du die Endzeit oder gibst das Ergebnis dem richtigen Start, zum Beispiel nach vertauschten Bahnen. Platzierungen werden neu berechnet, wenn sie sich nach der Zeit richten.",
+          "en": "Correct results: on an event's page (advanced view, schedule, then open the event) every start has a pencil. Use it to change or remove the final time, or to give the result to the right start, for example after swapped lanes. Places are recalculated if they follow the times."
+        },
+        {
           "type": "improved",
           "de": "Ergebnisse eines Wettkampfs zeigen je Wertung genau die Platzierungen aus der importierten Ergebnisdatei (Lenex oder DSV). Wer in mehreren Wertungen startet, etwa Jahrgang und Offene Wertung, erscheint in jeder mit dem richtigen Platz.",
           "en": "An event's results show, per ranking, exactly the places from the imported result file (Lenex or DSV). Swimmers ranked in several rankings, such as their age group and the open ranking, appear in each with the right place."

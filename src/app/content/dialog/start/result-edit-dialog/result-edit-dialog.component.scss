@@ -1,0 +1,38 @@
+.swimmer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0 0 var(--space-3);
+}
+
+.section-title {
+    margin: var(--space-4) 0 var(--space-2);
+}
+
+.row {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.time {
+    width: 110px;
+    font-family: var(--font-mono);
+}
+
+.remove {
+    margin-left: auto;
+}
+
+.target {
+    flex: 1;
+    min-width: 0;
+}
+
+p.small {
+    min-height: 2.8em;
+    margin: var(--space-1) 0 0;
+}
+
+.notice {
+    margin: var(--space-3) 0;
+}

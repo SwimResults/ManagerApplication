@@ -1,5 +1,6 @@
-import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import {Subscription} from "rxjs";
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy, computed } from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {Subscription, switchMap} from "rxjs";
 import {BtnComponent} from "../../../layout/element/buttons/btn/btn.component";
 import {NoContentComponent} from "../../../layout/element/no-content/no-content.component";
 import {PanelComponent} from "../../../layout/element/panel/panel.component";
@@ -12,6 +13,9 @@ import {ActivatedRoute, RouterLink} from "@angular/router";
 import {RouteService} from "../../../core/service/route.service";
 import {UserDataService} from "../../../core/service/user-data.service";
 import {CurrentMeetingService} from "../../../core/service/current-meeting.service";
+import {AuthService} from "../../../core/service/auth.service";
+import {DialogService} from "../../../core/service/dialog/dialog.service";
+import {SnackBarService} from "../../../core/service/ui/snack-bar.service";
 import {EventService, FileService, StartService, MeetingImpl, MeetingEvent, AthleteRelation, Start, StartImpl, HeatImpl, StartListTileConfig, StartResults, FetchingModel} from '@swimresults/angular';
 
 @Component({
@@ -29,6 +33,12 @@ export class EventViewComponent implements OnInit, OnDestroy {
     private fileService = inject(FileService);
     private userDataService = inject(UserDataService);
     private currentMeetingService = inject(CurrentMeetingService);
+    private dialogService = inject(DialogService);
+    private snackBarService = inject(SnackBarService);
+
+    private roles = toSignal(inject(AuthService).roles, {initialValue: [] as string[]});
+    /** Managers only see their own meetings; the server checks the meeting again. */
+    canCorrect = computed(() => this.roles().some(role => role === 'manager' || role === 'admin'));
 
     meeting?: MeetingImpl;
     meetingSubscription: Subscription;
@@ -80,7 +90,7 @@ export class EventViewComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.activatedRoute.params.subscribe(s => {
             this.eventNumber = s["event_number"];
-            this.fileButtonData.event_number = this.eventNumber;
+            this.fileButtonData = {event_number: this.eventNumber}; // new object, else the labels keep the old number
             this.fetchStarts();
             this.fetchEvent();
         });
@@ -204,6 +214,17 @@ export class EventViewComponent implements OnInit, OnDestroy {
                 }
             );
         }
+    }
+
+    /** Opens the correction with the event's current data, then loads the list again: other places may have changed. */
+    correctResult(start: Start) {
+        if (!this.meeting?.meet_id) return;
+        this.startService.getStartsByMeetingAndEvent(this.meeting.meet_id, this.eventNumber).pipe(
+            switchMap(starts => this.dialogService.openResultEditDialog(starts.find(s => s._id === start._id) ?? start, starts))
+        ).subscribe({
+            next: () => this.listMode === 'results' ? this.fetchResultStarts() : this.fetchStarts(),
+            error: () => this.snackBarService.openAndTranslate('RESULT_EDIT.ERROR.OFFLINE')
+        });
     }
 
     fetchEvent() {

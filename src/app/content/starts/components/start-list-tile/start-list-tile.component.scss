@@ -176,3 +176,14 @@
     }
 }
 
+
+.tile {
+    position: relative;
+}
+
+// next to the name, without making the row higher
+.edit-result {
+    position: absolute;
+    top: 0;
+    right: 0;
+}

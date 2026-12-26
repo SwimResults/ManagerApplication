@@ -1,5 +1,5 @@
 @if (data) {
-    <div>
+    <div class="tile">
         <div
             class="left-container icon-style-{{getStyleType()}} {{config && config.showTimes && config.showIcon && data.heat ? 'left-container-with-times' : ''}}"
         >
@@ -141,5 +141,11 @@
                 }
             </div>
         </div>
+        @if (editable && !data.emptyLane) {
+            <button class="ghost icon-only edit-result" (click)="edit.emit()"
+                    [title]="'RESULT_EDIT.TITLE' | translate" [attr.aria-label]="'RESULT_EDIT.TITLE' | translate">
+                <mat-icon>edit</mat-icon>
+            </button>
+        }
     </div>
 }
