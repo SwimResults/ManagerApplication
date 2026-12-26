@@ -1434,5 +1434,41 @@
             "STORE_UNAVAILABLE": "The download server that stores the files can't be reached right now. Please try again in a moment."
         },
         "CHOOSE_FILE": "Choose file …"
+    },
+    "RESULT_EDIT": {
+        "TITLE": "Correct result",
+        "PLACE": "Event {{event}}, heat {{heat}}, lane {{lane}}",
+        "PLACE_EVENT": "Event {{event}}",
+        "WITHOUT_HEAT": "Without a heat",
+        "DISQUALIFIED": "This start is disqualified or withdrawn. That stays, even if you change the time.",
+        "TIME": "Final time",
+        "SAVE_TIME": "Save time",
+        "REMOVE": "Remove time",
+        "REMOVE_CONFIRM": "Really remove?",
+        "TIME_INVALID": "Please enter the time with hundredths, for example 1:02.34 or 59.90.",
+        "TIME_CHANGE": "Was {{from}}, now {{to}}. Split times stay, points are removed.",
+        "TIME_HINT": "For example 1:02.34 or 59.90.",
+        "MOVE_TITLE": "Belongs to someone else",
+        "CHOOSE": "Choose a start …",
+        "MOVE": "Move",
+        "SWAP": "Swap",
+        "MOVE_INFO": "Moves final time, split times and reaction time to another start of this event.",
+        "MOVE_HINT": "{{to}} gets the result, {{from}} will have none. Points are removed.",
+        "SWAP_HINT": "{{from}} and {{to}} swap their results. Points are removed for both.",
+        "TARGET_DISQUALIFIED": "{{name}} is disqualified or withdrawn, that stays.",
+        "IMPORT_HINT": "If the result file is imported again later, or live timing sends a new time, that replaces the correction. So correct your results program too.",
+        "SAVED": {
+            "NONE": "Result corrected.",
+            "RECALCULATED": "Result corrected, places recalculated.",
+            "KEPT": "Result corrected. The places couldn't be recalculated, please check them."
+        },
+        "ERROR": {
+            "OFFLINE": "SwimResults can't be reached. Nothing was changed.",
+            "LOGIN": "Please log in again. Nothing was changed.",
+            "PERMISSION": "You aren't allowed to change results of this meeting.",
+            "NOT_FOUND": "The start wasn't found. Reload the event.",
+            "CHANGED": "The start has been changed in the meantime. Close this window, reload the event and try again.",
+            "FAILED": "The correction failed. Reload the event and check the result."
+        }
     }
 }

@@ -1438,5 +1438,41 @@
             "STORE_UNAVAILABLE": "Der Download-Server, der die Dateien speichert, ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal."
         },
         "CHOOSE_FILE": "Datei auswählen …"
+    },
+    "RESULT_EDIT": {
+        "TITLE": "Ergebnis korrigieren",
+        "PLACE": "WK {{event}}, Lauf {{heat}}, Bahn {{lane}}",
+        "PLACE_EVENT": "WK {{event}}",
+        "WITHOUT_HEAT": "Ohne Lauf",
+        "DISQUALIFIED": "Dieser Start ist disqualifiziert oder abgemeldet. Das bleibt so, auch wenn du die Zeit änderst.",
+        "TIME": "Endzeit",
+        "SAVE_TIME": "Zeit speichern",
+        "REMOVE": "Zeit entfernen",
+        "REMOVE_CONFIRM": "Wirklich entfernen?",
+        "TIME_INVALID": "Bitte die Zeit mit Hundertsteln eingeben, zum Beispiel 1:02,34 oder 59,90.",
+        "TIME_CHANGE": "Bisher {{from}}, neu {{to}}. Zwischenzeiten bleiben, Punkte werden entfernt.",
+        "TIME_HINT": "Zum Beispiel 1:02,34 oder 59,90.",
+        "MOVE_TITLE": "Gehört zu jemand anderem",
+        "CHOOSE": "Start auswählen …",
+        "MOVE": "Verschieben",
+        "SWAP": "Tauschen",
+        "MOVE_INFO": "Verschiebt Endzeit, Zwischenzeiten und Reaktionszeit zu einem anderen Start dieses Wettkampfs.",
+        "MOVE_HINT": "{{to}} bekommt das Ergebnis, {{from}} hat danach keines mehr. Punkte werden entfernt.",
+        "SWAP_HINT": "{{from}} und {{to}} tauschen ihre Ergebnisse. Punkte werden bei beiden entfernt.",
+        "TARGET_DISQUALIFIED": "{{name}} ist disqualifiziert oder abgemeldet, das bleibt so.",
+        "IMPORT_HINT": "Wird die Ergebnisdatei danach noch einmal importiert oder kommt eine neue Zeit aus der Live-Zeitnahme, ersetzt diese die Korrektur. Korrigiere deshalb auch das Auswertungsprogramm.",
+        "SAVED": {
+            "NONE": "Ergebnis korrigiert.",
+            "RECALCULATED": "Ergebnis korrigiert, Platzierungen neu berechnet.",
+            "KEPT": "Ergebnis korrigiert. Die Platzierungen konnten nicht neu berechnet werden, bitte prüfen."
+        },
+        "ERROR": {
+            "OFFLINE": "SwimResults ist nicht erreichbar. Es wurde nichts geändert.",
+            "LOGIN": "Bitte melde dich neu an. Es wurde nichts geändert.",
+            "PERMISSION": "Du darfst Ergebnisse dieser Veranstaltung nicht ändern.",
+            "NOT_FOUND": "Der Start wurde nicht gefunden. Lade den Wettkampf neu.",
+            "CHANGED": "Der Start wurde inzwischen geändert. Schließe das Fenster, lade den Wettkampf neu und versuche es noch einmal.",
+            "FAILED": "Die Korrektur ist fehlgeschlagen. Lade den Wettkampf neu und prüfe das Ergebnis."
+        }
     }
 }

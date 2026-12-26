@@ -1,0 +1,74 @@
+<h1 mat-dialog-title>{{ 'RESULT_EDIT.TITLE' | translate }}</h1>
+<mat-dialog-content>
+    <p class="swimmer">
+        <strong>{{ start.athlete_name }}</strong>
+        <span class="muted">{{ start.athlete_team_name }}</span>
+        <span class="muted">{{ (start.heat_number > 0 ? 'RESULT_EDIT.PLACE' : 'RESULT_EDIT.PLACE_EVENT') | translate:{event: start.event, heat: start.heat_number, lane: start.lane} }}</span>
+    </p>
+
+    @if (error()) {
+        <div class="notice error" role="alert"><mat-icon>error</mat-icon> {{ error() | translate }}</div>
+    }
+    @if (start.disqualification.type) {
+        <div class="notice warning"><mat-icon>warning</mat-icon> {{ 'RESULT_EDIT.DISQUALIFIED' | translate }}</div>
+    }
+
+    <h2 class="section-title">{{ 'RESULT_EDIT.TIME' | translate }}</h2>
+    <form class="row" (ngSubmit)="saveTime()">
+        <input class="time" name="time" type="text" autocomplete="off" placeholder="1:02,34"
+               [attr.aria-label]="'RESULT_EDIT.TIME' | translate"
+               [ngModel]="timeInput()" (ngModelChange)="timeInput.set($event)">
+        <button type="submit" class="primary" [disabled]="saving() || time() === null || timeText() === currentTime">
+            {{ 'RESULT_EDIT.SAVE_TIME' | translate }}
+        </button>
+        @if (currentTime) {
+            <button type="button" class="danger remove" [disabled]="saving()" (click)="removeTime()">
+                {{ (confirmRemove() ? 'RESULT_EDIT.REMOVE_CONFIRM' : 'RESULT_EDIT.REMOVE') | translate }}
+            </button>
+        }
+    </form>
+    <p class="small muted">
+        @if (timeInput().trim() && time() === null) {
+            {{ 'RESULT_EDIT.TIME_INVALID' | translate }}
+        } @else if (currentTime && time() !== null && timeText() !== currentTime) {
+            {{ 'RESULT_EDIT.TIME_CHANGE' | translate:{from: currentTime, to: timeText()} }}
+        } @else {
+            {{ 'RESULT_EDIT.TIME_HINT' | translate }}
+        }
+    </p>
+
+    @if (canMove && targets.length > 0) {
+        <h2 class="section-title">{{ 'RESULT_EDIT.MOVE_TITLE' | translate }}</h2>
+        <div class="row">
+            <select class="target" [attr.aria-label]="'RESULT_EDIT.MOVE_TITLE' | translate"
+                    [ngModel]="targetId()" (ngModelChange)="targetId.set($event)">
+                <option value="">{{ 'RESULT_EDIT.CHOOSE' | translate }}</option>
+                @for (group of heats; track group.heat) {
+                    <optgroup [label]="group.heat > 0 ? ('COMMON.HEAT.SINGULAR' | translate) + ' ' + group.heat : ('RESULT_EDIT.WITHOUT_HEAT' | translate)">
+                        @for (target of group.targets; track target.id) {
+                            <option [value]="target.id">{{ target.heat > 0 ? ('START.LANE' | translate) + ' ' + target.lane + ': ' : '' }}{{ target.name }}, {{ target.team }}{{ target.time ? ' (' + target.time + ')' : '' }}</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+            <button type="button" class="move" [disabled]="saving() || !target()" (click)="move()">
+                {{ (target()?.hasResult ? 'RESULT_EDIT.SWAP' : 'RESULT_EDIT.MOVE') | translate }}
+            </button>
+        </div>
+        <p class="small muted">
+            @if (target(); as target) {
+                {{ (target.hasResult ? 'RESULT_EDIT.SWAP_HINT' : 'RESULT_EDIT.MOVE_HINT') | translate:{from: start.athlete_name, to: target.name} }}
+                @if (target.disqualified) {
+                    {{ 'RESULT_EDIT.TARGET_DISQUALIFIED' | translate:{name: target.name} }}
+                }
+            } @else {
+                {{ 'RESULT_EDIT.MOVE_INFO' | translate }}
+            }
+        </p>
+    }
+
+    <div class="notice"><mat-icon>info</mat-icon> {{ 'RESULT_EDIT.IMPORT_HINT' | translate }}</div>
+</mat-dialog-content>
+<mat-dialog-actions>
+    <button type="button" [disabled]="saving()" (click)="dialogRef.close()">{{ 'COMMON.FORM.BUTTON.CANCEL' | translate }}</button>
+</mat-dialog-actions>

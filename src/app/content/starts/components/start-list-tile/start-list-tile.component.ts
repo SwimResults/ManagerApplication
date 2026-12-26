@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {MatIcon} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -23,6 +23,8 @@ export class StartListTileComponent implements OnInit {
     @Input() startId?: StartId;
     @Input() startIdentifier?: string;
     @Input() athletes: AthleteRelation[] = [];
+    @Input() editable = false;
+    @Output() edit = new EventEmitter<void>();
 
     data: StartImpl = {} as StartImpl;
     meeting?: MeetingImpl

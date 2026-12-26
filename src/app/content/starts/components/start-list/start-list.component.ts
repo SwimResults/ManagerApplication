@@ -1,4 +1,4 @@
-import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
+import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
 import {StartListTileComponent} from '../start-list-tile/start-list-tile.component';
 import {SpinnerComponent} from '../../../../layout/element/spinner/spinner.component';
 import {Start, StartListTileConfig, FetchingModel, AthleteRelation} from '@swimresults/angular';
@@ -16,4 +16,8 @@ export class StartListComponent {
     @Input() athletes: AthleteRelation[] = [];
 
     @Input() fetching: FetchingModel = {fetching: false};
+
+    /** Shows a button per start that emits editStart. */
+    @Input() editable = false;
+    @Output() editStart = new EventEmitter<Start>();
 }
