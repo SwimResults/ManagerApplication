@@ -145,6 +145,7 @@ If the route itself is new or re-permissioned, also update `swimresults-api/spec
 | Correct results: **done** (pencil on `#/event/:n`, `ResultEditDialogComponent`) | `PUT/DELETE start/meet/:m/start/:id/result`, `POST …/result/move` | `ResultCorrectionService` in this app; move it to the library's `StartService` with its next release | meeting |
 | Schedule editing | `POST heat/meet/:m/events/start_estimation_date`, `POST incident/meet/:m/change_date` | missing | meeting / manager |
 | DSV/LENEX import | `POST import/file` (extension `DSV`/`LEF`) | `importFile` (already in the manual import UI) | – |
+| Check an import first: **done** ("Änderungen prüfen" on `#/import`, `ImportReportComponent`) | `POST import/file/preview`, same request as `import/file` | `ImportPreviewService` in this app; move it to the library's `ImportFileService` with its next release | manager with the meeting |
 | File list editing: **done** (`#/files`) | `GET/POST file/meet/:m`, `PUT/DELETE file/meet/:m/:id`, `POST file/meet/:m/:id/upload` | `FileService` (0.5.0) | meeting |
 | Certificate upload | `POST import/certificates`; `certificate` CRUD in athlete-service | missing | manager (import) / admin (CRUD) |
 | Live message to the apps | `PUT/DELETE live/meet/:m/message` | `LiveService` (0.2.0) | meeting |

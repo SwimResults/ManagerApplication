@@ -9,6 +9,10 @@ import {GroupBoxComponent} from '../../../../layout/group-box/group-box.componen
 import {MatCheckbox, MatCheckboxChange} from '@angular/material/checkbox';
 import {SpinnerComponent} from '../../../../layout/element/spinner/spinner.component';
 import {EventService, FileService, MeetingEvent, ImportFileRequest, ImportFileService, MeetingImpl} from '@swimresults/angular';
+import {firstValueFrom} from 'rxjs';
+import {ImportPreview, ImportPreviewService} from '../../../../core/service/import-preview.service';
+import {ImportReportComponent} from '../import-report/import-report.component';
+import {previewErrorKey} from '../import-report/import-report.functions';
 
 interface FileList {
     name: string,
@@ -22,12 +26,13 @@ interface FileList {
     templateUrl: './import-tool.component.html',
     styleUrls: ['./import-tool.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatIcon, ReactiveFormsModule, MatRadioGroup, MatRadioButton, TranslatePipe, GroupBoxComponent, FormsModule, MatCheckbox, SpinnerComponent]
+    imports: [MatIcon, ReactiveFormsModule, MatRadioGroup, MatRadioButton, TranslatePipe, GroupBoxComponent, FormsModule, MatCheckbox, SpinnerComponent, ImportReportComponent]
 })
 export class ImportToolComponent implements OnInit {
     private eventService = inject(EventService);
     private fileService = inject(FileService);
     private importService = inject(ImportFileService);
+    private previewService = inject(ImportPreviewService);
     private fb = inject(FormBuilder);
     private dialog = inject(MatDialog);
 
@@ -74,6 +79,10 @@ export class ImportToolComponent implements OnInit {
     selectedFile: File | null = null;
 
     runningImport: boolean = false;
+    checking: boolean = false;
+    /** The checked file with everything needed to import it. */
+    report?: {preview: ImportPreview, request: ImportFileRequest, file: File | null, name: string};
+    reportError: string = "";
     runningCertificationToggle: boolean = false;
 
     ngOnInit() {
@@ -83,7 +92,7 @@ export class ImportToolComponent implements OnInit {
     fetchEvents() {
         if (this.meeting.meet_id) {
             this.eventService.getEventsByMeeting(this.meeting.meet_id).subscribe(data => {
-                this.events = data;
+                this.events = data ?? []; // the server sends null for a meeting without events
                 this.updateFileList()
             })
         }
@@ -113,106 +122,84 @@ export class ImportToolComponent implements OnInit {
     }
 
 
-    onImport() {
-        if (!this.meeting.meet_id) return;
-        this.runningImport = true;
-
-        console.log("starting import...");
-
-        const excludes: number[] = [];
-        if (this.importExclude) {
-            const exs = this.importExclude.split(",");
-            for (const ex of exs) {
-                excludes.push(Number(ex))
-            }
+    /** Shows what the import would change, without importing. */
+    async onCheck() {
+        this.report = undefined;
+        this.reportError = '';
+        this.checking = true;
+        this.fetchEvents(); // the names for the report
+        try {
+            const request = await this.prepareRequest();
+            if (!request) return;
+            const file = this.selectedFile;
+            const preview = await firstValueFrom(this.previewService.preview(request, file));
+            this.report = {preview, request, file, name: file?.name ?? request.url};
+        } catch (error) {
+            console.error(error);
+            this.reportError = previewErrorKey((error as {status?: number}).status ?? 0);
+        } finally {
+            this.checking = false;
         }
-
-
-        const includes: number[] = [];
-        if (this.importInclude) {
-            const incs = this.importInclude.split(",");
-            for (const inc of incs) {
-                includes.push(Number(inc))
-            }
-        }
-
-        const features: string[] = [];
-
-        for (const [key, value] of this.importFeatures) {
-            if (value) features.push(key);
-        }
-
-
-        // Close previous stream and create a fresh one
-        this.importService.closeStream();
-        const sessionId = this.importService.generateStreamId();
-
-        // Open the stream and wait for it to be established before sending import request
-        this.importService.openStream(sessionId).then(() => {
-            console.log('Stream established, sending import request...');
-            this.sendImportRequest(sessionId, excludes, includes, features);
-        }).catch((error) => {
-            console.error('Failed to establish stream:', error);
-            this.runningImport = false;
-        });
     }
 
-    private sendImportRequest(sessionId: string, excludes: number[], includes: number[], features: string[]) {
-        const data: ImportFileRequest = {
+    /** Imports the checked file, even if something else has been chosen above since then. */
+    onImportChecked(events: number[] | null) {
+        if (!this.report) return;
+        const {request, file} = this.report;
+        this.report = undefined;
+        this.sendImport(events ? {...request, include_events: events, exclude_events: []} : request, file);
+    }
+
+    async onImport() {
+        this.report = undefined;
+        this.reportError = '';
+        this.runningImport = true;
+        try {
+            const request = await this.prepareRequest();
+            if (request) await this.sendImport(request, this.selectedFile);
+        } catch (error) {
+            console.error(error);
+        } finally {
+            this.runningImport = false;
+        }
+    }
+
+    private async sendImport(request: ImportFileRequest, file: File | null) {
+        this.runningImport = true;
+        try {
+            // Close previous stream and create a fresh one; it has to be open before the import starts
+            this.importService.closeStream();
+            await this.importService.openStream(this.importService.generateStreamId());
+            await firstValueFrom(this.importService.importFile(request, file), {defaultValue: undefined});
+        } catch (error) {
+            console.error('import failed', error);
+        } finally {
+            this.runningImport = false;
+        }
+    }
+
+    /** The request for the current input, null without a meeting or if the text dialog was cancelled. */
+    private async prepareRequest(): Promise<ImportFileRequest | null> {
+        if (!this.meeting.meet_id) return null;
+        const request: ImportFileRequest = {
             url: this.importUrl,
             text: "",
             file_extension: this.importFileType.toUpperCase(),
             file_type: this.importListType.toUpperCase(),
-            exclude_events: excludes,
-            include_events: includes,
+            exclude_events: this.eventNumbers(this.importExclude),
+            include_events: this.eventNumbers(this.importInclude),
             meeting: this.meeting.meet_id,
-            session_id: sessionId,
-            features: features
-        }
+            features: [...this.importFeatures].filter(([, on]) => on).map(([feature]) => feature)
+        };
+        if (this.importFileType !== 'pdf_txt') return request;
 
-        if (this.importFileType === 'pdf_txt') {
-            this.importService.readToPdfBeforeImport(data).subscribe({
-                next: (newData => {
-                    console.log("successfully send pdf to text for '" + this.importUrl + "'")
-                    console.log(newData.text)
+        const withText = await firstValueFrom(this.importService.readToPdfBeforeImport(request));
+        const dialog = this.dialog.open(ImportTextDialogComponent, {data: withText, width: '80%'});
+        return await firstValueFrom(dialog.afterClosed(), {defaultValue: null}) || null;
+    }
 
-                    const dialogRef = this.dialog.open(ImportTextDialogComponent, {
-                        data: newData,
-                        width: '80%'
-                    });
-
-                    dialogRef.afterClosed().subscribe(result => {
-                        console.log('The dialog was closed');
-
-                        this.importService.importFile(result, this.selectedFile).subscribe({
-                            next: (_ => {
-                                console.log("successfully send import for text")
-                                this.runningImport = false;
-                            }),
-                            error: err => {
-                                console.error(err);
-                                this.runningImport = false;
-                            }
-                        })
-                    });
-                }),
-                error: err => {
-                    console.error(err);
-                    this.runningImport = false;
-                }
-            })
-        } else {
-            this.importService.importFile(data, this.selectedFile).subscribe({
-                next: (_ => {
-                    console.log("successfully send import for '" + (this.selectedFile ? this.selectedFile.name : this.importUrl) + "'")
-                    this.runningImport = false;
-                }),
-                error: err => {
-                    console.error(err);
-                    this.runningImport = false;
-                }
-            })
-        }
+    private eventNumbers(input: string): number[] {
+        return input ? input.split(",").map(Number) : [];
     }
 
     setCurrentFileForImport() {

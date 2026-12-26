@@ -1,0 +1,126 @@
+.summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3);
+
+    .notice {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    ul {
+        max-height: 130px;
+        margin: 4px 0 0;
+        padding-left: 16px;
+        overflow: auto;
+    }
+}
+
+p {
+    margin: 0;
+}
+
+.numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+
+    div {
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+    }
+
+    dd {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    dt {
+        color: var(--text-muted);
+        font-size: var(--font-size-sm);
+    }
+}
+
+.names, .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.event-row {
+    display: flex;
+    align-items: center;
+    padding-left: var(--space-3);
+    border-top: 1px solid var(--border);
+
+    &.head {
+        background: var(--surface-alt);
+    }
+
+    &.open {
+        background: var(--accent-subtle);
+    }
+
+    .event-button {
+        flex: 1;
+        min-width: 0;
+        height: auto;
+        min-height: 32px;
+        justify-content: flex-start;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .event-name {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .badges {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 4px;
+    }
+}
+
+.section-title {
+    margin-right: 5px;
+}
+
+.details {
+    max-height: 420px;
+    padding: var(--space-3);
+    overflow: auto;
+    border-top: 1px solid var(--border);
+}
+
+.heat, .change {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-right: var(--space-3);
+    font-variant-numeric: tabular-nums;
+}
+
+s {
+    color: var(--text-muted);
+}
+
+.footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}

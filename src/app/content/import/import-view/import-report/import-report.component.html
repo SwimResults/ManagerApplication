@@ -1,0 +1,149 @@
+<sr-group-box flush boxTitle="{{ 'IMPORT.REPORT.TITLE' | translate }}">
+    <button box-actions class="ghost" (click)="closed.emit()">
+        <mat-icon>close</mat-icon>
+        {{ 'IMPORT.REPORT.CLOSE' | translate }}
+    </button>
+
+    <div class="summary">
+        <p class="file"><strong>{{ fileName() }}</strong>&ngsp;<span class="muted">{{ 'IMPORT.REPORT.NOTHING_WRITTEN' | translate }}</span></p>
+        <dl class="numbers">
+            <div><dd>{{ totals().newEvents }}</dd><dt>{{ 'IMPORT.REPORT.TOTAL.EVENTS' | translate }}</dt></div>
+            <div><dd>{{ totals().newStarts }}</dd><dt>{{ 'IMPORT.REPORT.TOTAL.STARTS' | translate }}</dt></div>
+            <div><dd>{{ totals().changedStarts }}</dd><dt>{{ 'IMPORT.REPORT.TOTAL.CHANGED' | translate }}</dt></div>
+            <div><dd>{{ totals().movedHeats }}</dd><dt>{{ 'IMPORT.REPORT.TOTAL.HEATS' | translate }}</dt></div>
+            <div><dd>{{ preview().new_athletes.length }}</dd><dt>{{ 'IMPORT.REPORT.TOTAL.ATHLETES' | translate }}</dt></div>
+            <div><dd>{{ preview().new_teams.length }}</dd><dt>{{ 'IMPORT.REPORT.TOTAL.TEAMS' | translate }}</dt></div>
+        </dl>
+
+        @if (totals().otherPersons) {
+            <div class="notice warning"><mat-icon>warning</mat-icon>
+                <span>{{ 'IMPORT.REPORT.OTHER_PERSONS' | translate:{count: totals().otherPersons} }}</span></div>
+        }
+        @if (preview().failed) {
+            <div class="notice danger"><mat-icon>error</mat-icon>
+                <div>{{ 'IMPORT.REPORT.FAILED' | translate:{count: preview().failed} }}
+                    <ul>@for (row of preview().problems; track $index) {<li>{{ row }}</li>}</ul></div></div>
+        }
+        @if (preview().unreadable) {
+            <div class="notice warning"><mat-icon>warning</mat-icon>
+                <div>{{ 'IMPORT.REPORT.UNREADABLE' | translate:{count: preview().unreadable} }}
+                    <ul>@for (row of preview().unreadable_rows; track $index) {<li>{{ row }}</li>}</ul></div></div>
+        }
+        @if (preview().new_teams.length + preview().new_athletes.length > 0) {
+            <button class="ghost" [attr.aria-expanded]="listOpen()" (click)="listOpen.set(!listOpen())">
+                <mat-icon>{{ listOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+                {{ 'IMPORT.REPORT.NEW_NAMES' | translate }}
+            </button>
+            @if (listOpen()) {
+                <div class="names">
+                    <p><span class="section-title">{{ 'IMPORT.REPORT.TOTAL.TEAMS' | translate }}</span> {{ preview().new_teams.join(', ') || '–' }}</p>
+                    <p><span class="section-title">{{ 'IMPORT.REPORT.TOTAL.ATHLETES' | translate }}</span> {{ preview().new_athletes.join(', ') || '–' }}</p>
+                </div>
+            }
+        }
+    </div>
+
+    @if (changed().length > 0) {
+        <div class="event-row head">
+            <mat-checkbox [checked]="allChosen()" [indeterminate]="!allChosen() && chosen().size > 0" (change)="toggleAll()">
+                {{ 'IMPORT.REPORT.ALL' | translate }}
+            </mat-checkbox>
+        </div>
+    }
+    @for (s of shown(); track s.event.number) {
+        <div class="event-row" [class.open]="open() === s.event.number">
+            <mat-checkbox [checked]="s.changes && chosen().has(s.event.number)" [disabled]="!s.changes" (change)="toggle(s.event.number)"
+                          [aria-label]="('IMPORT.REPORT.EVENT' | translate) + ' ' + s.event.number"></mat-checkbox>
+            <button class="ghost event-button" [attr.aria-expanded]="open() === s.event.number" (click)="toggleOpen(s)">
+                <mat-icon>{{ open() === s.event.number ? 'expand_less' : 'expand_more' }}</mat-icon>
+                <span class="event-name">
+                    <b>{{ 'IMPORT.REPORT.EVENT' | translate }} {{ s.event.number }}</b>
+                    @if (eventOf(s.event.number); as event) {
+                        @if (event.style) {
+                            &ngsp;<span class="muted">{{ event.relay_distance || event.distance }}m {{ 'COMMON.STYLE.' + event.style.name + '.NAME' | translate }}
+                                {{ 'COMMON.GENDER.' + event.gender + '.NAME' | translate }}</span>
+                        }
+                    }
+                </span>
+                <span class="badges">
+                    @if (s.event.new) {<span class="status-badge success">{{ 'IMPORT.REPORT.BADGE.NEW_EVENT' | translate }}</span>}
+                    @if (s.newStarts) {<span class="status-badge success">{{ 'IMPORT.REPORT.BADGE.NEW_STARTS' | translate:{count: s.newStarts} }}</span>}
+                    @if (s.changedStarts) {<span class="status-badge info">{{ 'IMPORT.REPORT.BADGE.CHANGED' | translate:{count: s.changedStarts} }}</span>}
+                    @if (s.event.other_persons) {<span class="status-badge warning">{{ 'IMPORT.REPORT.BADGE.OTHER' | translate:{count: s.event.other_persons} }}</span>}
+                    @if (s.event.new_heats) {<span class="status-badge">{{ 'IMPORT.REPORT.BADGE.NEW_HEATS' | translate:{count: s.event.new_heats} }}</span>}
+                    @if (s.event.heats.length) {<span class="status-badge info">{{ 'IMPORT.REPORT.BADGE.HEATS' | translate:{count: s.event.heats.length} }}</span>}
+                    @if (s.event.new_rankings.length) {<span class="status-badge">{{ 'IMPORT.REPORT.BADGE.RANKINGS' | translate:{count: s.event.new_rankings.length} }}</span>}
+                    @if (s.event.not_in_file.length) {<span class="status-badge">{{ 'IMPORT.REPORT.BADGE.NOT_IN_FILE' | translate:{count: s.event.not_in_file.length} }}</span>}
+                </span>
+            </button>
+        </div>
+        @if (open() === s.event.number) {
+            <div class="details">
+                @if (s.event.new_rankings.length) {
+                    <p><span class="section-title">{{ 'IMPORT.REPORT.NEW_RANKINGS' | translate }}</span> {{ s.event.new_rankings.join(', ') }}</p>
+                }
+                @if (s.event.heats.length) {
+                    <p><span class="section-title">{{ 'IMPORT.REPORT.MOVED_HEATS' | translate }}</span>
+                        @for (heat of s.event.heats; track heat.number) {
+                            @let times = heatTimes(heat.old, heat.new);
+                            <span class="heat">{{ 'COMMON.HEAT.SINGULAR' | translate }} {{ heat.number }}: <s>{{ times.old }}</s> → <b>{{ times.new }}</b></span>
+                        }
+                    </p>
+                }
+                @if (s.event.starts.length) {
+                    <div class="table-scroll"><table class="data">
+                        <thead><tr>
+                            <th>{{ 'IMPORT.REPORT.COLUMN.HEAT_LANE' | translate }}</th>
+                            <th>{{ 'IMPORT.REPORT.COLUMN.SWIMMER' | translate }}</th>
+                            <th>{{ 'IMPORT.REPORT.COLUMN.CHANGES' | translate }}</th>
+                        </tr></thead>
+                        <tbody>
+                            @for (start of sortStarts(s.event.starts); track $index) {
+                                <tr>
+                                    <td class="nowrap">{{ start.heat ? start.heat + ' / ' + (start.lane || '–') : '–' }}</td>
+                                    <td>{{ start.name }} @if (start.year) {&ngsp;<span class="muted">{{ start.year }}</span>}
+                                        <div class="small muted">{{ start.team }}</div></td>
+                                    <td>
+                                        @if (start.new) {<span class="status-badge success">{{ 'IMPORT.REPORT.BADGE.NEW' | translate }}</span>&ngsp;}
+                                        @if (start.other_person) {<span class="status-badge warning">{{ 'IMPORT.REPORT.BADGE.OTHER_PERSON' | translate }}</span>&ngsp;}
+                                        @for (change of start.changes; track $index) {
+                                            <span class="change">
+                                                <span class="muted">{{ 'IMPORT.REPORT.FIELD.' + change.field | translate:{detail: change.detail} }}@if (change.field === 'place' && change.detail) {&ngsp;({{ change.detail }})}</span>
+                                                @if (change.old && change.old !== change.new) {<s>{{ change.old }}</s> →}
+                                                <b>{{ change.new || '–' }}</b>
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table></div>
+                }
+                @if (s.event.not_in_file.length) {
+                    <p><span class="section-title">{{ 'IMPORT.REPORT.NOT_IN_FILE' | translate }}</span>
+                        @for (start of s.event.not_in_file; track $index) {
+                            {{ start.name }} ({{ start.team }}){{ $last ? '' : ', ' }}
+                        }
+                    </p>
+                }
+                @if (s.event.unchanged) {
+                    <p class="small muted">{{ 'IMPORT.REPORT.UNCHANGED' | translate:{count: s.event.unchanged} }}</p>
+                }
+            </div>
+        }
+    }
+
+    <div class="footer">
+        <span class="muted">
+            @if (changed().length === 0) {
+                {{ 'IMPORT.REPORT.NO_CHANGES' | translate }}
+            } @else if (sameEvents()) {
+                {{ 'IMPORT.REPORT.SAME_EVENTS' | translate:{count: sameEvents()} }}
+            }
+        </span>
+        <button class="primary large" [disabled]="running() || chosen().size === 0" (click)="start()">
+            <mat-icon>cloud_upload</mat-icon>
+            {{ (allChosen() ? 'IMPORT.REPORT.IMPORT_ALL' : 'IMPORT.REPORT.IMPORT_CHOSEN') | translate:{count: chosen().size} }}
+        </button>
+    </div>
+</sr-group-box>
