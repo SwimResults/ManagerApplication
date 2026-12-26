@@ -77,7 +77,15 @@
                 <mat-icon>info</mat-icon>
                 <span>{{ 'IMPORT.FILE.STREAM_HINT' | translate }}</span>
             </div>
-            <button class="primary large" (click)="onImport()" [disabled]="runningImport">
+            <button class="large" (click)="onCheck()" [disabled]="runningImport || checking || !importFileType">
+                @if (checking) {
+                    <sr-spinner [style]="'material'" spinnerSize="btn"></sr-spinner>
+                } @else {
+                    <mat-icon>fact_check</mat-icon>
+                }
+                <span>{{ 'IMPORT.FILE.CHECK' | translate }}</span>
+            </button>
+            <button class="primary large" (click)="onImport()" [disabled]="runningImport || checking">
                 @if (runningImport) {
                     <sr-spinner [style]="'material'" spinnerSize="btn"></sr-spinner>
                 } @else {
@@ -86,7 +94,15 @@
                 <span>{{ 'IMPORT.FILE.START' | translate }}</span>
             </button>
         </div>
+        @if (reportError) {
+            <div class="notice danger report-error" role="alert"><mat-icon>error</mat-icon> <span>{{ reportError | translate }}</span></div>
+        }
     </sr-group-box>
+
+    @if (report) {
+        <sr-import-report class="span-2" [preview]="report.preview" [events]="events" [fileName]="report.name" [running]="runningImport"
+                          (importEvents)="onImportChecked($event)" (closed)="report = undefined"></sr-import-report>
+    }
 
     <sr-group-box class="span-2" flush boxTitle="{{ 'IMPORT.PROTOCOL.TITLE' | translate }}">
         <button box-actions class="ghost" (click)="fetchEvents()">

@@ -593,7 +593,8 @@
             "INCLUDE": "Nur diese",
             "EXCLUDE": "Ohne diese",
             "STREAM_HINT": "Für eine korrekte Fortschrittsanzeige den Stream rechts schließen, bevor ein neuer Import startet.",
-            "START": "Importieren"
+            "START": "Importieren",
+            "CHECK": "Änderungen prüfen"
         },
         "PROTOCOL": {
             "TITLE": "Protokolldienst",
@@ -605,6 +606,72 @@
             "USE_URL": "URL für Import setzen",
             "OPEN": "Öffnen",
             "TOGGLE_PUBLISHED": "Veröffentlichung umschalten"
+        },
+        "REPORT": {
+            "TITLE": "Änderungen durch den Import",
+            "CLOSE": "Schließen",
+            "NOTHING_WRITTEN": "Bisher wurde nichts geändert.",
+            "TOTAL": {
+                "EVENTS": "neue Wettkämpfe",
+                "STARTS": "neue Starts",
+                "CHANGED": "geänderte Starts",
+                "HEATS": "verschobene Läufe",
+                "ATHLETES": "neue Schwimmer",
+                "TEAMS": "neue Vereine"
+            },
+            "OTHER_PERSONS": "Starts, die danach einem anderen Schwimmer gehören: {{count}}. Prüfe, ob die Datei zu dieser Veranstaltung und zum aktuellen Stand passt.",
+            "FAILED": "Zeilen, die nicht importiert werden können: {{count}}",
+            "UNREADABLE": "Zeilen, die nicht gelesen werden konnten: {{count}}",
+            "NEW_NAMES": "Neue Vereine und Schwimmer dieser Veranstaltung",
+            "ALL": "Alle Wettkämpfe",
+            "EVENT": "Wettkampf",
+            "BADGE": {
+                "NEW_EVENT": "neuer Wettkampf",
+                "NEW_STARTS": "Neu: {{count}}",
+                "CHANGED": "Geändert: {{count}}",
+                "OTHER": "Andere Schwimmer: {{count}}",
+                "NEW_HEATS": "Neue Läufe: {{count}}",
+                "HEATS": "Verschobene Läufe: {{count}}",
+                "RANKINGS": "Neue Wertungen: {{count}}",
+                "NOT_IN_FILE": "Nicht in der Datei: {{count}}",
+                "NEW": "neu",
+                "OTHER_PERSON": "anderer Schwimmer"
+            },
+            "NEW_RANKINGS": "Neue Wertungen",
+            "MOVED_HEATS": "Verschobene Läufe",
+            "NOT_IN_FILE": "Nicht in der Datei, bleiben unverändert",
+            "COLUMN": {
+                "HEAT_LANE": "Lauf / Bahn",
+                "SWIMMER": "Schwimmer",
+                "CHANGES": "Änderungen"
+            },
+            "FIELD": {
+                "name": "Name",
+                "year": "Jahrgang",
+                "team": "Verein",
+                "heat": "Lauf",
+                "lane": "Bahn",
+                "style": "Lage",
+                "registration": "Meldezeit",
+                "time": "Endzeit",
+                "time_confirmed": "Endzeit bestätigt",
+                "lap": "{{detail}} m",
+                "place": "Platz",
+                "points": "Punkte",
+                "disqualification": "Disqualifikation"
+            },
+            "UNCHANGED": "Unveränderte Starts: {{count}}",
+            "SAME_EVENTS": "Wettkämpfe ohne Änderungen: {{count}}",
+            "NO_CHANGES": "Alles in der Datei ist schon importiert.",
+            "IMPORT_ALL": "Alles importieren",
+            "IMPORT_CHOSEN": "Auswahl importieren ({{count}})",
+            "ERROR": {
+                "NOT_SUPPORTED": "Der Server kann Dateien noch nicht prüfen. Importieren ist weiterhin möglich.",
+                "FORBIDDEN": "Du darfst für diese Veranstaltung nichts importieren.",
+                "RUNNING": "Für diese Veranstaltung läuft gerade ein Import. Prüfe die Datei, wenn er fertig ist.",
+                "FILE": "Die Datei konnte nicht gelesen werden. Passen Dateityp und Listentyp?",
+                "OTHER": "Die Datei konnte nicht geprüft werden. Versuche es noch einmal."
+            }
         }
     },
     "AUTO_IMPORT": {

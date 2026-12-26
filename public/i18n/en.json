@@ -589,7 +589,8 @@
             "INCLUDE": "Only these",
             "EXCLUDE": "Except these",
             "STREAM_HINT": "For correct progress, close the stream on the right before starting a new import.",
-            "START": "Import"
+            "START": "Import",
+            "CHECK": "Check changes"
         },
         "PROTOCOL": {
             "TITLE": "Result service",
@@ -601,6 +602,72 @@
             "USE_URL": "Use URL for import",
             "OPEN": "Open",
             "TOGGLE_PUBLISHED": "Toggle publication"
+        },
+        "REPORT": {
+            "TITLE": "Changes made by the import",
+            "CLOSE": "Close",
+            "NOTHING_WRITTEN": "Nothing has been changed yet.",
+            "TOTAL": {
+                "EVENTS": "new events",
+                "STARTS": "new starts",
+                "CHANGED": "changed starts",
+                "HEATS": "moved heats",
+                "ATHLETES": "new swimmers",
+                "TEAMS": "new clubs"
+            },
+            "OTHER_PERSONS": "Starts that would belong to another swimmer: {{count}}. Check that the file fits this meeting and its current state.",
+            "FAILED": "Rows that can't be imported: {{count}}",
+            "UNREADABLE": "Rows that couldn't be read: {{count}}",
+            "NEW_NAMES": "Clubs and swimmers new to this meeting",
+            "ALL": "All events",
+            "EVENT": "Event",
+            "BADGE": {
+                "NEW_EVENT": "new event",
+                "NEW_STARTS": "New: {{count}}",
+                "CHANGED": "Changed: {{count}}",
+                "OTHER": "Other swimmers: {{count}}",
+                "NEW_HEATS": "New heats: {{count}}",
+                "HEATS": "Moved heats: {{count}}",
+                "RANKINGS": "New rankings: {{count}}",
+                "NOT_IN_FILE": "Not in the file: {{count}}",
+                "NEW": "new",
+                "OTHER_PERSON": "other swimmer"
+            },
+            "NEW_RANKINGS": "New rankings",
+            "MOVED_HEATS": "Moved heats",
+            "NOT_IN_FILE": "Not in the file, stay as they are",
+            "COLUMN": {
+                "HEAT_LANE": "Heat / lane",
+                "SWIMMER": "Swimmer",
+                "CHANGES": "Changes"
+            },
+            "FIELD": {
+                "name": "Name",
+                "year": "Year of birth",
+                "team": "Club",
+                "heat": "Heat",
+                "lane": "Lane",
+                "style": "Stroke",
+                "registration": "Entry time",
+                "time": "Final time",
+                "time_confirmed": "Final time confirmed",
+                "lap": "{{detail}} m",
+                "place": "Place",
+                "points": "Points",
+                "disqualification": "Disqualification"
+            },
+            "UNCHANGED": "Unchanged starts: {{count}}",
+            "SAME_EVENTS": "Events without changes: {{count}}",
+            "NO_CHANGES": "Everything in the file is already imported.",
+            "IMPORT_ALL": "Import everything",
+            "IMPORT_CHOSEN": "Import selection ({{count}})",
+            "ERROR": {
+                "NOT_SUPPORTED": "The server can't check files yet. You can still import.",
+                "FORBIDDEN": "You may not import anything for this meeting.",
+                "RUNNING": "An import is running for this meeting. Check the file when it has finished.",
+                "FILE": "The file couldn't be read. Are file type and list type right?",
+                "OTHER": "The file couldn't be checked. Try again."
+            }
         }
     },
     "AUTO_IMPORT": {

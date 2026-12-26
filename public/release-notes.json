@@ -6,6 +6,11 @@
       "items": [
         {
           "type": "new",
+          "de": "Import mit Prüfung: „Änderungen prüfen“ zeigt vor dem Import, was die Datei ändern würde: neue und geänderte Starts mit altem und neuem Wert, verschobene Läufe, fehlende Starts und Zeilen, die nicht gelesen werden konnten. Danach importierst du alles oder nur ausgewählte Wettkämpfe.",
+          "en": "Import with a check: \"Check changes\" shows before the import what the file would change: new and changed starts with old and new value, moved heats, missing starts and rows that couldn't be read. Then import everything or only selected events."
+        },
+        {
+          "type": "new",
           "de": "Ergebnisse korrigieren: Auf der Seite eines Wettkampfs (erweiterte Ansicht, Ablaufplan, dann den Wettkampf öffnen) hat jeder Start einen Stift. Damit änderst oder entfernst du die Endzeit oder gibst das Ergebnis dem richtigen Start, zum Beispiel nach vertauschten Bahnen. Platzierungen werden neu berechnet, wenn sie sich nach der Zeit richten.",
           "en": "Correct results: on an event's page (advanced view, schedule, then open the event) every start has a pencil. Use it to change or remove the final time, or to give the result to the right start, for example after swapped lanes. Places are recalculated if they follow the times."
         },
