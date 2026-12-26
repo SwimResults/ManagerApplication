@@ -83,8 +83,8 @@ publishes `vX.Y.Z`. PRs with changes users notice add release notes to
 
 | Layer | Tech |
 | --- | --- |
-| Shell | Electron 35 ([`main.js`](main.js)), Electron Forge 7 (Squirrel for Windows, universal DMG for macOS, deb, rpm) |
-| UI | Angular 20 (standalone components, hash routing), Angular Material/CDK, SCSS design tokens, angular-split |
+| Shell | Electron 45 ([`main.js`](main.js)), Electron Forge 8 (Squirrel for Windows, universal DMG for macOS, deb, rpm) |
+| UI | Angular 22 (standalone components, hash routing), Angular Material/CDK, SCSS design tokens, angular-split |
 | API | [`@swimresults/angular`](https://github.com/SwimResults/swimresults-angular) for the SwimResults services (meeting, athlete, start, import, user) |
 | i18n | ngx-translate, German and English ([`public/i18n/`](public/i18n/)) |
 | Auth | angular-oauth2-oidc against Keycloak (`auth.swimresults.de`, PKCE) |

@@ -1,8 +1,8 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormsModule} from '@angular/forms';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MatIcon} from '@angular/material/icon';
 import {EventService, MeetingEvent, MeetingImpl, Start, StartImpl, StartService} from '@swimresults/angular';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
@@ -33,9 +33,10 @@ export function startsByHeat(starts: Start[]): Map<number, StartImpl[]> {
  */
 @Component({
   selector: 'sr-lineup-view',
-  imports: [FormsModule, TranslateModule, MatIcon, GroupBoxComponent, SpinnerComponent, HeatStyleEditorComponent, LineupPanelComponent,
+  imports: [FormsModule, TranslatePipe, MatIcon, GroupBoxComponent, SpinnerComponent, HeatStyleEditorComponent, LineupPanelComponent,
     SettingsSyncStatusComponent, SettingsSyncConflictComponent],
   templateUrl: './lineup-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .page-actions select { min-width: 22em; }
     .heats { display: flex; flex-direction: column; gap: var(--space-4); }

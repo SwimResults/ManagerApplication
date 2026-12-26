@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, effect, input, output, signal} from '@angular/core';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {MatIcon} from '@angular/material/icon';
 import {LANE_MODES, LineupRound, LineupRule, SCORE_KEYS, STYLE_MODES} from '../model/lineup-rule';
 import {parseNumberList, RuleProblem, ruleProblems} from '../functions/lineup-rule.functions';
@@ -9,7 +9,7 @@ type CountMode = 'all' | 'take' | 'drop';
 /** Form for one start list rule: name and rounds (one row per heat). Emits the edited rule on save. */
 @Component({
   selector: 'sr-lineup-rule-editor',
-  imports: [TranslateModule, MatIcon],
+  imports: [TranslatePipe, MatIcon],
   templateUrl: './lineup-rule-editor.component.html',
   styles: `
     .form-grid { margin-bottom: var(--space-3); }

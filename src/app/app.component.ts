@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, OnDestroy} from '@angular/core';
+import {Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {Router, RouterOutlet, NavigationEnd} from '@angular/router';
 import {FormsModule} from '@angular/forms';
 import {SidebarComponent} from './layout/sidebar/sidebar.component';
@@ -23,6 +23,7 @@ import {ReleaseNotesService} from './core/release-notes/release-notes.service';
     imports: [CommonModule, RouterOutlet, FormsModule, SidebarComponent, StatusBarComponent, HeaderComponent, SplitComponent, SplitAreaComponent, LiveTimingViewComponent, ImportStreamViewComponent, ActiveViewModeDirective],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true
 })
 export class AppComponent implements OnInit, OnDestroy {

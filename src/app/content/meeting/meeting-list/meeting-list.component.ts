@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
@@ -18,6 +18,7 @@ import {canManageMeetings} from '../../../core/function/token.functions';
     selector: 'sr-meeting-list',
     imports: [FormsModule, RouterLink, MatIcon, MatTooltip, TranslatePipe, GroupBoxComponent, HasRoleDirective],
     templateUrl: './meeting-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './meeting-list.component.scss'
 })
 export class MeetingListComponent implements OnInit {

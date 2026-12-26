@@ -1,4 +1,4 @@
-import {Component, inject, OnDestroy} from '@angular/core';
+import {Component, inject, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {StatusBarElementComponent, StatusBarStatus} from '../status-bar-element/status-bar-element.component';
 import {Subscription} from 'rxjs';
 import {ConnectionState} from '../../core/model/state.model';
@@ -19,6 +19,7 @@ import {ReleaseNotesService} from '../../core/release-notes/release-notes.servic
         TranslatePipe
     ],
     templateUrl: './status-bar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './status-bar.component.scss'
 })
 export class StatusBarComponent implements OnDestroy {

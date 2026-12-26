@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Electron + Angular 20 desktop app ("SwimResults Manager"). Pool-side timing hardware (ALGE UDP, OMEGA serial) and result files go in, and the app pushes them to the SwimResults backend APIs. Overview and tech stack: [README.md](README.md).
+Electron + Angular 22 desktop app ("SwimResults Manager"). Pool-side timing hardware (ALGE UDP, OMEGA serial) and result files go in, and the app pushes them to the SwimResults backend APIs. Overview and tech stack: [README.md](README.md).
 
 ## Read on demand (don't preload)
 
@@ -15,7 +15,7 @@ Electron + Angular 20 desktop app ("SwimResults Manager"). Pool-side timing hard
 
 ## Where things are
 
-- `main.js`: the Electron main process (windows, Express :3000, IPC, serial). Tested parts of it (settings file, sleep, server start) are in `electron/`
+- `main.js`: the Electron main process (windows, Express :3000, IPC, serial). Tested parts of it (settings file, sleep, server start, open dialogs) are in `electron/`
 - `src/app/core/service/`: logic. `alge.service` (ALGE), `omega.service` (OMEGA), `import.service` (push timing), `file-watcher.service` (auto import), `electron.service` (Node/IPC bridge)
 - REST clients and API models: the shared library `@swimresults/angular` (github.com/SwimResults/swimresults-angular), configured in `app.config.ts`. Only app-specific models stay in `src/app/core/model/`
 - `src/app/content/`: feature pages. `src/app/layout/`: shell + reusable UI elements

@@ -1,6 +1,6 @@
 import {MatIcon} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
-import {Component, OnDestroy} from '@angular/core';
+import {Component, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {Subscription} from 'rxjs';
@@ -17,6 +17,7 @@ import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
   selector: 'sr-live-timing-com-test',
   imports: [FormsModule, DatePipe, GroupBoxComponent, MatIcon, TranslatePipe],
   templateUrl: './live-timing-com-test.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './live-timing-com-test.component.scss'
 })
 export class LiveTimingComTestComponent implements OnDestroy {

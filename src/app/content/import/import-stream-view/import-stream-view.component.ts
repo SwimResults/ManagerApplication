@@ -1,20 +1,20 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import {ImportLogComponent} from '../import-log/import-log.component';
 import {ImportProgressComponent} from '../import-progress/import-progress.component';
 import {Subject, takeUntil} from 'rxjs';
 import {TranslatePipe} from '@ngx-translate/core';
-import {CommonModule} from '@angular/common';
+
 import {ImportFileService, LogEvent, ProgressEvent} from '@swimresults/angular';
 
 @Component({
   selector: 'sr-import-stream-view',
     imports: [
-        ImportLogComponent,
-        ImportProgressComponent,
-        TranslatePipe,
-        CommonModule
-    ],
+    ImportLogComponent,
+    ImportProgressComponent,
+    TranslatePipe
+],
   templateUrl: './import-stream-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './import-stream-view.component.scss'
 })
 export class ImportStreamViewComponent implements OnInit, OnDestroy {

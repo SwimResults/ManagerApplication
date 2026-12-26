@@ -2,9 +2,9 @@ import {ApplicationConfig, importProvidersFrom, inject, provideZoneChangeDetecti
 import {provideRouter, withHashLocation} from '@angular/router';
 
 import {routes} from './app.routes';
-import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptors, withInterceptorsFromDi} from '@angular/common/http';
-import {provideTranslateService, TranslateLoader} from '@ngx-translate/core';
-import {TranslateHttpLoader} from '@ngx-translate/http-loader';
+import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptors, withInterceptorsFromDi, withXhr} from '@angular/common/http';
+import {provideTranslateService} from '@ngx-translate/core';
+import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
 import {JwtInterceptor} from './core/interceptor/jwt.interceptor';
 import { errorInterceptor } from './core/interceptor/error.interceptor';
 import {OAuthModule, OAuthService, OAuthStorage} from 'angular-oauth2-oidc';
@@ -12,9 +12,6 @@ import {SWIMRESULTS_API_CONFIG, SwimResultsApiConfig} from '@swimresults/angular
 import {environment} from '../environments/environment';
 import {MAT_SNACK_BAR_DEFAULT_OPTIONS} from '@angular/material/snack-bar';
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
-
-const httpLoaderFactory: (http: HttpClient) => TranslateHttpLoader = (http: HttpClient) =>
-    new TranslateHttpLoader(http, './i18n/', '.json');
 
 export function storageFactory(): OAuthStorage {
     return localStorage;
@@ -34,12 +31,8 @@ export const appConfig: ApplicationConfig = {
     providers: [
         provideZoneChangeDetection({eventCoalescing: true}),
         provideTranslateService({
-            defaultLanguage: 'de',
-            loader: {
-                provide: TranslateLoader,
-                useFactory: httpLoaderFactory,
-                deps: [HttpClient]
-            }
+            fallbackLang: 'de',
+            loader: provideTranslateHttpLoader({prefix: './i18n/', suffix: '.json'})
         }),
 
         importProvidersFrom([
@@ -57,7 +50,7 @@ export const appConfig: ApplicationConfig = {
         {provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: {duration: 2500}},
         {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: {appearance: 'outline', subscriptSizing: 'dynamic'}},
         provideRouter(routes, withHashLocation()),
-        provideHttpClient(
+        provideHttpClient(withXhr(), 
             withInterceptors([errorInterceptor]),
             withInterceptorsFromDi()
         ),

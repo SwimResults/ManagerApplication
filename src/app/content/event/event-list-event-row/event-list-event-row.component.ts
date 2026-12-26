@@ -1,4 +1,4 @@
-import {Component, inject, Input} from '@angular/core';
+import {Component, inject, Input, ChangeDetectionStrategy} from '@angular/core';
 import {TranslatePipe} from '@ngx-translate/core';
 import {SnackBarService} from '../../../core/service/ui/snack-bar.service';
 import {DialogService} from '../../../core/service/dialog/dialog.service';
@@ -12,6 +12,7 @@ import {MeetingEvent, EventListHeatImpl, EventService} from '@swimresults/angula
         RouterLink
     ],
     templateUrl: './event-list-event-row.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './event-list-event-row.component.scss'
 })
 export class EventListEventRowComponent {

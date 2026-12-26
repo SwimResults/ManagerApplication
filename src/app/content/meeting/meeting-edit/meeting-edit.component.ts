@@ -1,4 +1,4 @@
-import {Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output} from '@angular/core';
+import {Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {SlicePipe} from '@angular/common';
@@ -45,6 +45,7 @@ export const COLOR_FIELDS = ['primary', 'secondary', 'contrast'] as const;
     selector: 'sr-meeting-edit',
     imports: [FormsModule, SlicePipe, RouterLink, MatIcon, TranslatePipe, GroupBoxComponent, UtcDateTimeInputComponent],
     templateUrl: './meeting-edit.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './meeting-edit.component.scss'
 })
 export class MeetingEditComponent implements OnInit {

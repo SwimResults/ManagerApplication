@@ -1,5 +1,5 @@
 import {fakeAsync, TestBed, tick} from '@angular/core/testing';
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {BehaviorSubject} from 'rxjs';
 import {MeetingImpl} from '@swimresults/angular';
@@ -18,7 +18,7 @@ describe('ImportService', () => {
     beforeEach(() => {
         meeting = new BehaviorSubject({meet_id: 'T26'} as MeetingImpl);
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting(), {provide: CurrentMeetingService, useValue: {currentMeeting: meeting}}]
+            providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), {provide: CurrentMeetingService, useValue: {currentMeeting: meeting}}]
         });
         service = TestBed.inject(ImportService);
         http = TestBed.inject(HttpTestingController);

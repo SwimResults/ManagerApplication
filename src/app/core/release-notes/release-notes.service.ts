@@ -61,7 +61,7 @@ export class ReleaseNotesService {
   }
 
   private lang() {
-    return releaseNoteLang(this.translate.currentLang || this.translate.getDefaultLang());
+    return releaseNoteLang(this.translate.currentLang() || this.translate.getFallbackLang());
   }
 }
 

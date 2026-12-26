@@ -75,6 +75,8 @@ certificate):
 3. Secrets go in GitHub → repository Settings → Secrets and variables → Actions. Never in a file in the repo.
 4. The next build signs and notarizes; the job "Check macOS signature" runs `spctl --assess` and `stapler validate`.
 
+The app needs macOS 13 or newer (since Electron 44).
+
 Notes: a wrong certificate type ("Apple Development") fails the build with a clear error. GitHub's macOS (arm64) runners
 are sometimes short on capacity; a job that waited 15 minutes is cancelled with "not acquired by Runner": just re-run it.
 

@@ -1,5 +1,5 @@
 import {MatIcon} from '@angular/material/icon';
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Subscription} from 'rxjs';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
@@ -27,6 +27,7 @@ import {DisplayControlComponent} from '../../../display/control/display-control.
     DisplayControlComponent, TimingQueueComponent
   ],
   templateUrl: './live-timing-omega.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './live-timing-omega.component.scss'
 })
 export class LiveTimingOmegaComponent implements OnInit {

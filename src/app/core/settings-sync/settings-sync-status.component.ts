@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angu
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {switchMap} from 'rxjs';
 import {DatePipe} from '@angular/common';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MatTooltip} from '@angular/material/tooltip';
 import {KindSyncStatus, MeetingSettingsSyncService, SyncStatus} from './meeting-settings-sync.service';
 
@@ -18,7 +18,7 @@ const VARIANT: Record<SyncStatus, string> = {
 /** Server sync state of one settings kind of the current meeting, as a status badge with details in the tooltip. */
 @Component({
   selector: 'sr-settings-sync-status',
-  imports: [TranslateModule, MatTooltip],
+  imports: [TranslatePipe, MatTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DatePipe],
   template: `

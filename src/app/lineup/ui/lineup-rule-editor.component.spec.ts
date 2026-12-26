@@ -1,11 +1,10 @@
 import {TestBed} from '@angular/core/testing';
-import {TranslateModule} from '@ngx-translate/core';
 import {exampleRule, LineupRule} from '../model/lineup-rule';
 import {LineupRuleEditorComponent} from './lineup-rule-editor.component';
 
 describe('LineupRuleEditorComponent', () => {
   function create(rule: LineupRule) {
-    TestBed.configureTestingModule({imports: [LineupRuleEditorComponent, TranslateModule.forRoot()]});
+    TestBed.configureTestingModule({imports: [LineupRuleEditorComponent]});
     const fixture = TestBed.createComponent(LineupRuleEditorComponent);
     fixture.componentRef.setInput('rule', rule);
     fixture.detectChanges();

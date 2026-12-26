@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import {
     MAT_DIALOG_DATA,
     MatDialogActions,
@@ -23,6 +23,7 @@ export interface HeatUpdateTimeDialogData {
         UtcDateTimeInputComponent
     ],
   templateUrl: './heat-update-time-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './heat-update-time-dialog.component.scss'
 })
 export class HeatUpdateTimeDialogComponent {

@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {StartListTileComponent} from '../start-list-tile/start-list-tile.component';
 import {SpinnerComponent} from '../../../../layout/element/spinner/spinner.component';
 import {Start, StartListTileConfig, FetchingModel, AthleteRelation} from '@swimresults/angular';
@@ -7,6 +7,7 @@ import {Start, StartListTileConfig, FetchingModel, AthleteRelation} from '@swimr
     selector: 'sr-start-list',
     templateUrl: './start-list.component.html',
     styleUrls: ['./start-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SpinnerComponent, StartListTileComponent, SpinnerComponent]
 })
 export class StartListComponent {

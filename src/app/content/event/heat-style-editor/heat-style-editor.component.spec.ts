@@ -1,6 +1,5 @@
 import {TestBed} from '@angular/core/testing';
 import {of, throwError} from 'rxjs';
-import {TranslateModule} from '@ngx-translate/core';
 import {Start, StartImpl, StartService} from '@swimresults/angular';
 import {HeatStyleEditorComponent, lineupWithStyle} from './heat-style-editor.component';
 
@@ -39,7 +38,7 @@ describe('HeatStyleEditorComponent', () => {
   beforeEach(() => {
     service = jasmine.createSpyObj<StartService>('StartService', ['getStartsByMeetingAndEventAndHeat', 'setHeatLineup']);
     TestBed.configureTestingModule({
-      imports: [HeatStyleEditorComponent, TranslateModule.forRoot()],
+      imports: [HeatStyleEditorComponent],
       providers: [{provide: StartService, useValue: service}],
     });
   });

@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import {AsyncPipe, DatePipe} from '@angular/common';
 import {MatIcon} from '@angular/material/icon';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
@@ -12,6 +12,7 @@ const SHOWN_FAILED = 5;
     selector: 'sr-timing-queue',
     imports: [AsyncPipe, DatePipe, MatIcon, TranslatePipe],
     templateUrl: './timing-queue.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './timing-queue.component.scss'
 })
 export class TimingQueueComponent {

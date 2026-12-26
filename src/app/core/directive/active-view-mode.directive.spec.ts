@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 
 import {ActiveViewModeDirective} from './active-view-mode.directive';
@@ -6,6 +6,7 @@ import {ViewModeService} from '../service/view-mode.service';
 
 @Component({
     imports: [ActiveViewModeDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <span class="simple" *srActiveViewMode="['simple']">simple</span>
         <span class="expert" *srActiveViewMode="['advanced', 'expert']">expert</span>

@@ -6,6 +6,7 @@ const express = require('express')
 const {SettingsStore, writeJsonAtomic} = require('./electron/json-store')
 const {SleepBlocker} = require('./electron/sleep-blocker')
 const {listen, serverErrorTexts} = require('./electron/http-server')
+const {openFileInLastFolder} = require('./electron/open-file')
 
 let SerialPort = null
 try {
@@ -982,12 +983,12 @@ function createWindow() {
 
 // IPC handlers
 ipcMain.handle('dialog:openFile', async () => {
-    return await dialog.showOpenDialog({
+    return await openFileInLastFolder('import', {
         properties: ['openFile'],
         filters: [
             {name: 'All Files', extensions: ['*']}
         ]
-    });
+    }, {show: options => dialog.showOpenDialog(options), readSettings: readSettingsFile, writeSettings: writeSettingsFile});
 });
 
 ipcMain.handle('app:get-version', async () => {
@@ -1202,13 +1203,14 @@ ipcMain.handle('display:export', async (event, {envelope, defaultName}) => {
 });
 
 ipcMain.handle('display:import', async (event) => {
-    const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    const result = await openFileInLastFolder('display', {
         properties: ['openFile'],
         filters: [
             {name: 'SwimResults Anzeige', extensions: ['srdisplay', 'json']},
             {name: 'All Files', extensions: ['*']}
         ]
-    });
+    }, {show: options => dialog.showOpenDialog(window, options), readSettings: readSettingsFile, writeSettings: writeSettingsFile});
     if (result.canceled || result.filePaths.length === 0) {
         return {canceled: true};
     }

@@ -1,4 +1,4 @@
-import {Component, inject, Input} from '@angular/core';
+import {Component, inject, Input, ChangeDetectionStrategy} from '@angular/core';
 import {TranslatePipe} from '@ngx-translate/core';
 import {DialogService} from '../../../core/service/dialog/dialog.service';
 import {SnackBarService} from '../../../core/service/ui/snack-bar.service';
@@ -10,6 +10,7 @@ import {IncidentImpl, IncidentService} from '@swimresults/angular';
         TranslatePipe
     ],
   templateUrl: './event-list-incident-row.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event-list-incident-row.component.scss'
 })
 export class EventListIncidentRowComponent {

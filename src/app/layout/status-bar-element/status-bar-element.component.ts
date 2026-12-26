@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
 
 export enum StatusBarStatus {
@@ -13,6 +13,7 @@ export enum StatusBarStatus {
   selector: 'app-status-bar-element',
   imports: [MatIcon],
   templateUrl: './status-bar-element.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './status-bar-element.component.scss'
 })
 export class StatusBarElementComponent {

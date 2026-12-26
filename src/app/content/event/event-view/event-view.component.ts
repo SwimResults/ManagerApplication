@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import {Subscription} from "rxjs";
 import {BtnComponent} from "../../../layout/element/buttons/btn/btn.component";
 import {NoContentComponent} from "../../../layout/element/no-content/no-content.component";
@@ -7,7 +7,7 @@ import {StartListComponent} from "../../starts";
 import {MatIcon} from "@angular/material/icon";
 import {MatButtonToggle, MatButtonToggleGroup} from "@angular/material/button-toggle";
 import {SpinnerComponent} from "../../../layout/element/spinner/spinner.component";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {RouteService} from "../../../core/service/route.service";
 import {UserDataService} from "../../../core/service/user-data.service";
@@ -18,7 +18,8 @@ import {EventService, FileService, StartService, MeetingImpl, MeetingEvent, Athl
     selector: 'sr-event-view',
     templateUrl: './event-view.component.html',
     styleUrls: ['./event-view.component.scss'],
-    imports: [BtnComponent, MatIcon, MatButtonToggleGroup, MatButtonToggle, SpinnerComponent, NoContentComponent, PanelComponent, StartListComponent, TranslateModule, BtnComponent, NoContentComponent, PanelComponent, StartListComponent, RouterLink]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [BtnComponent, MatIcon, MatButtonToggleGroup, MatButtonToggle, SpinnerComponent, NoContentComponent, PanelComponent, StartListComponent, TranslatePipe, BtnComponent, NoContentComponent, PanelComponent, StartListComponent, RouterLink]
 })
 export class EventViewComponent implements OnInit, OnDestroy {
     private activatedRoute = inject(ActivatedRoute);

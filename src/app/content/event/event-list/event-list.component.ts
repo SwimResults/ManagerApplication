@@ -1,4 +1,4 @@
-import {Component, inject, Input, OnInit} from '@angular/core';
+import {Component, inject, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {EventListEventRowComponent} from '../event-list-event-row/event-list-event-row.component';
 import {EventListIncidentRowComponent} from '../event-list-incident-row/event-list-incident-row.component';
 import {HeadingButton, HeadingRowComponent} from '../../../layout/element/heading-row/heading-row.component';
@@ -15,6 +15,7 @@ import {MeetingImpl, EventService, HeatService, MeetingService, MeetingPart, Inc
         GroupBoxComponent
     ],
     templateUrl: './event-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './event-list.component.scss'
 })
 export class EventListComponent implements OnInit {
