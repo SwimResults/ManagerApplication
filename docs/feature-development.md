@@ -98,10 +98,8 @@ rules: [releases.md](releases.md).
   layout (logos, banner, colours), tags, warnings, `unpublished`. The organizer id stays as stored.
 - Backend permissions (from `swimresults-api/specs/*.yaml`, `x-permission`):
   - `manager`: meeting, meeting series, event, incident and location writes, event certification (and the old `file` writes)
-  - `meeting` (manager with the meeting in `events`): file management (`file/meet/:m/...`), heat times, heat start, start estimation dates, live data/message, corrections of results
+  - `meeting` (manager with the meeting in `events`): file management (`file/meet/:m/...`), heat times (`POST heat/:id/time`, the service looks up the meeting of the heat), heat start, start estimation dates, live data/message, corrections of results
   - `admin`: nearly all other writes (starts, heats, result imports, athletes, teams, age groups, notifications, …)
-- Known bug: `POST heat/:id/time` (`meeting` permission) has no meeting id to check, so it fails for managers and only
-  admins can edit heat times. See the workspace `docs/architecture.md`, "Known contract drift".
 
 ## Calling the backend
 

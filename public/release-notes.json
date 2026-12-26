@@ -1,9 +1,18 @@
 {
   "releases": [
     {
-      "version": "next",
-      "date": null,
+      "version": "1.1.0",
+      "date": "2027-01-10",
+      "summary": {
+        "de": "Ergebnisse lassen sich jetzt direkt im Programm korrigieren, und vor einem Import siehst du, was er ändert. Die Live-Zeitnahme verliert keine Zeiten mehr, wenn das Internet ausfällt.",
+        "en": "You can now correct results in the program, and see what an import changes before you start it. Live timing no longer loses times when the internet drops out."
+      },
       "items": [
+        {
+          "type": "important",
+          "de": "Auf dem Mac braucht SwimResults Manager jetzt macOS 13 oder neuer. Für Windows ändert sich nichts.",
+          "en": "On a Mac, SwimResults Manager now needs macOS 13 or newer. Nothing changes for Windows."
+        },
         {
           "type": "new",
           "de": "Import mit Prüfung: „Änderungen prüfen“ zeigt vor dem Import, was die Datei ändern würde: neue und geänderte Starts mit altem und neuem Wert, verschobene Läufe, fehlende Starts und Zeilen, die nicht gelesen werden konnten. Danach importierst du alles oder nur ausgewählte Wettkämpfe.",
@@ -56,8 +65,8 @@
         },
         {
           "type": "improved",
-          "de": "Aktueller technischer Unterbau mit allen Sicherheitsupdates. Auf dem Mac braucht SwimResults Manager jetzt macOS 13 oder neuer. Windows bleibt wie bisher.",
-          "en": "Up-to-date technical basis with all security updates. On a Mac, SwimResults Manager now needs macOS 13 or newer. Nothing changes for Windows."
+          "de": "Aktueller technischer Unterbau mit allen Sicherheitsupdates.",
+          "en": "Up-to-date technical basis with all security updates."
         }
       ]
     },
