@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, inject, input, output, signal} from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {switchMap} from 'rxjs';
 import {HeatLineupEntry, lineupEntryOf, Start, StartImpl, StartService} from '@swimresults/angular';
 import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
@@ -19,7 +19,7 @@ export function lineupWithStyle(starts: Start[], startId: string, style: string)
  */
 @Component({
   selector: 'sr-heat-style-editor',
-  imports: [GroupBoxComponent, TranslateModule, MatIcon],
+  imports: [GroupBoxComponent, TranslatePipe, MatIcon],
   templateUrl: './heat-style-editor.component.html',
   styles: `
     td.lane, td.year { font-variant-numeric: tabular-nums; }

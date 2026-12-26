@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnChanges, Output, SimpleChanges} from '@angular/core';
+import {Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {FormsModule} from '@angular/forms';
@@ -16,6 +16,7 @@ import {
         FormsModule
     ],
     templateUrl: './utc-date-time-input.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './utc-date-time-input.component.scss'
 })
 export class UtcDateTimeInputComponent implements OnChanges {

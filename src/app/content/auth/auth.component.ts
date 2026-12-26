@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import {OAuthService} from "angular-oauth2-oidc";
 import {filter, Subscription} from "rxjs";
 import {AuthService} from "../../core/service/auth.service";
@@ -9,6 +9,7 @@ import {SpinnerComponent} from '../../layout/element/spinner/spinner.component';
     selector: 'sr-auth',
     templateUrl: './auth.component.html',
     styleUrls: ['./auth.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SpinnerComponent]
 })
 export class AuthComponent implements OnInit, OnDestroy {

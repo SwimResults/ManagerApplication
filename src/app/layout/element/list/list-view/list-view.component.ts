@@ -1,17 +1,18 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
 import {PanelComponent} from '../../panel/panel.component';
 import {ListFilterRowComponent} from '../filter/list-filter-row/list-filter-row.component';
 import {ListTileComponent} from '../list-tile/list-tile.component';
 import {IsVisibleDirective} from '../../../../core/directive/is-visible.directive';
 import {SpinnerComponent} from '../../spinner/spinner.component';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {IListTile, RefreshListRequest, PagingRequest, FetchingModel, ListFilterRequest, ListConfig} from '@swimresults/angular';
 
 @Component({
     selector: 'sr-list-view',
     templateUrl: './list-view.component.html',
     styleUrls: ['./list-view.component.scss'],
-    imports: [PanelComponent, ListFilterRowComponent, ListTileComponent, IsVisibleDirective, SpinnerComponent, TranslateModule]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [PanelComponent, ListFilterRowComponent, ListTileComponent, IsVisibleDirective, SpinnerComponent, TranslatePipe]
 })
 export class ListViewComponent implements OnInit {
   @Input() data!: IListTile[];

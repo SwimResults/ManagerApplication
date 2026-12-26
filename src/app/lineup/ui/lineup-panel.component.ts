@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MatIcon} from '@angular/material/icon';
 import {MeetingImpl, Start} from '@swimresults/angular';
 import {GroupBoxComponent} from '../../layout/group-box/group-box.component';
@@ -16,7 +16,7 @@ import {LineupProposalComponent} from './lineup-proposal.component';
  */
 @Component({
   selector: 'sr-lineup-panel',
-  imports: [GroupBoxComponent, TranslateModule, MatIcon, LineupRuleEditorComponent, LineupProposalComponent],
+  imports: [GroupBoxComponent, TranslatePipe, MatIcon, LineupRuleEditorComponent, LineupProposalComponent],
   templateUrl: './lineup-panel.component.html',
   styles: `
     :host { display: block; }

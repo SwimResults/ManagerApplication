@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {AutoImportToolComponent} from "../auto-import-tool/auto-import-tool.component";
 import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
 import {MatIcon} from '@angular/material/icon';
@@ -13,6 +13,7 @@ import {TranslatePipe} from '@ngx-translate/core';
         TranslatePipe
     ],
   templateUrl: './auto-import-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './auto-import-view.component.scss'
 })
 export class AutoImportViewComponent {

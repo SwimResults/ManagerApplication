@@ -1,4 +1,4 @@
-import {Component, inject, OnDestroy} from '@angular/core';
+import {Component, inject, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {Subscription} from 'rxjs';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
 import {MatIcon} from '@angular/material/icon';
@@ -12,6 +12,7 @@ import {TranslatePipe} from '@ngx-translate/core';
         TranslatePipe
     ],
   templateUrl: './main.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './main.component.scss'
 })
 export class MainComponent implements OnDestroy {

@@ -1,4 +1,4 @@
-import {Component, inject, OnDestroy} from '@angular/core';
+import {Component, inject, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {interval, Subscription} from 'rxjs';
@@ -51,6 +51,7 @@ const ACTIVITY_LOG_SIZE = 30;
     selector: 'sr-live-timing-manual',
     imports: [GroupBoxComponent, FormsModule, TranslatePipe, DatePipe, MatIcon, MatTooltip, DisplayControlComponent, TimingQueueComponent],
     templateUrl: './live-timing-manual.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './live-timing-manual.component.scss'
 })
 export class LiveTimingManualComponent implements OnDestroy {

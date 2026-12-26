@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle} from '@angular/material/dialog';
 import {MatIcon} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -27,6 +27,7 @@ interface EntryView {
   selector: 'sr-release-notes-dialog',
   imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatIcon, TranslatePipe],
   templateUrl: './release-notes-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './release-notes-dialog.component.scss'
 })
 export class ReleaseNotesDialogComponent {

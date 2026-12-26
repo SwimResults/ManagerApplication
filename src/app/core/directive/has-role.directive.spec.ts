@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {BehaviorSubject} from 'rxjs';
 import {AuthService} from '../service/auth.service';
@@ -7,6 +7,7 @@ import {IsAdminDirective} from './is-admin.directive';
 
 @Component({
     imports: [HasRoleDirective, IsAdminDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<span *srHasRole="['manager', 'admin']" class="managers">m</span><span *srIsAdmin class="admins">a</span>`
 })
 class HostComponent {}

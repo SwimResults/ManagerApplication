@@ -1,4 +1,4 @@
-import {Component, Input, inject, OnDestroy, OnInit} from '@angular/core';
+import {Component, Input, inject, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {AutoImportState, FileMetadata, FileWatcherService} from '../../../core/service/file-watcher.service';
 import {Subscription} from 'rxjs';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
@@ -13,6 +13,7 @@ import {TranslatePipe} from "@ngx-translate/core";
         TranslatePipe
     ],
   templateUrl: './auto-import-tool.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './auto-import-tool.component.scss'
 })
 export class AutoImportToolComponent implements OnDestroy, OnInit {

@@ -1,5 +1,4 @@
 import {TestBed} from '@angular/core/testing';
-import {TranslateModule} from '@ngx-translate/core';
 import {of, throwError} from 'rxjs';
 import {MeetingImpl, Start, StartService} from '@swimresults/angular';
 import {exampleRule, LineupRule} from '../model/lineup-rule';
@@ -28,7 +27,7 @@ describe('LineupProposalComponent', () => {
   async function create(heat: number) {
     startService = jasmine.createSpyObj<StartService>('StartService', ['setHeatLineup']);
     TestBed.configureTestingModule({
-      imports: [LineupProposalComponent, TranslateModule.forRoot()],
+      imports: [LineupProposalComponent],
       providers: [
         {provide: StartService, useValue: startService},
         {provide: LineupDataService, useValue: {load: () => Promise.resolve(loaded)}},
@@ -80,7 +79,6 @@ describe('LineupProposalComponent', () => {
       start(40, 'B', {heat_number: 2, lane: 5, ...swum}), start(40, 'A', {heat_number: 2, lane: 4}),
     ]);
     const rule = {...RULE, rounds: RULE.rounds.map(r => r.heat === 2 ? {...r, drop: 1} : r)};
-    TestBed.resetTestingModule();
     const fixture = await create(2);
     fixture.componentRef.setInput('rule', rule);
     fixture.detectChanges();

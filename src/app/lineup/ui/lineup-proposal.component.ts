@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked} from '@angular/core';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {MatIcon} from '@angular/material/icon';
 import {firstValueFrom} from 'rxjs';
 import {MeetingImpl, Start, StartService} from '@swimresults/angular';
@@ -22,7 +22,7 @@ const BELOW_CUT = 3;
  */
 @Component({
   selector: 'sr-lineup-proposal',
-  imports: [GroupBoxComponent, TranslateModule, MatIcon],
+  imports: [GroupBoxComponent, TranslatePipe, MatIcon],
   templateUrl: './lineup-proposal.component.html',
   styles: `
     :host { display: block; }

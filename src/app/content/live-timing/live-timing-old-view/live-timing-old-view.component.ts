@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {GroupBoxComponent} from '../../../layout/group-box/group-box.component';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {Subscription} from 'rxjs';
@@ -22,6 +22,7 @@ import {DisplayControlComponent} from '../../../display/control/display-control.
         DisplayControlComponent, TimingQueueComponent
     ],
     templateUrl: './live-timing-old-view.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './live-timing-old-view.component.scss'
 })
 export class LiveTimingOldViewComponent {

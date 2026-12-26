@@ -1,4 +1,4 @@
-import {Component, inject, OnDestroy} from '@angular/core';
+import {Component, inject, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {AlgeTimePipe} from "../../../core/pipe/alge-time.pipe";
 import {TranslatePipe} from "@ngx-translate/core";
 import {Competitor, CurrentHeatModel} from '../../../core/model/current-heat.model';
@@ -19,6 +19,7 @@ import {DisplayDataService} from '../../../display/service/display-data.service'
         TranslatePipe
     ],
   templateUrl: './live-timing-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './live-timing-view.component.scss'
 })
 export class LiveTimingViewComponent implements OnDestroy {

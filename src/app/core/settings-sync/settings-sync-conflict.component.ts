@@ -2,14 +2,14 @@ import {ChangeDetectionStrategy, Component, computed, inject, input, signal} fro
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {switchMap} from 'rxjs';
 import {DatePipe} from '@angular/common';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {MatIcon} from '@angular/material/icon';
 import {KindSyncStatus, MeetingSettingsSyncService} from './meeting-settings-sync.service';
 
 /** Shown while a settings kind is in conflict: load the server's version, or overwrite it with the local one. */
 @Component({
   selector: 'sr-settings-sync-conflict',
-  imports: [TranslateModule, MatIcon, DatePipe],
+  imports: [TranslatePipe, MatIcon, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state().status === 'conflict' && state().server; as server) {

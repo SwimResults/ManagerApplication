@@ -1,6 +1,5 @@
 import {TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
-import {TranslateModule} from '@ngx-translate/core';
 import {of} from 'rxjs';
 import {EventService, MeetingEvent, MeetingImpl, Start, StartService} from '@swimresults/angular';
 import {CurrentMeetingService} from '../../core/service/current-meeting.service';
@@ -21,7 +20,7 @@ describe('startsByHeat', () => {
 describe('LineupViewComponent', () => {
   async function create(url: string) {
     TestBed.configureTestingModule({
-      imports: [LineupViewComponent, TranslateModule.forRoot()],
+      imports: [LineupViewComponent],
       providers: [
         provideRouter([{path: 'lineup', component: LineupViewComponent}, {path: 'lineup/:event_number', component: LineupViewComponent}]),
         {provide: CurrentMeetingService, useValue: {currentMeeting: of({meet_id: 'M26'} as MeetingImpl)}},

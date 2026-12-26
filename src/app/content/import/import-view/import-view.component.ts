@@ -1,4 +1,4 @@
-import {Component, inject, OnDestroy} from '@angular/core';
+import {Component, inject, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {ImportToolComponent} from './import-tool/import-tool.component';
 import {CurrentMeetingService} from '../../../core/service/current-meeting.service';
 import {Subscription} from 'rxjs';
@@ -12,6 +12,7 @@ import {TranslatePipe} from '@ngx-translate/core';
         TranslatePipe
     ],
     templateUrl: './import-view.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './import-view.component.scss'
 })
 export class ImportViewComponent implements OnDestroy {

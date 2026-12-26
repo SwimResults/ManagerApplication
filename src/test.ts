@@ -1,8 +1,9 @@
 // Test entry point (angular.json "test" > "main"): the builder's default setup, plus the providers every
 // spec needs because app.config.ts provides them in the real app.
+import {provideZoneChangeDetection} from '@angular/core';
 import {getTestBed, TestBed} from '@angular/core/testing';
 import {BrowserTestingModule, platformBrowserTesting} from '@angular/platform-browser/testing';
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {provideRouter} from '@angular/router';
 import {provideTranslateService} from '@ngx-translate/core';
@@ -18,7 +19,8 @@ getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting(),
 beforeEach(() => {
     TestBed.configureTestingModule({
         providers: [
-            provideHttpClient(),
+            provideZoneChangeDetection(),
+            provideHttpClient(withXhr()),
             provideHttpClientTesting(),
             provideRouter([]),
             provideTranslateService(),

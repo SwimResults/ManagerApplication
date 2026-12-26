@@ -1,5 +1,4 @@
 import {TestBed} from '@angular/core/testing';
-import {TranslateModule} from '@ngx-translate/core';
 import {MeetingImpl} from '@swimresults/angular';
 import {exampleRule, LineupRule} from '../model/lineup-rule';
 import {LINEUP_RULES_STORAGE_KEY, LineupRulesService} from '../service/lineup-rules.service';
@@ -12,7 +11,7 @@ describe('LineupPanelComponent', () => {
 
   async function create(prepareHeat?: number) {
     TestBed.configureTestingModule({
-      imports: [LineupPanelComponent, TranslateModule.forRoot()],
+      imports: [LineupPanelComponent],
       providers: [{provide: LineupDataService, useValue: {load: () => new Promise(() => {})}}],
     });
     await TestBed.inject(LineupRulesService).whenLoaded();

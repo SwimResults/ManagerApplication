@@ -1,4 +1,4 @@
-import {booleanAttribute, Component, Input} from '@angular/core';
+import {booleanAttribute, Component, Input, ChangeDetectionStrategy} from '@angular/core';
 
 
 @Component({
@@ -6,6 +6,7 @@ import {booleanAttribute, Component, Input} from '@angular/core';
   imports: [],
   templateUrl: './group-box.component.html',
   styleUrl: './group-box.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true
 })
 export class GroupBoxComponent {

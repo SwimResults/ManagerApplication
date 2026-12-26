@@ -1,5 +1,5 @@
 import {TranslatePipe} from '@ngx-translate/core';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import {MatProgressBar} from '@angular/material/progress-bar';
 
 import {ProgressEvent} from '@swimresults/angular';
@@ -8,6 +8,7 @@ import {ProgressEvent} from '@swimresults/angular';
   selector: 'sr-import-progress',
   imports: [MatProgressBar, TranslatePipe],
   templateUrl: './import-progress.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './import-progress.component.scss'
 })
 export class ImportProgressComponent {

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, ElementRef, inject, OnInit, ViewChild} from '@angular/core';
+import {Component, DestroyRef, ElementRef, inject, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
@@ -29,6 +29,7 @@ import {
     selector: 'sr-file-list',
     imports: [FormsModule, UpperCasePipe, MatIcon, MatTooltip, MatProgressBar, TranslatePipe, GroupBoxComponent, ActiveViewModeDirective],
     templateUrl: './file-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './file-list.component.scss'
 })
 export class FileListComponent implements OnInit {
@@ -241,7 +242,7 @@ export class FileListComponent implements OnInit {
     }
 
     sizeOf(file: File): string {
-        return formatSize(file.size, this.translate.currentLang || 'de');
+        return formatSize(file.size, this.translate.currentLang() || 'de');
     }
 
     /** Saves the record, then uploads the chosen file. If only the upload fails, the record stays (as announced). */

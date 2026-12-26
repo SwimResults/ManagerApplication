@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {
     MAT_DIALOG_DATA,
     MatDialogActions,
@@ -36,6 +36,7 @@ export interface IncidentEditDialogData {
         UtcDateTimeInputComponent
     ],
   templateUrl: './incident-edit-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './incident-edit-dialog.component.scss'
 })
 export class IncidentEditDialogComponent implements OnInit {

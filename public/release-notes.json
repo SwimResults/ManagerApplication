@@ -43,6 +43,11 @@
           "type": "fixed",
           "de": "Das Protokoll der Zeitnahme behält nur noch die letzten 500 Meldungen, damit das Programm an langen Tagen nicht immer mehr Speicher braucht.",
           "en": "The timing log only keeps the last 500 messages, so the program no longer needs more and more memory on long days."
+        },
+        {
+          "type": "improved",
+          "de": "Aktueller technischer Unterbau mit allen Sicherheitsupdates. Auf dem Mac braucht SwimResults Manager jetzt macOS 13 oder neuer. Windows bleibt wie bisher.",
+          "en": "Up-to-date technical basis with all security updates. On a Mac, SwimResults Manager now needs macOS 13 or newer. Nothing changes for Windows."
         }
       ]
     },

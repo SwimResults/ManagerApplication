@@ -191,6 +191,8 @@ badge and conflict notice on its page.
   server starts once; opening the window again (macOS Dock) uses the same one.
 - **`settings.json`** is written via a temp file, with a copy in `settings.json.bak`
   ([`electron/json-store.js`](../electron/json-store.js)). A broken file is replaced by the copy and kept as `settings.json.broken-<time>`.
+- **Open dialogs** start in the folder used last, one per dialog (`lastFolders` in `settings.json`,
+  [`electron/open-file.js`](../electron/open-file.js)). Electron itself always starts in "Downloads".
 - The modules in `electron/` don't need Electron and are tested in `electron/main-process.test.js` (`npm run test:scripts`).
 
 ## IPC channels (`main.js`)

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {UpperCasePipe} from '@angular/common';
@@ -22,6 +22,7 @@ import {CreateStep, CREATE_STEPS, previousMeetingOptions} from './meeting-create
     selector: 'sr-meeting-create',
     imports: [FormsModule, UpperCasePipe, RouterLink, MatIcon, TranslatePipe, GroupBoxComponent, MeetingEditComponent],
     templateUrl: './meeting-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './meeting-create.component.scss'
 })
 export class MeetingCreateComponent implements OnInit {
